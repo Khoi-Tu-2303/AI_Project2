@@ -28,25 +28,75 @@ def _char_label(cell: str, state: PublicState | None, *, compact: bool = False) 
     return cell
 
 
+def _join_vn_list(items: list[str] | tuple[str, ...]) -> str:
+    """Nối danh sách tự nhiên bằng dấu phẩy và chữ 'và' ở phần tử cuối (không dùng ngoặc nhọn)."""
+    seq = [s for s in items if s]
+    if not seq:
+        return ""
+    if len(seq) == 1:
+        return seq[0]
+    if len(seq) == 2:
+        return f"{seq[0]} và {seq[1]}"
+    return ", ".join(seq[:-1]) + f" và {seq[-1]}"
+
+
+def _explicit_items(cells: tuple[str, ...], state: PublicState | None, *, compact: bool = False) -> list[str]:
+    """Lấy danh sách tên nghi phạm (hoặc mã ô khi câu quá dài ở bàn 5x5)."""
+    if compact and len(cells) > 3:
+        return list(cells)
+    return [_char_label(c, state, compact=True) for c in cells]
+
+
 def format_region(region: Region, state: PublicState | None = None, *, compact: bool = False) -> str:
-    """Mô tả vùng tham chiếu (Region.kind + Region.arg) bằng Tiếng Việt tự nhiên."""
+    """Mô tả vùng tham chiếu bằng Tiếng Việt tự nhiên (không dùng ký hiệu tập hợp {})."""
     if region.kind is RegionKind.ROW:
-        return f"Hàng {region.arg}"
+        return f"hàng {region.arg}"
     if region.kind is RegionKind.COL:
-        return f"Cột {region.arg}"
+        return f"cột {region.arg}"
     if region.kind is RegionKind.NEIGHBORS:
         center = str(region.arg)
         if compact:
-            return f"các ô xung quanh {center}"
+            return f"xung quanh ô {center}"
         who = _char_label(center, state, compact=True)
-        return f"các ô xung quanh {who}"
+        return f"xung quanh {who}"
     if region.kind is RegionKind.EXPLICIT:
         cells = tuple(region.arg) if isinstance(region.arg, (tuple, list)) else ()
-        if compact or len(cells) > 3:
-            return "nhóm ô {" + ", ".join(cells) + "}"
-        labels = [_char_label(c, state, compact=True) for c in cells]
-        return "nhóm {" + ", ".join(labels) + "}"
+        items = _explicit_items(cells, state, compact=compact)
+        joined = _join_vn_list(items)
+        if compact and len(cells) > 3:
+            return f"các ô {joined}"
+        if len(cells) == 2:
+            return f"hai người {joined}"
+        return f"nhóm {joined}"
     return "vùng chỉ định"
+
+
+def _region_locative(region: Region, state: PublicState | None, *, compact: bool = False) -> str:
+    """Cụm trạng ngữ vị trí tự nhiên dùng cho câu đếm / so sánh."""
+    if region.kind is RegionKind.ROW:
+        return f"ở hàng {region.arg}"
+    if region.kind is RegionKind.COL:
+        return f"ở cột {region.arg}"
+    if region.kind is RegionKind.NEIGHBORS:
+        center = str(region.arg)
+        who = center if compact else _char_label(center, state, compact=True)
+        return f"xung quanh {who}"
+    if region.kind is RegionKind.EXPLICIT:
+        cells = tuple(region.arg) if isinstance(region.arg, (tuple, list)) else ()
+        items = _explicit_items(cells, state, compact=compact)
+        joined = _join_vn_list(items)
+        if compact and len(cells) > 3:
+            return f"trong các ô {joined}"
+        if len(cells) == 2:
+            return f"giữa {joined}"
+        return f"trong số {joined}"
+    return "trong vùng này"
+
+
+def _cap_first(sentence: str) -> str:
+    if not sentence:
+        return sentence
+    return sentence[0].upper() + sentence[1:]
 
 
 def format_clue(clue: Clue, state: PublicState | None = None, *, compact: bool = False) -> str:
@@ -56,8 +106,9 @@ def format_clue(clue: Clue, state: PublicState | None = None, *, compact: bool =
     if ctype is ClueType.FACT:
         cell = clue.cells[0] if clue.cells else "?"
         who = _char_label(cell, state, compact=compact)
-        st_vn = "là Thủ phạm" if clue.status is Status.CRIMINAL else "là người Vô tội"
-        return f"Tôi khẳng định {who} chắc chắn {st_vn}."
+        if clue.status is Status.CRIMINAL:
+            return f"{who} chính là thủ phạm."
+        return f"{who} hoàn toàn vô tội."
 
     if ctype is ClueType.SAME:
         c1 = clue.cells[0] if clue.cells and len(clue.cells) > 0 else "?"
@@ -65,8 +116,8 @@ def format_clue(clue: Clue, state: PublicState | None = None, *, compact: bool =
         w1 = _char_label(c1, state, compact=compact)
         w2 = _char_label(c2, state, compact=compact)
         if compact:
-            return f"{w1} và {w2} cùng phe (cùng Vô tội hoặc cùng Thủ phạm)."
-        return f"{w1} và {w2} có cùng thân phận (cả hai cùng Vô tội hoặc cùng là Thủ phạm)."
+            return f"{w1} và {w2} cùng phe với nhau."
+        return f"{w1} và {w2} cùng phe — cả hai đều vô tội hoặc đều là thủ phạm."
 
     if ctype is ClueType.DIFFERENT:
         c1 = clue.cells[0] if clue.cells and len(clue.cells) > 0 else "?"
@@ -74,48 +125,66 @@ def format_clue(clue: Clue, state: PublicState | None = None, *, compact: bool =
         w1 = _char_label(c1, state, compact=compact)
         w2 = _char_label(c2, state, compact=compact)
         if compact:
-            return f"{w1} và {w2} khác phe (1 Vô tội, 1 Thủ phạm)."
-        return f"{w1} và {w2} đối lập nhau: một người Vô tội và người kia là Thủ phạm."
+            return f"Giữa {w1} và {w2} chỉ có đúng 1 thủ phạm."
+        return f"Giữa {w1} và {w2}, một người vô tội còn người kia là thủ phạm."
 
     if ctype is ClueType.EXACTLY:
         assert clue.region is not None
-        reg_str = format_region(clue.region, state, compact=compact)
         k = int(clue.k or 0)
+        if clue.region.kind is RegionKind.EXPLICIT:
+            cells = tuple(clue.region.arg) if isinstance(clue.region.arg, (tuple, list)) else ()
+            items = _explicit_items(cells, state, compact=compact)
+            joined = _join_vn_list(items)
+            if k == 0:
+                if compact and len(cells) > 3:
+                    return f"Các ô {joined} đều vô tội."
+                return f"Cả {joined} đều vô tội."
+            if len(cells) > 0 and k == len(cells):
+                if compact and len(cells) > 3:
+                    return f"Các ô {joined} đều là thủ phạm."
+                return f"Cả {joined} đều là thủ phạm."
+        loc = _cap_first(_region_locative(clue.region, state, compact=compact))
         if k == 0:
-            return f"Trong {reg_str} hoàn toàn không có Thủ phạm nào (0 Thủ phạm)."
-        return f"Trong {reg_str} có đúng {k} Thủ phạm."
+            return f"{loc} không có ai là thủ phạm."
+        if k == 1:
+            return f"{loc} chỉ có đúng 1 thủ phạm."
+        return f"{loc} có đúng {k} thủ phạm."
 
     if ctype is ClueType.AT_LEAST:
         assert clue.region is not None
-        reg_str = format_region(clue.region, state, compact=compact)
         k = int(clue.k or 0)
-        return f"Trong {reg_str} có ít nhất {k} Thủ phạm."
+        loc = _cap_first(_region_locative(clue.region, state, compact=compact))
+        return f"{loc} có ít nhất {k} thủ phạm."
 
     if ctype is ClueType.AT_MOST:
         assert clue.region is not None
-        reg_str = format_region(clue.region, state, compact=compact)
         k = int(clue.k or 0)
-        return f"Trong {reg_str} có tối đa {k} Thủ phạm."
+        loc = _cap_first(_region_locative(clue.region, state, compact=compact))
+        if k == 0:
+            return f"{loc} không có ai là thủ phạm."
+        return f"{loc} có nhiều nhất {k} thủ phạm."
 
     if ctype is ClueType.PARITY:
         assert clue.region is not None
-        reg_str = format_region(clue.region, state, compact=compact)
         par_str = "số chẵn" if clue.parity is Parity.EVEN else "số lẻ"
-        return f"Tổng số Thủ phạm trong {reg_str} là một {par_str}."
+        loc = _region_locative(clue.region, state, compact=compact)
+        if clue.region.kind in (RegionKind.ROW, RegionKind.COL):
+            return f"Số thủ phạm {loc} là một {par_str}."
+        return f"{_cap_first(loc)} có một {par_str} thủ phạm."
 
     if ctype is ClueType.COMPARE:
         assert clue.left is not None and clue.right is not None
-        left_str = format_region(clue.left, state, compact=compact)
-        right_str = format_region(clue.right, state, compact=compact)
+        left_loc = _region_locative(clue.left, state, compact=compact)
+        right_loc = _region_locative(clue.right, state, compact=compact)
         op_map = {
             CompareOp.GT: "nhiều hơn",
-            CompareOp.GE: "lớn hơn hoặc bằng",
+            CompareOp.GE: "không ít hơn",
             CompareOp.LT: "ít hơn",
-            CompareOp.LE: "ít hơn hoặc bằng",
-            CompareOp.EQ: "bằng đúng",
+            CompareOp.LE: "không nhiều hơn",
+            CompareOp.EQ: "bằng với",
         }
         op_vn = op_map.get(clue.op, "so với")
-        return f"Số Thủ phạm ở {left_str} {op_vn} số Thủ phạm ở {right_str}."
+        return f"Số thủ phạm {left_loc} {op_vn} {right_loc}."
 
     return f"Lời khai mã {clue.id}."
 

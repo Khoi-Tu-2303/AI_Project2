@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261118_07" />
+  <link rel="stylesheet" href="/styles.css?v=20261126_06" />
 </head>
 <body>
   <!-- Ảnh Nền Phòng Thám Tử Cổ Điển Ban Đêm (Cinematic Noir Detective Background) -->
@@ -301,7 +301,18 @@
           <span class="btn-hide-mobile">Kho Hồ Sơ</span>
         </button>
 
-        <select id="quickPuzzleSelect" class="ctrl-select puzzle-select" aria-label="Đổi nhanh vụ án" title="Chọn vụ án"></select>
+        <div class="case-picker-wrap" id="casePickerWrap">
+          <button type="button" class="btn-case-picker" id="btnCasePicker" onclick="toggleCasePicker()" title="Chọn nhanh hồ sơ vụ án">
+            <span class="cp-trigger-code" id="cpCurrentCode">#01</span>
+            <span class="cp-trigger-title" id="cpCurrentTitle">Đêm Gala Thượng Lưu</span>
+            <span class="cp-trigger-size" id="cpCurrentSize">3×3</span>
+            <svg class="cp-trigger-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="case-picker-menu" id="casePickerMenu"></div>
+          <select id="quickPuzzleSelect" aria-label="Đổi nhanh vụ án" style="display:none;"></select>
+        </div>
 
         <div class="progress-pill" title="Tiến độ xác minh nghi phạm">
           <span id="progressLabel">1/9 ô</span>
@@ -362,11 +373,6 @@
         </button>
 
         <div class="utility-dock">
-          <button type="button" class="btn btn-icon-only active" id="btnStringsToggle" onclick="toggleCrimeStrings()" title="Bật/Tắt Dây chỉ đỏ liên kết">
-            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/>
-            </svg>
-          </button>
           <button type="button" class="btn btn-icon-only" id="btnPencilMode" onclick="togglePencilMode()" title="Bật/Tắt chế độ Ghi chú nháp (hoặc click chuột phải vào ô)">
             <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
@@ -441,8 +447,6 @@
     <main class="board-stage">
       <div class="workspace-split" id="workspaceSplit">
         <div class="board-shell" id="boardShell" data-n="3">
-          <!-- Lớp phủ SVG Dây Chỉ Đỏ Thám Tử (Crime Board Strings Overlay) -->
-          <svg id="crimeStringsLayer" class="crime-strings-layer" aria-hidden="true"></svg>
           <!-- Khung Thước Tọa Độ Mạ Đồng Hàng (1..N) & Cột (A..E) -->
           <div class="board-matrix-layout">
             <div class="board-col-headers-wrap">
@@ -456,42 +460,31 @@
           </div>
         </div>
 
-        <!-- BẢNG TRỰC QUAN HÓA CÔNG THỨC & LUỒNG SUY DIỄN DPLL (FORENSIC DPLL CONSOLE) -->
+        <!-- SỔ TAY SUY LUẬN (CLEAN & NATURAL DETECTIVE NOTEBOOK) -->
         <aside class="live-visualizer" id="liveVisualizer">
-          <div class="lv-header">
-            <div class="lv-title-row">
-              <span class="lv-pulse-dot" id="lvPulseDot"></span>
-              <span class="lv-title">LUỒNG SUY DIỄN DPLL</span>
-            </div>
-            <div class="lv-header-actions">
-              <button type="button" class="btn-mini-play" id="pbPlayPause" onclick="togglePlaybackPlay()" title="Chạy tự động bộ giải DPLL hoặc phát lại từng bước">
-                <span id="pbPlayIcon" class="pb-play-icon-wrap" aria-hidden="true">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                </span>
-                <span id="pbPlayText" class="btn-hide-mobile">Chạy DPLL</span>
+          <div class="lv-notebook-header">
+            <span class="lv-notebook-title">Sổ tay suy luận</span>
+            <div class="lv-notebook-nav" id="lvNotebookNav">
+              <button type="button" class="lv-nav-icon-btn" id="pbPrev" onclick="playbackStepPrev()" title="Xem bước trước">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
-              <span class="playback-speed-tag" id="pbSpeedLabel" onclick="cyclePlaybackSpeed()" title="Bấm đổi tốc độ (1×, 2×, 0.5×)">1.0×</span>
+              <span class="lv-step-indicator" id="pbStepCounter">Mở đầu</span>
+              <button type="button" class="lv-nav-icon-btn" id="pbNext" onclick="playbackStepNext()" title="Xem bước tiếp">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+              <button type="button" class="lv-replay-link" id="pbPlayPause" onclick="togglePlaybackPlay()" title="Phát lại quá trình suy luận" style="display:none;">
+                <span id="pbPlayIcon">↺</span>
+                <span id="pbPlayText">Phát lại</span>
+              </button>
             </div>
           </div>
 
-          <!-- Thanh Tiến Trình Chuỗi Phá Án (Forensic Chain Progress Rail) -->
-          <div class="lv-stepper-bar" id="lvStepperBar">
-            <div class="stepper-top-row">
-              <span class="stepper-step-lbl" id="pbStepText">Khởi điểm KB<sub>0</sub></span>
-              <div class="stepper-nav-group">
-                <button type="button" class="stepper-arrow-btn" id="pbPrev" onclick="playbackStepPrev()" title="Lùi 1 bước">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-                </button>
-                <span class="stepper-counter-pill" id="pbStepCounter">0 / 8</span>
-                <button type="button" class="stepper-arrow-btn" id="pbNext" onclick="playbackStepNext()" title="Tiến 1 bước">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                </button>
-              </div>
-            </div>
-            <div class="stepper-dots-wrap" id="lvDotsWrap"></div>
+          <div class="lv-slim-progress" aria-hidden="true">
+            <div class="lv-slim-progress-fill" id="lvProgressFill" style="width: 0%;"></div>
           </div>
 
-          <!-- Thân Bảng Forensic DPLL Console -->
+          <div class="lv-solved-pills" id="lvDotsWrap" style="display:none;"></div>
+
           <div class="lv-flow-body" id="lvFlowBody"></div>
         </aside>
       </div>
@@ -634,51 +627,71 @@
        MODAL 2: PHÁ ÁN THÀNH CÔNG (VICTORY MODAL)
        =================================================================== -->
   <div class="modal-overlay" id="modalVictory" onclick="if(event.target===this) closeModal('modalVictory')">
-    <div class="modal-card modal-victory-dossier">
-      <div class="victory-stamp-ribbon">BIÊN BẢN KHÉP HỒ SƠ · CASE CLOSED</div>
-      <div class="victory-emblem">
-        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          <polyline points="9 12 11 14 15 10"/>
-        </svg>
+    <div class="modal-card modal-victory-clean">
+      <div class="vc-header">
+        <div class="vc-check-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <div class="vc-kicker" id="victoryCaseSubtitle">Khép lại hồ sơ vụ án</div>
+        <h2 class="vc-title">Vụ án đã được làm sáng tỏ</h2>
+        <p class="vc-desc" id="victoryDesc">Toàn bộ nghi phạm trên bàn cờ đã được xác minh bằng suy luận chặt chẽ, không một bước đoán mò.</p>
       </div>
-      <h2>HỒ SƠ VỤ ÁN ĐÃ KHÉP LẠI</h2>
-      <p id="victoryDesc">Chúc mừng Thám tử! Toàn bộ nghi phạm đã được xác minh bằng suy diễn phản chứng logic mệnh đề — không một bước đoán mò.</p>
-      <div class="victory-stats victory-stats-6">
-        <div class="victory-stat-tile">
-          <div class="victory-stat-val" id="vStatCells">9/9</div>
-          <div class="victory-stat-lbl">Nghi phạm đã mở</div>
+
+      <!-- Danh sách hung thủ bị vạch mặt -->
+      <div class="vc-culprits-box" id="victoryCulpritsBox">
+        <span class="vc-culprits-label">Thủ phạm trong vụ án:</span>
+        <div class="vc-culprits-tags" id="victoryCulpritsList"></div>
+      </div>
+
+      <!-- 3 chỉ số chính dễ đọc cho người chơi -->
+      <div class="vc-summary-strip">
+        <div class="vc-sum-item">
+          <div class="vc-sum-val" id="vStatCells">9/9</div>
+          <div class="vc-sum-lbl">Ô đã xác minh</div>
         </div>
-        <div class="victory-stat-tile">
-          <div class="victory-stat-val" id="vStatVars">9 / 0</div>
-          <div class="victory-stat-lbl">Biến (Chính / Phụ)</div>
+        <div class="vc-sum-item">
+          <div class="vc-sum-val" id="vStatStepsMain">8</div>
+          <div class="vc-sum-lbl">Bước suy luận</div>
         </div>
-        <div class="victory-stat-tile">
-          <div class="victory-stat-val" id="vStatClauses">0</div>
-          <div class="victory-stat-lbl">Mệnh đề CNF</div>
-        </div>
-        <div class="victory-stat-tile">
-          <div class="victory-stat-val" id="vStatQueries">0</div>
-          <div class="victory-stat-lbl">Truy vấn SAT</div>
-        </div>
-        <div class="victory-stat-tile">
-          <div class="victory-stat-val" id="vStatProps">0</div>
-          <div class="victory-stat-lbl">Lan truyền đơn vị</div>
-        </div>
-        <div class="victory-stat-tile highlight-backtrack-tile">
-          <div class="victory-stat-val" id="vStatBacktracks">0 · 0ms</div>
-          <div class="victory-stat-lbl">Quay lui &amp; Thời gian</div>
+        <div class="vc-sum-item">
+          <div class="vc-sum-val" id="vStatTimeMain">0.0 ms</div>
+          <div class="vc-sum-lbl">Thời gian giải</div>
         </div>
       </div>
-      <div class="victory-actions-row">
-        <button type="button" class="btn" onclick="closeModal('modalVictory')">Xem lại luồng 4 tầng</button>
-        <button type="button" class="btn" onclick="closeModal('modalVictory'); toggleDrawer(true)">Mở Bảng Thống Kê</button>
-        <button type="button" class="btn" onclick="closeModal('modalVictory'); showScreen('screenCases')">Về Kho Hồ Sơ</button>
-        <button type="button" class="btn btn-gold" onclick="playNextCase()">Hồ Sơ Tiếp Theo →</button>
+
+      <!-- Ngăn thông số kỹ thuật DPLL thu gọn gọn gàng -->
+      <details class="vc-tech-details">
+        <summary>
+          <span>Số liệu thuật toán CNF &amp; DPLL chi tiết</span>
+          <span class="vc-tech-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="vc-tech-grid">
+          <div class="vc-tech-row"><span>Biến (chính / phụ)</span><strong id="vStatVars">9 / 0</strong></div>
+          <div class="vc-tech-row"><span>Mệnh đề CNF</span><strong id="vStatClauses">0</strong></div>
+          <div class="vc-tech-row"><span>Truy vấn SAT</span><strong id="vStatQueries">0</strong></div>
+          <div class="vc-tech-row"><span>Lan truyền &amp; phân nhánh</span><strong id="vStatProps">0</strong></div>
+          <div class="vc-tech-row vc-tech-span"><span>Số lần quay lui (Backtracks)</span><strong id="vStatBacktracks">0</strong></div>
+        </div>
+      </details>
+
+      <!-- Hàng nút cân đối, rõ trọng tâm -->
+      <div class="vc-actions">
+        <button type="button" class="btn btn-gold vc-btn-primary" onclick="playNextCase()">
+          <span>Hồ sơ tiếp theo</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/>
+          </svg>
+        </button>
+        <div class="vc-secondary-btns">
+          <button type="button" class="btn" onclick="closeModal('modalVictory')">Xem lại bàn cờ</button>
+          <button type="button" class="btn" onclick="closeModal('modalVictory'); showScreen('screenCases')">Về kho hồ sơ</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <script src="/app.js?v=20261118_07"></script>
+  <script src="/app.js?v=20261126_06"></script>
 </body>
 </html>

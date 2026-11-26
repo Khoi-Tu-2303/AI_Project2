@@ -819,6 +819,8 @@ function formatLogicFormulaHtml(expr) {
   return s;
 }
 
+let lvMathOpen = false;
+
 function renderLiveVisualizer(data) {
   const steps = data.deduction_steps || [];
   const initClues = data.initial_clues || [];
@@ -828,377 +830,268 @@ function renderLiveVisualizer(data) {
   let activeStepIdx = selectedVisualStep !== null ? selectedVisualStep : totalSteps;
   if (activeStepIdx > totalSteps) activeStepIdx = totalSteps;
 
-  const isAutoRunning = Boolean(autoTimer);
   const isReplayRunning = Boolean(playbackTimer);
-
-  const pulseDot = document.getElementById("lvPulseDot");
-  if (pulseDot) {
-    pulseDot.classList.toggle("running", isAutoRunning || isReplayRunning);
-  }
-
   const pbPlayBtn = document.getElementById("pbPlayPause");
   const pbPlayIcon = document.getElementById("pbPlayIcon");
   const pbPlayText = document.getElementById("pbPlayText");
-  const playSvg = `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
-  const pauseSvg = `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
-  const replaySvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>`;
 
   if (pbPlayBtn) {
-    pbPlayBtn.classList.toggle("is-active", isAutoRunning || isReplayRunning);
+    pbPlayBtn.style.display = totalSteps > 0 ? "inline-flex" : "none";
+    pbPlayBtn.classList.toggle("is-active", isReplayRunning);
   }
-  if (isAutoRunning) {
-    if (pbPlayIcon) pbPlayIcon.innerHTML = pauseSvg;
-    if (pbPlayText) pbPlayText.textContent = "Tạm dừng";
-  } else if (isReplayRunning) {
-    if (pbPlayIcon) pbPlayIcon.innerHTML = pauseSvg;
-    if (pbPlayText) pbPlayText.textContent = "Dừng tua";
-  } else if (!data.is_complete && (totalSteps === 0 || activeStepIdx === totalSteps)) {
-    if (pbPlayIcon) pbPlayIcon.innerHTML = playSvg;
-    if (pbPlayText) pbPlayText.textContent = "Chạy DPLL";
-  } else {
-    if (pbPlayIcon) pbPlayIcon.innerHTML = replaySvg;
-    if (pbPlayText) pbPlayText.textContent = "Phát lại";
-  }
-
-  const pbSpeedLabel = document.getElementById("pbSpeedLabel");
-  if (pbSpeedLabel) {
-    pbSpeedLabel.textContent = `${playbackSpeed.toFixed(1)}×`;
-  }
-
-  const st = activeStepIdx > 0 ? steps[activeStepIdx - 1] : null;
-
-  // 1. Thanh Tiến Trình Chuỗi Phá Án (Forensic Chain Progress Rail)
-  const pbStepText = document.getElementById("pbStepText");
-  if (pbStepText) {
-    if (activeStepIdx === 0) {
-      pbStepText.innerHTML = `Khởi điểm <span class="m-kb">KB<sub>0</sub></span> · ${initClues.length} ô mở sẵn`;
-    } else if (st) {
-      const vCls = st.verdict === "INNOCENT" ? "txt-innocent" : "txt-criminal";
-      pbStepText.innerHTML = `Bước #${activeStepIdx} · <strong>${escapeHtmlText(st.name)} (${st.cell})</strong> · <span class="${vCls}">${st.verdict_vn}</span>`;
-    }
-  }
+  if (pbPlayIcon) pbPlayIcon.textContent = isReplayRunning ? "⏸" : "↺";
+  if (pbPlayText) pbPlayText.textContent = isReplayRunning ? "Dừng" : "Phát lại";
 
   const pbStepCounter = document.getElementById("pbStepCounter");
   if (pbStepCounter) {
-    pbStepCounter.textContent = `${activeStepIdx} / ${expectedTotalSteps}`;
+    if (totalSteps === 0) {
+      pbStepCounter.textContent = "Mở đầu";
+    } else if (activeStepIdx === 0) {
+      pbStepCounter.textContent = `Mở đầu (${totalSteps} bước đã giải)`;
+    } else {
+      pbStepCounter.textContent = `Bước ${activeStepIdx} / ${totalSteps}`;
+    }
   }
 
   const prevBtn = document.getElementById("pbPrev");
   const nextBtn = document.getElementById("pbNext");
-  if (prevBtn) prevBtn.disabled = activeStepIdx <= 0;
-  if (nextBtn) nextBtn.disabled = activeStepIdx >= totalSteps;
+  if (prevBtn) {
+    prevBtn.disabled = activeStepIdx <= 0;
+    prevBtn.style.visibility = totalSteps > 0 ? "visible" : "hidden";
+  }
+  if (nextBtn) {
+    nextBtn.disabled = activeStepIdx >= totalSteps;
+    nextBtn.style.visibility = totalSteps > 0 ? "visible" : "hidden";
+  }
+
+  const progFill = document.getElementById("lvProgressFill");
+  if (progFill) {
+    const pct = expectedTotalSteps > 0 ? Math.round((totalSteps / expectedTotalSteps) * 100) : 100;
+    progFill.style.width = `${pct}%`;
+  }
 
   const dotsWrap = document.getElementById("lvDotsWrap");
   if (dotsWrap) {
     dotsWrap.innerHTML = "";
-    const isCompact = expectedTotalSteps > 10;
-    dotsWrap.classList.toggle("compact-track", isCompact);
+    if (totalSteps === 0) {
+      dotsWrap.style.display = "none";
+    } else {
+      dotsWrap.style.display = "flex";
+      const kb0Btn = document.createElement("button");
+      kb0Btn.type = "button";
+      kb0Btn.className = "nb-step-chip" + (activeStepIdx === 0 ? " active" : "");
+      kb0Btn.textContent = "Mở đầu";
+      kb0Btn.addEventListener("click", () => playbackGoTo(0));
+      dotsWrap.appendChild(kb0Btn);
 
-    const kb0Dot = document.createElement("button");
-    kb0Dot.type = "button";
-    kb0Dot.className = "step-dot kb0-dot" + (activeStepIdx === 0 ? " active" : "");
-    kb0Dot.innerHTML = "<span>KB<sub>0</sub></span>";
-    kb0Dot.title = "Khởi điểm KB0 (Dữ kiện mở sẵn ban đầu)";
-    kb0Dot.addEventListener("click", () => playbackGoTo(0));
-    dotsWrap.appendChild(kb0Dot);
-
-    for (let idx = 1; idx <= expectedTotalSteps; idx++) {
-      const solvedStep = idx <= totalSteps ? steps[idx - 1] : null;
-      const dot = document.createElement("button");
-      dot.type = "button";
-      if (solvedStep) {
-        const dotKind = solvedStep.verdict === "INNOCENT" ? "innocent" : "criminal";
-        dot.className = `step-dot ${dotKind}` + (activeStepIdx === idx ? " active" : "");
-        dot.textContent = String(idx);
-        dot.title = `Bước #${idx}: ${solvedStep.name} (${solvedStep.cell}) = ${solvedStep.verdict_vn}`;
-        dot.addEventListener("click", () => playbackGoTo(idx));
-      } else {
-        dot.className = "step-dot pending";
-        dot.textContent = String(idx);
-        dot.disabled = true;
-        dot.title = `Bước #${idx}: Đang chờ chứng minh phản chứng`;
-      }
-      dotsWrap.appendChild(dot);
+      steps.forEach((s, idx) => {
+        const stepNum = idx + 1;
+        const chip = document.createElement("button");
+        chip.type = "button";
+        const kind = s.verdict === "INNOCENT" ? "innocent" : "criminal";
+        chip.className = `nb-step-chip ${kind}` + (activeStepIdx === stepNum ? " active" : "");
+        chip.textContent = `${stepNum}. ${s.cell}`;
+        chip.title = `Bước ${stepNum}: ${s.name} (${s.cell}) — ${s.verdict_vn}`;
+        chip.addEventListener("click", () => playbackGoTo(stepNum));
+        dotsWrap.appendChild(chip);
+      });
     }
   }
 
-  // 2. Thân Bảng Forensic DPLL Console
   const flowBody = document.getElementById("lvFlowBody");
   if (!flowBody) return;
 
+  // TRẠNG THÁI MỞ ĐẦU (CHƯA GIẢI BƯỚC NÀO HOẶC ĐANG XEM LẠI MỞ ĐẦU)
   if (activeStepIdx === 0) {
     const remainingCells = Math.max(0, (data.total_cells || 0) - (data.revealed_count || 0));
 
-    const initItemsHtml = initClues.map(ic => {
+    const initCardsHtml = initClues.map(ic => {
       const isCrim = ic.status === "CRIMINAL";
-      const unitLit = isCrim ? `(C_${ic.cell})` : `(¬C_${ic.cell})`;
-      const stLabel = isCrim ? "THỦ PHẠM" : "VÔ TỘI";
+      const stLabel = isCrim ? "Thủ phạm" : "Vô tội";
       const stCls = isCrim ? "criminal" : "innocent";
       const isSel = Boolean(ic.selected);
       const clickArg = isSel ? "null" : `'${ic.cell}'`;
 
       return `
-        <div class="witness-dossier-card clickable-evidence ${isSel ? 'is-selected' : ''}" onclick="selectClue(${clickArg})" title="Bấm để soi vùng lời khai của ${escapeHtmlText(ic.owner)} (${ic.cell}) trên bàn cờ">
-          <div class="witness-card-head">
-            <div class="witness-identity-group">
-              <div class="witness-mugshot">${suspectPortraitSvg(ic.profession || "", true, ic.status)}</div>
-              <div class="witness-meta">
-                <div class="witness-name-line">
-                  <span class="witness-name">${escapeHtmlText(ic.owner)}</span>
-                  <span class="witness-coord">Ô ${ic.cell}</span>
-                  <span class="witness-verdict-chip ${stCls}">${stLabel}</span>
-                </div>
-                <div class="witness-prof">${escapeHtmlText(ic.profession || "Nhân chứng hiện trường")}</div>
+        <div class="nb-witness-card ${isSel ? "is-selected" : ""}" onclick="selectClue(${clickArg})">
+          <div class="nb-person-row">
+            <div class="nb-person-left">
+              <div class="nb-avatar">${suspectPortraitSvg(ic.profession || "", true, ic.status)}</div>
+              <div>
+                <div class="nb-person-name">${escapeHtmlText(ic.owner)} <span class="nb-coord">(${ic.cell})</span></div>
+                <div class="nb-person-prof">${escapeHtmlText(ic.profession || "Nhân chứng")}</div>
               </div>
             </div>
-            <span class="evidence-jump-pill ${isSel ? 'active' : ''}">${isSel ? "Đang soi ●" : "Soi vùng ↗"}</span>
+            <span class="nb-verdict-tag ${stCls}">${stLabel}</span>
           </div>
-
-          <div class="witness-quote-box">“${escapeHtmlText(ic.text)}”</div>
-
-          <div class="witness-formula-bar">
-            <div class="wf-item">
-              <span class="wf-lbl">Đơn vị</span>
-              <code class="wf-code">${formatLogicFormulaHtml(unitLit)}</code>
-            </div>
-            <span class="wf-divider" aria-hidden="true"></span>
-            <div class="wf-item wf-grow">
-              <span class="wf-lbl">Đại số</span>
-              <code class="wf-code">${formatLogicFormulaHtml(ic.math_formula)}</code>
-            </div>
+          <p class="nb-quote">“${escapeHtmlText(ic.text)}”</p>
+          <div class="nb-card-action">
+            <span>${isSel ? "✓ Đang đánh dấu các ô liên quan trên bàn cờ (bấm để tắt)" : "Bấm vào đây để đánh dấu các ô liên quan trên bàn cờ →"}</span>
           </div>
-
-          <details class="cnf-collapse" onclick="event.stopPropagation()">
-            <summary>
-              <span>Xem khai triển chuẩn CNF (+${ic.clause_count} mệnh đề)</span>
-              <span class="cnf-chevron" aria-hidden="true">▾</span>
-            </summary>
-            <div class="cnf-collapse-body">
-              <code>${formatLogicFormulaHtml(ic.cnf_preview)}</code>
-            </div>
-          </details>
         </div>
       `;
     }).join("");
 
-    const quickActionHtml = !data.is_complete ? `
-      <div class="console-action-dock">
-        <button type="button" class="btn-console-primary" onclick="stopAutoSolve(); stepSolve();">
-          <div class="console-primary-text">
-            <span class="console-primary-title">GIẢI 1 BƯỚC PHẢN CHỨNG</span>
-            <span class="console-primary-sub">Kiểm định UNSAT / SAT từ KB<sub>0</sub> để mở ô kế tiếp</span>
-          </div>
-          <svg class="console-primary-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/>
-          </svg>
-        </button>
-        <button type="button" class="btn-console-secondary" onclick="requestHint()" title="Nhờ AI chỉ điểm ô có thể suy luận tiếp theo mà không tự mở thẻ">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>
-          </svg>
-          <span>Chỉ điểm gợi ý</span>
-        </button>
-      </div>
-    ` : "";
+    const mathRowsHtml = initClues.map(ic => {
+      const unitLit = ic.status === "CRIMINAL" ? `C_${ic.cell} = 1` : `C_${ic.cell} = 0`;
+      return `
+        <div class="nb-math-item">
+          <div><code>${formatLogicFormulaHtml(unitLit)}</code> &nbsp;·&nbsp; <code>${formatLogicFormulaHtml(ic.math_formula)}</code></div>
+          <div class="nb-math-cnf">${formatLogicFormulaHtml(ic.cnf_preview)}</div>
+        </div>
+      `;
+    }).join("");
 
     flowBody.innerHTML = `
-      <div class="kb0-console-wrap">
-        <div class="kb0-overview-card">
-          <div class="kb0-overview-top">
-            <div class="kb0-heading-group">
-              <div class="kb0-heading">Cơ Sở Tri Thức Khởi Điểm <span class="m-kb">KB<sub>0</sub></span></div>
-              <div class="kb0-subheading">Tiên đề sự thật ban đầu &amp; hệ ràng buộc CNF của bàn cờ</div>
-            </div>
-            <span class="kb0-ready-pill"><span class="kb0-ready-dot"></span>SẴN SÀNG</span>
-          </div>
-          <div class="kb0-telemetry-strip">
-            <div class="kb0-stat-cell">
-              <div class="kb0-stat-val">${data.telemetry.num_primary}<span class="kb0-stat-aux">+${data.telemetry.num_aux} phụ</span></div>
-              <div class="kb0-stat-lbl">Biến mệnh đề</div>
-            </div>
-            <div class="kb0-stat-cell">
-              <div class="kb0-stat-val">${data.telemetry.num_clauses}</div>
-              <div class="kb0-stat-lbl">Mệnh đề CNF</div>
-            </div>
-            <div class="kb0-stat-cell">
-              <div class="kb0-stat-val">${remainingCells}</div>
-              <div class="kb0-stat-lbl">Ô chờ suy diễn</div>
-            </div>
-          </div>
+      <div class="nb-wrap">
+        <div class="nb-intro">
+          <div class="nb-section-label">Manh mối mở đầu</div>
+          <p class="nb-intro-desc">
+            Vụ án khởi đầu từ lời khai duy nhất dưới đây. Bạn hãy kết hợp dữ kiện này để tìm ra thân phận của <strong>${remainingCells} người còn lại</strong> trên bàn cờ.
+          </p>
         </div>
 
-        <div class="console-witness-block">
-          <div class="console-section-hdr">
-            <span class="stage-num">TIỀN ĐỀ</span>
-            <span class="stage-name">Hồ Sơ Nhân Chứng Mở Sẵn (${initClues.length})</span>
-          </div>
-          ${initItemsHtml}
-        </div>
+        ${initCardsHtml}
 
-        ${quickActionHtml}
+        <details class="nb-math-drawer" ${lvMathOpen ? "open" : ""} ontoggle="lvMathOpen = this.open">
+          <summary>
+            <span>Chi tiết công thức logic &amp; CNF (${data.telemetry.num_clauses} mệnh đề)</span>
+            <span class="nb-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="nb-math-body">
+            <div class="nb-math-stats">
+              <span>${data.telemetry.num_primary} biến chính</span>
+              <span>·</span>
+              <span>${data.telemetry.num_aux} biến phụ</span>
+              <span>·</span>
+              <span>${data.telemetry.num_clauses} mệnh đề CNF</span>
+            </div>
+            ${mathRowsHtml}
+          </div>
+        </details>
       </div>
     `;
     return;
   }
 
+  // TRẠNG THÁI ĐANG XEM BƯỚC SUY LUẬN #1..#K
+  const st = steps[activeStepIdx - 1];
   if (!st) return;
 
   const isInn = st.verdict === "INNOCENT";
   const badgeClass = isInn ? "innocent" : "criminal";
-  const badgeText = isInn ? "VÔ TỘI" : "THỦ PHẠM";
+  const badgeText = isInn ? "Vô tội" : "Thủ phạm";
+  const oppText = isInn ? "Thủ phạm" : "Vô tội";
 
-  // Lời khai tiền đề (Supporting Evidence) — bấm vào để soi vùng trực tiếp trên bàn cờ
-  const supCluesHtml = (st.supporting_clues || []).map(sc => `
-    <div class="story-evidence-card clickable-evidence" onclick="selectClue('${sc.cell}')" title="Bấm để soi vùng lời khai của ${escapeHtmlText(sc.owner)} (${sc.cell})">
-      <div class="story-card-title">
-        <span>Nhân chứng ${escapeHtmlText(sc.owner)} (${sc.cell})</span>
-        <span class="evidence-jump-pill">Soi vùng ↗</span>
+  const supListHtml = (st.supporting_clues || []).map(sc => `
+    <div class="nb-premise-item" onclick="selectClue('${sc.cell}')" title="Bấm để soi vùng lời khai này trên bàn cờ">
+      <div class="nb-premise-who">
+        <strong>${escapeHtmlText(sc.owner)} (${sc.cell})</strong>
+        <span class="nb-premise-link">Soi vùng →</span>
       </div>
-      <div class="story-quote">“${escapeHtmlText(sc.text)}”</div>
-      <div class="story-formula-line">
-        <code>${formatLogicFormulaHtml(sc.math_formula)}</code>
-      </div>
+      <p class="nb-premise-quote">“${escapeHtmlText(sc.text)}”</p>
     </div>
   `).join("");
 
-  // Lời khai mới mở khóa
-  const newClueHtml = st.new_clue ? `
-    <div class="story-unlocked-card">
-      <div class="story-card-title">
-        <span>Lời khai mới từ ${escapeHtmlText(st.name)} (${st.cell})</span>
-        <span class="unlocked-clause-tag">+${st.new_clue.clause_count} CNF → KB<sub>${st.step_no}</sub></span>
-      </div>
-      <div class="story-quote">“${escapeHtmlText(st.new_clue.text)}”</div>
-      <div class="story-unlocked-meta">
-        <code>${formatLogicFormulaHtml(st.new_clue.math_formula)}</code>
-        <code>${formatLogicFormulaHtml(st.unit_clause)}</code>
-      </div>
-      ${st.new_clue.cnf_preview ? `
-        <details class="cnf-collapse">
-          <summary>
-            <span>Chi tiết mệnh đề CNF nạp thêm</span>
-            <span class="cnf-chevron" aria-hidden="true">▾</span>
-          </summary>
-          <div class="cnf-collapse-body">
-            <code>${formatLogicFormulaHtml(st.new_clue.cnf_preview)}</code>
-          </div>
-        </details>
-      ` : ""}
-    </div>
-  ` : '';
-
-  const hasBacktracks = (st.telemetry.backtracks || 0) > 0;
-  const nextStepBtnHtml = (!data.is_complete && activeStepIdx === totalSteps) ? `
-    <div class="console-action-dock compact-dock">
-      <button type="button" class="btn-console-primary compact-btn" onclick="stopAutoSolve(); stepSolve();">
-        <span class="console-primary-title">GIẢI BƯỚC #${totalSteps + 1} TIẾP THEO</span>
-        <svg class="console-primary-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/>
-        </svg>
-      </button>
+  const newClueSectionHtml = st.new_clue ? `
+    <div class="nb-divider-section">
+      <div class="nb-section-label">Manh mối mới mở được từ ${escapeHtmlText(st.name)} (${st.cell})</div>
+      <p class="nb-unlocked-quote">“${escapeHtmlText(st.new_clue.text)}”</p>
     </div>
   ` : "";
 
   flowBody.innerHTML = `
-    <div class="pipeline-4layer">
-      <!-- TẦNG 1: TIỀN ĐỀ TRI THỨC -->
-      <div class="pipeline-stage">
-        <div class="pipeline-stage-head">
-          <span class="stage-num">01</span>
-          <span class="stage-name">Tiền Đề Tri Thức Công Khai (<span class="m-kb">KB<sub>${st.step_no - 1}</sub></span>)</span>
+    <div class="nb-wrap">
+      <div class="nb-conclusion-card ${badgeClass}">
+        <div class="nb-person-row">
+          <div class="nb-person-left">
+            <div class="nb-avatar">${suspectPortraitSvg(st.profession || "", true, st.verdict)}</div>
+            <div>
+              <div class="nb-person-name">${escapeHtmlText(st.name)} <span class="nb-coord">(${st.cell})</span></div>
+              <div class="nb-person-prof">${escapeHtmlText(st.profession || "")}</div>
+            </div>
+          </div>
+          <span class="nb-verdict-tag ${badgeClass}">${badgeText}</span>
         </div>
-        ${supCluesHtml || '<div class="story-evidence-card"><div class="story-quote">Tổng hợp các mệnh đề đã mở trong KB hiện hành.</div></div>'}
+        <p class="nb-plain-reason">
+          Nếu giả sử <strong>${escapeHtmlText(st.name)} (${st.cell})</strong> là ${oppText} thì sẽ mâu thuẫn với các lời khai đã mở — vì vậy chắc chắn phải là <strong>${badgeText}</strong>.
+        </p>
       </div>
 
-      <!-- TẦNG 2: PHÉP THỬ PHẢN CHỨNG -->
-      <div class="pipeline-stage">
-        <div class="pipeline-stage-head">
-          <span class="stage-num">02</span>
-          <span class="stage-name">Kiểm Tra Phản Chứng (Proof by Refutation)</span>
-        </div>
-        <div class="refute-storyboard">
-          <div class="story-branch unsat">
-            <div class="story-branch-header">
-              <span>✕ Giả thiết đối lập</span>
-              <code>${formatLogicFormulaHtml(st.refutation_query)}</code>
-            </div>
-            <div class="story-branch-desc">${formatLogicFormulaHtml(st.refutation_desc)}</div>
-          </div>
-          <div class="story-branch sat">
-            <div class="story-branch-header">
-              <span>✓ Nhánh nhất quán</span>
-              <code>${formatLogicFormulaHtml(st.consistency_query)}</code>
-            </div>
-            <div class="story-branch-desc">
-              Mọi mô hình thỏa mãn <span class="m-kb">KB<sub>${st.step_no - 1}</sub></span> đều buộc <strong>${escapeHtmlText(st.name)} (${st.cell}) = ${st.verdict_vn}</strong>.
-            </div>
-          </div>
+      <div class="nb-divider-section">
+        <div class="nb-section-label">Căn cứ từ lời khai</div>
+        <div class="nb-premise-list">
+          ${supListHtml || '<p class="nb-premise-quote">Suy ra từ tập hợp các lời khai đã mở trên bàn cờ.</p>'}
         </div>
       </div>
 
-      <!-- TẦNG 3: ĐỘNG CƠ DPLL SAT -->
-      <div class="pipeline-stage">
-        <div class="pipeline-stage-head">
-          <span class="stage-num">03</span>
-          <span class="stage-name">Động Cơ DPLL SAT (${st.telemetry.runtime_ms}ms tích lũy)</span>
-        </div>
-        <div class="dpll-live-strip">
-          <div class="dpll-mini-box">
-            <div class="dpll-mini-val">${st.telemetry.propagations}</div>
-            <div class="dpll-mini-lbl">Unit Prop</div>
-          </div>
-          <div class="dpll-mini-box">
-            <div class="dpll-mini-val">${st.telemetry.decisions}</div>
-            <div class="dpll-mini-lbl">Decisions</div>
-          </div>
-          <div class="dpll-mini-box ${hasBacktracks ? 'has-bt' : ''}">
-            <div class="dpll-mini-val">${st.telemetry.backtracks}</div>
-            <div class="dpll-mini-lbl">Backtracks</div>
-          </div>
-          <div class="dpll-mini-box">
-            <div class="dpll-mini-val">${st.telemetry.sat_calls}</div>
-            <div class="dpll-mini-lbl">SAT Calls</div>
-          </div>
-        </div>
-      </div>
+      ${newClueSectionHtml}
 
-      <!-- TẦNG 4: PHÁN QUYẾT & MỞ KHÓA KB MỚI -->
-      <div class="pipeline-stage stage-last">
-        <div class="pipeline-stage-head">
-          <span class="stage-num">04</span>
-          <span class="stage-name">Kết Luận Tất Yếu &amp; Cập Nhật <span class="m-kb">KB<sub>${st.step_no}</sub></span></span>
-        </div>
-        <div class="hero-verdict-card ${badgeClass}">
-          <div class="hero-verdict-top">
-            <div class="hero-suspect-profile">
-              <div class="hero-mugshot-mini">${suspectPortraitSvg(st.profession || "", true, st.verdict)}</div>
-              <div>
-                <div class="hero-suspect-name">${escapeHtmlText(st.name)}</div>
-                <span class="hero-suspect-cell">Ô ${st.cell}${st.profession ? ' · ' + escapeHtmlText(st.profession) : ''}</span>
-              </div>
-            </div>
-            <span class="hero-stamp-badge ${badgeClass}">${badgeText}</span>
+      <details class="nb-math-drawer" ${lvMathOpen ? "open" : ""} ontoggle="lvMathOpen = this.open">
+        <summary>
+          <span>Xem chứng minh công thức &amp; số liệu DPLL</span>
+          <span class="nb-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="nb-math-body">
+          <div class="nb-proof-line">
+            <span class="nb-proof-lbl">Phản chứng:</span>
+            <code>${formatLogicFormulaHtml(st.refutation_query)}</code>
           </div>
-          <div class="hero-entailment-formula">
-            <span>Hệ quả logic</span>
+          <div class="nb-proof-line">
+            <span class="nb-proof-lbl">Kết luận:</span>
             <code>${formatLogicFormulaHtml(st.entailment_formula)}</code>
           </div>
+          ${st.new_clue ? `
+            <div class="nb-proof-line">
+              <span class="nb-proof-lbl">Nạp thêm:</span>
+              <code>${formatLogicFormulaHtml(st.new_clue.math_formula)}</code>
+              <span>(+${st.new_clue.clause_count} CNF)</span>
+            </div>
+          ` : ""}
+          <div class="nb-math-stats">
+            <span>${st.telemetry.propagations} lan truyền</span>
+            <span>·</span>
+            <span>${st.telemetry.decisions} phân nhánh</span>
+            <span>·</span>
+            <span>${st.telemetry.backtracks} quay lui</span>
+            <span>·</span>
+            <span>${st.telemetry.runtime_ms}ms</span>
+          </div>
         </div>
-        ${newClueHtml}
-      </div>
+      </details>
     </div>
-    ${nextStepBtnHtml}
   `;
+}
+
+function toggleCasePicker(force) {
+  const wrap = document.getElementById("casePickerWrap");
+  const menu = document.getElementById("casePickerMenu");
+  if (!wrap || !menu) return;
+  const next = typeof force === "boolean" ? force : !menu.classList.contains("open");
+  menu.classList.toggle("open", next);
+  wrap.classList.toggle("open", next);
+  if (next) {
+    const pop = document.getElementById("toolsPopover");
+    if (pop) pop.classList.remove("open");
+  }
+}
+
+async function selectCaseFromPicker(caseId) {
+  toggleCasePicker(false);
+  stopAutoSolve();
+  victoryShownForSession = null;
+  selectedVisualStep = null;
+  playSfx("click");
+  const data = await apiCall("/api/load", { case_id: caseId });
+  render(data);
 }
 
 function toggleToolsMenu(force) {
   const pop = document.getElementById("toolsPopover");
   if (!pop) return;
-  if (typeof force === "boolean") {
-    pop.classList.toggle("open", force);
-  } else {
-    pop.classList.toggle("open");
-  }
+  const next = typeof force === "boolean" ? force : !pop.classList.contains("open");
+  pop.classList.toggle("open", next);
+  if (next) toggleCasePicker(false);
 }
 
 document.addEventListener("click", (e) => {
@@ -1206,6 +1099,17 @@ document.addEventListener("click", (e) => {
   if (wrap && !wrap.contains(e.target)) {
     const pop = document.getElementById("toolsPopover");
     if (pop) pop.classList.remove("open");
+  }
+  const cpWrap = document.getElementById("casePickerWrap");
+  if (cpWrap && !cpWrap.contains(e.target)) {
+    toggleCasePicker(false);
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    toggleCasePicker(false);
+    toggleToolsMenu(false);
   }
 });
 
@@ -1322,124 +1226,8 @@ function onScrubberInput(val) {
   renderCrimeStrings(currentState);
 }
 
-/* =========================================================================
-   VẼ MẠNG LƯỚI "DÂY CHỈ ĐỎ THÁM TỬ" (SVG CRIME BOARD STRINGS)
-   ========================================================================= */
-function renderCrimeStrings(data) {
-  const svg = document.getElementById("crimeStringsLayer");
-  if (!svg) return;
-  svg.innerHTML = "";
-  if (!crimeStringsEnabled || !data) return;
-
-  const shell = document.getElementById("boardShell");
-  if (!shell) return;
-  const shellRect = shell.getBoundingClientRect();
-  if (shellRect.width === 0 || shellRect.height === 0) return;
-
-  svg.setAttribute("viewBox", `0 0 ${shellRect.width} ${shellRect.height}`);
-
-  const steps = data.deduction_steps || [];
-  const totalSteps = steps.length;
-  let activeStepIdx = selectedVisualStep !== null ? selectedVisualStep : totalSteps;
-  if (activeStepIdx > totalSteps) activeStepIdx = totalSteps;
-
-  let sourceCell = null;
-  let targetCellsWithRoles = []; // [{cell, role}]
-
-  if (data.selected_inspector) {
-    sourceCell = data.selected_inspector.cell;
-    const insp = data.selected_inspector;
-    (insp.overlap || []).forEach(c => targetCellsWithRoles.push({ cell: c, role: "overlap-line" }));
-    (insp.left || []).forEach(c => targetCellsWithRoles.push({ cell: c, role: "left-line" }));
-    (insp.right || []).forEach(c => targetCellsWithRoles.push({ cell: c, role: "right-line" }));
-    (insp.referenced || []).forEach(c => {
-      if (!targetCellsWithRoles.find(x => x.cell === c)) {
-        targetCellsWithRoles.push({ cell: c, role: "ref-line" });
-      }
-    });
-  } else if (activeStepIdx > 0 && steps[activeStepIdx - 1]) {
-    const st = steps[activeStepIdx - 1];
-    sourceCell = st.cell;
-    (st.supporting_clues || st.premise_clues || []).forEach(pc => {
-      targetCellsWithRoles.push({ cell: pc.cell, role: "deduce-line" });
-    });
-  }
-
-  if (!sourceCell || !targetCellsWithRoles.length) return;
-
-  const getCenter = (cStr) => {
-    const el = document.querySelector(`[data-cell-id="${cStr}"]`);
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return {
-      x: r.left - shellRect.left + r.width / 2,
-      y: r.top - shellRect.top + 10,
-    };
-  };
-
-  const sPt = getCenter(sourceCell);
-  if (!sPt) return;
-
-  targetCellsWithRoles.forEach(({ cell, role }) => {
-    if (cell === sourceCell) return;
-    const tPt = getCenter(cell);
-    if (!tPt) return;
-
-    const dx = tPt.x - sPt.x;
-    const dy = tPt.y - sPt.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist < 5) return;
-
-    const midX = (sPt.x + tPt.x) / 2;
-    const midY = (sPt.y + tPt.y) / 2;
-    const curvature = Math.min(dist * 0.16, 34);
-    const nx = -dy / dist;
-    const ny = dx / dist;
-    const cx = midX + nx * curvature;
-    const cy = midY + ny * curvature;
-
-    const dAttr = role === "deduce-line"
-      ? `M ${tPt.x} ${tPt.y} Q ${cx} ${cy} ${sPt.x} ${sPt.y}`
-      : `M ${sPt.x} ${sPt.y} Q ${cx} ${cy} ${tPt.x} ${tPt.y}`;
-
-    const shadow = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    shadow.setAttribute("d", dAttr);
-    shadow.setAttribute("class", "crime-string-shadow");
-    svg.appendChild(shadow);
-
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", dAttr);
-    path.setAttribute("class", `crime-string-path ${role}`);
-    svg.appendChild(path);
-
-    const pulse = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    pulse.setAttribute("d", dAttr);
-    pulse.setAttribute("class", `crime-string-pulse ${role}`);
-    svg.appendChild(pulse);
-
-    [sPt, tPt].forEach((pt, pIdx) => {
-      const halo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      halo.setAttribute("cx", pt.x);
-      halo.setAttribute("cy", pt.y);
-      halo.setAttribute("r", pIdx === 0 ? "7" : "5.5");
-      halo.setAttribute("fill", pIdx === 0 ? "rgba(245, 158, 11, 0.25)" : "rgba(244, 63, 94, 0.22)");
-      svg.appendChild(halo);
-
-      const pin = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      pin.setAttribute("cx", pt.x);
-      pin.setAttribute("cy", pt.y);
-      pin.setAttribute("r", pIdx === 0 ? "4.6" : "3.8");
-      pin.setAttribute("fill", pIdx === 0 ? "#F59E0B" : "#F43F5E");
-      pin.setAttribute("stroke", "#FEF3C7");
-      pin.setAttribute("stroke-width", "1.4");
-      svg.appendChild(pin);
-    });
-  });
-}
-
-window.addEventListener("resize", () => {
-  if (currentState) renderCrimeStrings(currentState);
-});
+/* Đã tắt hoàn toàn lớp dây nối trên bàn cờ theo yêu cầu người dùng */
+function renderCrimeStrings() {}
 
 function render(data) {
   currentState = data;
@@ -1452,26 +1240,93 @@ function render(data) {
   const qSel = document.getElementById("quickPuzzleSelect");
   if (data.puzzles && qSel) {
     qSel.innerHTML = "";
-    const grpOfficial = document.createElement("optgroup");
-    grpOfficial.label = "6 Hồ Sơ Chính Thức (Unique Solution)";
-    const grpExtra = document.createElement("optgroup");
-    grpExtra.label = "Hồ Sơ Mở Rộng & Kiểm Thử Biên AI";
+    const solvedSet = getSolvedCases();
+    const shortCodeOf = (codeStr) => {
+      const m = String(codeStr || "").match(/#\d+/);
+      return m ? m[0] : (codeStr || "Hồ sơ");
+    };
+    const kindBadgeVn = (p) => {
+      if (p.case_id === "chain_demo" || p.case_id === "3x3_chain") return "Mẫu thử";
+      if (p.kind === "stuck" || p.case_id.includes("stuck")) return "Thiếu dữ kiện";
+      if (p.kind === "multi_solution" || p.case_id.includes("multi")) return "Đa nghiệm";
+      if (p.kind === "inconsistent" || p.case_id.includes("inconsistent")) return "Mâu thuẫn";
+      return `${p.n}×${p.n}`;
+    };
+
+    const officialItems = [];
+    const extraItems = [];
+    let activeItem = null;
 
     data.puzzles.forEach(p => {
       const opt = document.createElement("option");
       opt.value = p.case_id;
       opt.textContent = `${p.code}: ${p.title} (${p.n}×${p.n})`;
-      if (p.case_id === data.puzzle_id || data.puzzle_id.includes(p.case_id)) {
+      const isCur = (p.case_id === data.puzzle_id || data.puzzle_id.includes(p.case_id));
+      if (isCur) {
         opt.selected = true;
+        activeItem = p;
       }
-      if (isOfficialSix(p.case_id)) {
-        grpOfficial.appendChild(opt);
-      } else {
-        grpExtra.appendChild(opt);
-      }
+      qSel.appendChild(opt);
+      if (isOfficialSix(p.case_id)) officialItems.push(p);
+      else extraItems.push(p);
     });
-    qSel.appendChild(grpOfficial);
-    qSel.appendChild(grpExtra);
+
+    officialItems.sort((a, b) => OFFICIAL_SIX_IDS.indexOf(a.case_id) - OFFICIAL_SIX_IDS.indexOf(b.case_id));
+
+    const cpCode = document.getElementById("cpCurrentCode");
+    const cpTitle = document.getElementById("cpCurrentTitle");
+    const cpSize = document.getElementById("cpCurrentSize");
+    if (activeItem) {
+      if (cpCode) cpCode.textContent = shortCodeOf(activeItem.code);
+      if (cpTitle) cpTitle.textContent = activeItem.title;
+      if (cpSize) cpSize.textContent = `${activeItem.n}×${activeItem.n}`;
+    } else {
+      if (cpCode) cpCode.textContent = shortCodeOf(data.case_code);
+      if (cpTitle) cpTitle.textContent = data.case_title || data.puzzle_id;
+      if (cpSize) cpSize.textContent = `${data.n}×${data.n}`;
+    }
+
+    const cpMenu = document.getElementById("casePickerMenu");
+    if (cpMenu) {
+      const isExtraActive = extraItems.some(p => p.case_id === data.puzzle_id || data.puzzle_id.includes(p.case_id));
+      const renderRow = (p, isExtra) => {
+        const isCur = (p.case_id === data.puzzle_id || data.puzzle_id.includes(p.case_id));
+        const isSolved = solvedSet.includes(p.case_id);
+        const sCode = shortCodeOf(p.code);
+        const rightTag = isExtra ? kindBadgeVn(p) : `${p.n}×${p.n}`;
+        return `
+          <button type="button" class="cp-item ${isCur ? "active" : ""}" onclick="selectCaseFromPicker('${p.case_id}')">
+            <div class="cp-item-left">
+              <span class="cp-item-code">${escapeHtmlText(sCode)}</span>
+              <span class="cp-item-title">${escapeHtmlText(p.title)}</span>
+            </div>
+            <div class="cp-item-right">
+              ${isSolved ? '<span class="cp-solved-mark" title="Đã hoàn thành">✓</span>' : ""}
+              <span class="cp-size-pill ${isExtra ? "is-extra" : ""}">${escapeHtmlText(rightTag)}</span>
+            </div>
+          </button>
+        `;
+      };
+
+      cpMenu.innerHTML = `
+        <div class="cp-group-hdr">Hồ sơ vụ án chính thức</div>
+        <div class="cp-list">
+          ${officialItems.map(p => renderRow(p, false)).join("")}
+        </div>
+        ${extraItems.length ? `
+          <details class="cp-extra-details" ${isExtraActive ? "open" : ""}>
+            <summary onclick="event.stopPropagation()">
+              <span>Bộ kiểm thử biên AI (${extraItems.length})</span>
+              <span class="cp-extra-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div class="cp-list cp-extra-list">
+              ${extraItems.map(p => renderRow(p, true)).join("")}
+            </div>
+          </details>
+        ` : ""}
+      `;
+    }
+
     renderCaseSelection(data.puzzles);
   }
 
@@ -1742,15 +1597,41 @@ function render(data) {
   if (data.is_complete && victoryShownForSession !== data.session_id) {
     victoryShownForSession = data.session_id;
     playSfx("victory");
+
+    const vCaseSub = document.getElementById("victoryCaseSubtitle");
+    if (vCaseSub) {
+      vCaseSub.textContent = `${data.case_code || "Hồ sơ"} · ${data.case_title || data.puzzle_id}`;
+    }
+
+    const culpritsWrap = document.getElementById("victoryCulpritsList");
+    if (culpritsWrap) {
+      const culprits = (data.cells || []).filter(c => c.status === "CRIMINAL");
+      if (culprits.length > 0) {
+        culpritsWrap.innerHTML = culprits.map(c =>
+          `<span class="vc-culprit-chip">${escapeHtmlText(c.name)} <span>(${c.cell})</span></span>`
+        ).join("");
+      } else {
+        culpritsWrap.innerHTML = `<span class="vc-culprit-none">Không có ai là thủ phạm</span>`;
+      }
+    }
+
     document.getElementById("vStatCells").textContent = `${data.revealed_count}/${data.total_cells}`;
+    const vStepsMain = document.getElementById("vStatStepsMain");
+    if (vStepsMain) {
+      vStepsMain.textContent = String(t.deduction_steps !== undefined ? t.deduction_steps : (data.deduction_steps || []).length);
+    }
+    const vTimeMain = document.getElementById("vStatTimeMain");
+    if (vTimeMain) vTimeMain.textContent = `${t.runtime_ms.toFixed(1)} ms`;
+
     const vVars = document.getElementById("vStatVars");
-    if (vVars) vVars.textContent = `${t.num_primary} / ${t.num_aux}`;
-    document.getElementById("vStatClauses").textContent = t.num_clauses;
+    if (vVars) vVars.textContent = `${t.num_primary} chính · ${t.num_aux} phụ`;
+    document.getElementById("vStatClauses").textContent = String(t.num_clauses);
     const vQueries = document.getElementById("vStatQueries");
-    if (vQueries) vQueries.textContent = t.sat_calls;
-    document.getElementById("vStatProps").textContent = `${t.propagations} (${t.decisions} dec)`;
+    if (vQueries) vQueries.textContent = String(t.sat_calls);
+    document.getElementById("vStatProps").textContent = `${t.propagations} lan truyền · ${t.decisions} nhánh`;
     const vBt = document.getElementById("vStatBacktracks");
-    if (vBt) vBt.textContent = `${t.backtracks} BT · ${t.runtime_ms.toFixed(1)}ms`;
+    if (vBt) vBt.textContent = `${t.backtracks} lần`;
+
     setTimeout(() => openModal("modalVictory"), 520);
   }
 }

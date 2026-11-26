@@ -77,7 +77,7 @@ CASE_METADATA_VN: dict[str, dict[str, Any]] = {
     },
     "5x5_syndicate": {
         "code": "HỒ SƠ #06",
-        "title": "Mạng Lưới Ngầm 5×5",
+        "title": "Mạng Lưới Sòng Bạc Ngầm",
         "subtitle": "Sòng bạc Hoàng gia — Đỉnh cao suy diễn đa tầng (5×5)",
         "story": "Tổ chức tội phạm ngầm ẩn náu trong Câu lạc bộ Jazz & Sòng bạc Hoàng gia. Từ Thám tử chìm Hồng (D2), kết hợp đủ hệ mệnh đề mở rộng để phá giải đại án 25 người.",
         "difficulty": 3,
@@ -85,7 +85,7 @@ CASE_METADATA_VN: dict[str, dict[str, Any]] = {
     },
     "chain_demo": {
         "code": "MẪU THỬ #00",
-        "title": "Mắt Xích Đầu Tiên (Fixture)",
+        "title": "Mắt Xích Đầu Tiên",
         "subtitle": "Hồ sơ mẫu kiểm thử chuỗi suy luận cơ bản (3×3)",
         "story": "Hồ sơ mẫu chuẩn dùng cho kiểm thử tự động: từ lời khai của Alice (A1), lần theo chuỗi suy luận tất yếu qua 8 nghi phạm.",
         "difficulty": 1,
@@ -93,7 +93,7 @@ CASE_METADATA_VN: dict[str, dict[str, Any]] = {
     },
     "3x3_chain": {
         "code": "MẪU THỬ #00",
-        "title": "Mắt Xích Đầu Tiên (Fixture)",
+        "title": "Mắt Xích Đầu Tiên",
         "subtitle": "Hồ sơ mẫu kiểm thử chuỗi suy luận cơ bản (3×3)",
         "story": "Hồ sơ mẫu chuẩn dùng cho kiểm thử tự động: từ lời khai của Alice (A1), lần theo chuỗi suy luận tất yếu qua 8 nghi phạm.",
         "difficulty": 1,
@@ -101,7 +101,7 @@ CASE_METADATA_VN: dict[str, dict[str, Any]] = {
     },
     "3x3_stuck": {
         "code": "KIỂM THỬ #07",
-        "title": "Manh Mối Bỏ Ngỏ (Stuck)",
+        "title": "Manh Mối Bỏ Ngỏ",
         "subtitle": "Kiểm thử AI dừng an toàn khi thiếu dữ kiện",
         "story": "Sau khi vạch mặt Bình (B1), lời khai thu được không đủ để buộc tội chắc chắn bất kỳ ai tiếp theo. Bộ giải phải nhận diện trạng thái CHƯA ĐỦ CHỨNG CỨ thay vì đoán mò.",
         "difficulty": 2,
@@ -117,7 +117,7 @@ CASE_METADATA_VN: dict[str, dict[str, Any]] = {
     },
     "3x3_inconsistent": {
         "code": "KIỂM THỬ #09",
-        "title": "Lời Khai Nguỵ Tạo (UNSAT)",
+        "title": "Lời Khai Ngụy Tạo",
         "subtitle": "Kiểm thử phát hiện mâu thuẫn cơ sở tri thức",
         "story": "Hai thủ phạm đã lộ diện ở Hàng 1 nhưng lời khai lại tuyên bố Hàng 1 có tối đa 1 thủ phạm. Bộ giải DPLL sẽ lập tức báo cáo MÂU THUẪN LOGIC (INCONSISTENT).",
         "difficulty": 2,
