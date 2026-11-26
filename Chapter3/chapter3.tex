@@ -92,19 +92,19 @@ Bên cạnh sáu mẫu cốt lõi, đồ án hiện thực thêm hai mẫu gợi
     1, & \text{nếu tính chất là Lẻ}.
     \end{cases}
     \]
-    \item Ràng buộc so sánh tương đối giữa hai vùng: Thiết lập mối quan hệ định lượng giữa số lượng tội phạm trong vùng bên trái $L$ và vùng bên phải $R$ thông qua một toán tử so sánh thuộc tập các phép toán lớn hơn, lớn hơn hoặc bằng, nhỏ hơn, nhỏ hơn hoặc bằng, bằng nhau hoặc khác nhau:
+    \item Ràng buộc so sánh tương đối giữa hai vùng: Thiết lập mối quan hệ định lượng giữa số lượng tội phạm trong vùng bên trái $L$ và vùng bên phải $R$ thông qua một trong năm toán tử so sánh thuộc tập $\{=, <, \le, >, \ge\}$:
     \[
     \sum_{i \in L} C_i \quad \text{op} \quad \sum_{j \in R} C_j
     \]
-    Trong trường hợp hai vùng tham chiếu có các ô cờ giao nhau, các ô thuộc phần giao này được tính độc lập ở cả hai vế theo đúng định nghĩa số học, bảo đảm tính tự nhiên và chính xác của phát biểu logic mà không yêu cầu người tạo câu đố phải khử trùng lặp thủ công.
+    Trong trường hợp hai vùng tham chiếu có các ô cờ giao nhau ($L \cap R \ne \emptyset$), các ô thuộc phần giao này được tính độc lập ở cả hai vế theo đúng định nghĩa số học, bảo đảm tính tự nhiên và chính xác của phát biểu logic mà không yêu cầu người tạo câu đố phải khử trùng lặp thủ công.
 \end{enumerate}
 
 \section{Mã hóa sang dạng chuẩn hội (CNF)}
 \label{sec:ma-hoa-cnf}
 
-Bộ mã hóa \texttt{CNFEncoder} nhận gợi ý có cấu trúc, kiểm tra tính hợp lệ rồi chuyển tự động sang CNF; không phân tích ngôn ngữ tự nhiên và không viết sẵn công thức riêng cho từng câu đố. Một literal được lưu bằng số nguyên khác 0 có dấu, mệnh đề tuyển là danh sách literal, còn CNF là danh sách các mệnh đề tuyển. Chẳng hạn, \texttt{[[1, 2], [-1]]} biểu diễn $(C_1\lor C_2)\land\neg C_1$. Danh sách CNF rỗng biểu diễn hằng đúng; CNF chứa một mệnh đề rỗng biểu diễn hằng sai.
+Bộ mã hóa \texttt{CNFEncoder} nhận gợi ý có cấu trúc, kiểm tra tính hợp lệ rồi chuyển tự động sang CNF~\cite{russell2020aima,hcmus_logic_slides}; không phân tích ngôn ngữ tự nhiên và không viết sẵn công thức riêng cho từng câu đố. Một literal được lưu bằng số nguyên khác 0 có dấu, mệnh đề tuyển là danh sách literal, còn CNF là danh sách các mệnh đề tuyển. Chẳng hạn, \texttt{[[1, 2], [-1]]} biểu diễn $(C_1\lor C_2)\land\neg C_1$. Danh sách CNF rỗng biểu diễn hằng đúng; CNF chứa một mệnh đề rỗng biểu diễn hằng sai.
 
-Khi sử dụng biến phụ, tiêu chí đúng là bảo toàn nghiệm sau khi chiếu về các biến chính. Gọi $F_c(\mathbf C,\mathbf Z)$ là CNF của gợi ý $c$, với $\mathbf C$ là biến thân phận và $\mathbf Z$ là biến phụ. Với mọi phép gán đầy đủ $\alpha$ trên bàn cờ, yêu cầu là:
+Khi sử dụng biến phụ theo phép biến đổi Tseitin~\cite{tseitin1983complexity}, tiêu chí đúng là bảo toàn nghiệm sau khi chiếu về các biến chính. Gọi $F_c(\mathbf C,\mathbf Z)$ là CNF của gợi ý $c$, với $\mathbf C$ là biến thân phận và $\mathbf Z$ là biến phụ. Với mọi phép gán đầy đủ $\alpha$ trên bàn cờ, yêu cầu là:
 \[
 \operatorname{Semantic}(c,\alpha)=\text{True}
 \iff \exists\beta:\ F_c(\alpha,\beta)=\text{True}.
@@ -113,7 +113,6 @@ Do đó, biến phụ chỉ biểu diễn kết quả tính trung gian; chúng k
 
 \subsection{Dẫn xuất toán học cho gợi ý nhị phân}
 \label{subsec:dan-xuat-nhi-phan}
-% Phần này do thành viên phụ trách bộ mã hóa (Module B) biên soạn.
 
 Với gợi ý \texttt{FACT}, thân phận Tội phạm của ô $i$ được mã hóa bằng mệnh đề đơn vị $(C_i)$, còn thân phận Vô tội bằng $(\neg C_i)$. Phép mã hóa cần một mệnh đề và không có biến phụ.
 
@@ -131,11 +130,10 @@ Mệnh đề đầu cấm hai ô cùng Vô tội, mệnh đề sau cấm hai ô 
 
 \subsection{Dẫn xuất toán học cho gợi ý đếm số lượng}
 \label{subsec:dan-xuat-dem-so-luong}
-% Phần này do thành viên phụ trách bộ mã hóa (Module B) biên soạn.
 
 Với vùng gồm $m$ ô, gọi $x_1,\ldots,x_m$ là các biến tương ứng, được hiểu là 0 hoặc 1 khi tính tổng. Ba gợi ý \texttt{AT\_LEAST}, \texttt{AT\_MOST}, \texttt{EXACTLY} lần lượt đặt ràng buộc $\sum x_i\ge k$, $\sum x_i\le k$, $\sum x_i=k$. Đầu vào hợp lệ yêu cầu $k$ nguyên, không phải Boolean, và $0\le k\le m$.
 
-Thay vì liệt kê các tổ hợp ô, bộ mã hóa xây mạch đếm ngưỡng bằng quy hoạch động. Đặt $S(i,j)$ là phát biểu ``trong $i$ literal đầu có ít nhất $j$ literal đúng''. Ta có:
+Thay vì liệt kê các tổ hợp ô dễ gây bùng nổ tổ hợp, bộ mã hóa xây mạch đếm ngưỡng tuần tự (\textit{Sequential Counter})~\cite{sinz2005towards,warners1998compact} bằng quy hoạch động. Đặt $S(i,j)$ là phát biểu ``trong $i$ literal đầu có ít nhất $j$ literal đúng''. Ta có:
 \[
 S(i,0)=\text{True},\qquad S(0,j)=\text{False}\quad(j>0),
 \]
@@ -174,7 +172,6 @@ Một mạch ngưỡng $q$, với $1\le q\le m$, cần $O(mq)$ cổng, mệnh đ
 
 \subsection{Mã hóa các gợi ý mở rộng và quản lý biến phụ}
 \label{subsec:ma-hoa-mo-rong-bien-phu}
-% Phần này do thành viên phụ trách bộ mã hóa (Module B) biên soạn.
 
 \paragraph{Ràng buộc chẵn/lẻ.}
 Gợi ý \texttt{PARITY} được mã hóa bằng chuỗi XOR $p=x_1\oplus\cdots\oplus x_m$. Mỗi cổng $z\leftrightarrow(a\oplus b)$ tương đương:
@@ -214,11 +211,31 @@ Trước khi cấp biến cho cổng AND/OR, bộ mã hóa rút gọn hằng, đ
 
 Đầu vào dựng KB chỉ lấy từ gợi ý đã lộ và trạng thái đã biết trong \texttt{PublicState}; bộ mã hóa không nhận lời giải ẩn hay trực tiếp truy cập \texttt{GameEngine}. Ví dụ, trạng thái khởi tạo của câu đố chuỗi chỉ biết A1 Vô tội và gợi ý công khai xác nhận B1 Tội phạm, nên KB là \texttt{((2,),(-1,))}. Tầng gọi chịu trách nhiệm bảo đảm nguồn dữ liệu công khai; bộ mã hóa chỉ kiểm tra cấu trúc gợi ý, không tự xác định gợi ý đã lộ hay chưa.
 
-Do mỗi mạch dùng vùng biến phụ riêng và các cổng được định nghĩa hai chiều, một phép gán thỏa mọi gợi ý luôn mở rộng được thành mô hình của KB; ngược lại, mọi mô hình KB khi chiếu về biến chính đều thỏa các gợi ý và trạng thái đã biết. Bước dựng KB chưa kiểm tra tính nhất quán: việc phát hiện UNSAT và suy diễn hệ quả logic được thực hiện ở Chương~\ref{chap:cac-thuat-toan}.
+Do mỗi mạch dùng vùng biến phụ riêng và các cổng được định nghĩa hai chiều, một phép gán thỏa mọi gợi ý luôn mở rộng được thành mô hình của KB; ngược lại, mọi mô hình KB khi chiếu về biến chính đều thỏa các gợi ý và trạng thái đã biết. Bước dựng KB chưa kiểm tra tính nhất quán: việc phát hiện UNSAT và suy diễn hệ quả logic được thực hiện ở Chương~\ref{chap:cac-thuat-toan}. Bảng~\ref{tab:cnf-complexity} tổng hợp chi phí biến phụ và mệnh đề CNF sinh ra theo từng mẫu gợi ý trên vùng kích thước $m = |R|$.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.28}
+\caption{Tổng hợp chi phí biến phụ và số mệnh đề CNF theo từng mẫu gợi ý trong \texttt{CNFEncoder}.}
+\label{tab:cnf-complexity}
+\begin{tabularx}{\textwidth}{|l|c|c|X|}
+\hline
+\rowcolor{gray!15}
+\textbf{Mẫu gợi ý} & \textbf{Biến phụ} & \textbf{Số mệnh đề CNF} & \textbf{Ghi chú cơ chế mã hóa} \\ \hline
+\texttt{FACT}$(i, s)$ & $0$ & $1$ & Mệnh đề đơn vị $(C_i)$ hoặc $(\neg C_i)$. \\ \hline
+\texttt{SAME}$(i, j)$ & $0$ & $2$ & Tương đương logic $(\neg C_i \lor C_j) \land (C_i \lor \neg C_j)$. \\ \hline
+\texttt{DIFFERENT}$(i, j)$ & $0$ & $2$ & Tuyển loại trừ $(C_i \lor C_j) \land (\neg C_i \lor \neg C_j)$. \\ \hline
+\texttt{AT\_LEAST}$(R, k)$ & $O(m \cdot k)$ & $O(m \cdot k)$ & Mạch ngưỡng quy hoạch động $S(m, k)$ với cổng Tseitin ($0 < k \le m$). \\ \hline
+\texttt{AT\_MOST}$(R, k)$ & $O(m \cdot (k+1))$ & $O(m \cdot (k+1))$ & Mạch phủ định ngưỡng $\neg S(m, k+1)$ ($0 \le k < m$). \\ \hline
+\texttt{EXACTLY}$(R, k)$ & $O(m \cdot k)$ & $O(m \cdot k)$ & Kết hợp hai mạch $S(m, k) \land \neg S(m, k+1)$, chặn trên $O(m^2)$. \\ \hline
+\texttt{PARITY}$(R, p)$ & $m - 1$ & $4(m - 1) + 1$ & Chuỗi $m - 1$ cổng XOR hai đầu vào nối tiếp và 1 mệnh đề ép chẵn/lẻ. \\ \hline
+\texttt{COMPARE}$(L, R, \text{op})$ & $O(d \cdot t)$ & $O(d \cdot t)$ & Triệt tiêu $L \cap R$, quy về đếm ngưỡng trên $d = |L \triangle R|$ literal có dấu. \\ \hline
+\end{tabularx}
+\end{table}
 
 \section{Đánh giá ngữ nghĩa trực tiếp}
 \label{sec:danh-gia-ngu-nghia-truc-tiep}
-% Phần này do thành viên phụ trách bộ mã hóa (Module B) biên soạn.
 
 Lớp \texttt{SemanticEvaluator} đánh giá gợi ý trực tiếp trên một phép gán đầy đủ cho đúng $n^2$ ô. Mỗi giá trị phải có kiểu Boolean; phép gán thiếu/thừa ô hoặc dùng số nguyên, enum thân phận thay Boolean bị từ chối. Phương thức \texttt{evaluate(clue, assignment)} không gọi bộ mã hóa hay bộ giải SAT:
 \begin{itemize}

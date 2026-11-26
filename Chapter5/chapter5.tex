@@ -4,31 +4,31 @@
 \section{Thiết kế bộ dữ liệu câu đố}
 \label{sec:thiet-ke-du-lieu}
 
-Để đánh giá toàn diện năng lực biểu diễn logic, tính đúng đắn của bộ giải và hiệu năng suy luận của tác tử, nhóm đã xây dựng một bộ dữ liệu kiểm thử chuẩn gồm 10 hồ sơ vụ án độc lập. Bộ câu đố được định dạng theo cấu trúc JSON Schema phiên bản 2 và đăng ký quản lý tập trung thông qua tệp danh mục \texttt{Source/puzzles/index.json}.
+Để đánh giá toàn diện năng lực biểu diễn logic, tính đúng đắn của bộ giải tự cài đặt và hiệu năng suy luận của tác tử, nhóm xây dựng bộ dữ liệu kiểm thử chuẩn gồm 10 hồ sơ vụ án độc lập~\cite{csc14003_project2}. Toàn bộ các tệp câu đố tuân thủ định dạng JSON Schema phiên bản 2 và được quản lý tập trung qua tệp danh mục \texttt{Source/puzzles/index.json}. Đặc biệt, cả 6 hồ sơ chính thức từ $3 \times 3$ đến $5 \times 5$ đều được thiết kế xuất phát từ đúng \textbf{1 ô mở sẵn duy nhất} ở $KB_0$, không sử dụng gợi ý \texttt{FACT} đơn lẻ dư thừa và lồng ghép các cấu trúc ràng buộc giao thoa nhằm kích hoạt thực tế cả cơ chế phân nhánh lẫn quay lui (\emph{backtracking}) của thủ tục DPLL.
 
-Các hồ sơ câu đố được phân loại thành bốn nhóm thử nghiệm đặc trưng:
+Mười hồ sơ câu đố được phân loại thành bốn nhóm thử nghiệm đặc trưng:
 \begin{enumerate}
-    \item \textbf{Nhóm cơ bản $3 \times 3$ (Normal Cases):} Bao gồm các màn chơi kích thước $3 \times 3$ nhằm kiểm tra các mẫu gợi ý nền tảng:
+    \item \textbf{Nhóm cơ bản và mở rộng $3 \times 3$ (\textit{Normal $3 \times 3$ Cases}):} Gồm 3 màn chơi trên lưới 9 nhân vật:
     \begin{itemize}
-        \item \texttt{chain\_demo} (\textit{Hồ sơ \#01: Mắt xích đầu tiên}): Câu đố suy luận chuỗi tuần tự kinh điển mở khóa lần lượt từng ô cờ theo trật tự hàng trước.
-        \item \texttt{3x3\_classic} (\textit{Hồ sơ \#02: Đêm Gala thượng lưu}): Tổ hợp các gợi ý sự thật, đồng nhất, khác biệt và đếm số lượng trên hàng, cột và vùng lân cận.
-        \item \texttt{3x3\_extensions} (\textit{Mở rộng \#07: Mật mã chẵn lẻ}): Tích hợp trực tiếp hai mẫu gợi ý nâng cao là tính chẵn lẻ (\texttt{PARITY}) và đối chiếu vùng (\texttt{COMPARE}).
+        \item \texttt{chain\_demo} (\textit{Mẫu thử \#00: Mắt Xích Đầu Tiên}): Màn chơi kiểm thử chuỗi suy luận tuần tự kinh điển mở khóa lần lượt 8 ô cờ theo đúng trật tự hàng trước từ ô \texttt{A1}.
+        \item \texttt{3x3\_classic} (\textit{Hồ sơ \#01: Đêm Gala Thượng Lưu}): Xuất phát từ duy nhất ô \texttt{B2}, kết hợp các gợi ý đếm ngưỡng và đồng nhất trạng thái tạo bẫy phản chứng tam giác trên lưới $3 \times 3$.
+        \item \texttt{3x3\_extensions} (\textit{Hồ sơ \#02: Chuyến Tàu Đêm Phương Đông}): Xuất phát từ ô \texttt{C1}, tích hợp trực tiếp hai mẫu gợi ý mở rộng là tính chẵn lẻ (\texttt{PARITY}) và đối chiếu hai vùng (\texttt{COMPARE}).
     \end{itemize}
-    \item \textbf{Nhóm nâng cao $4 \times 4$ (Advanced Cases):} Tăng quy mô không gian trạng thái lên 16 ô cờ với mạng lưới gợi ý đan chéo phức tạp:
+    \item \textbf{Nhóm chuyên án nâng cao $4 \times 4$ (\textit{Advanced $4 \times 4$ Cases}):} Nâng quy mô lên 16 nghi phạm (15 bước lật bài từ 1 manh mối gốc):
     \begin{itemize}
-        \item \texttt{4x4\_detective} (\textit{Hồ sơ \#03: Chuyên án dinh thự cổ}): 16 nghi phạm với các ràng buộc đếm số lượng trên cả hàng và cột.
-        \item \texttt{4x4\_crossfire} (\textit{Hồ sơ \#04: Mạng lưới giao thoa}): Tích hợp vùng giao thoa phức tạp giữa Hàng 1 và Cột A kết hợp các phép toán so sánh tương quan \texttt{COMPARE}.
+        \item \texttt{4x4\_detective} (\textit{Hồ sơ \#03: Chuyên Án Dinh Thự Cổ}): Xuất phát từ ô \texttt{C2}, đan chéo các ràng buộc đếm số lượng trên hàng, cột và vùng lân cận 8 hướng đòi hỏi suy diễn phản chứng đa tầng.
+        \item \texttt{4x4\_crossfire} (\textit{Hồ sơ \#04: Mạng Lưới Giao Thoa}): Xuất phát từ ô \texttt{B3}, kết hợp dày đặc các ràng buộc \texttt{PARITY} và phép so sánh \texttt{COMPARE} giữa các vùng hàng -- cột có phần tử giao nhau ($L \cap R \ne \emptyset$).
     \end{itemize}
-    \item \textbf{Nhóm thử tải cực hạn $5 \times 5$ (Stress Tests):} Bàn cờ quy mô lớn nhất theo đặc tả môn học gồm 25 nghi phạm:
+    \item \textbf{Nhóm đại án thử tải cực hạn $5 \times 5$ (\textit{Stress $5 \times 5$ Cases}):} Quy mô lớn nhất theo đặc tả môn học gồm 25 nghi phạm (24 bước suy luận liên hoàn từ 1 ô khởi đầu):
     \begin{itemize}
-        \item \texttt{5x5\_mastermind} (\textit{Hồ sơ \#05: Trùm cuối tuyệt mật}): 25 nhân vật với hàng trăm mệnh đề CNF được sinh tự động.
-        \item \texttt{5x5\_syndicate} (\textit{Hồ sơ \#06: Mạng lưới ngầm}): Kết hợp toàn bộ 8 mẫu gợi ý cùng các ràng buộc đếm ngưỡng cao trên toàn bộ 25 ô cờ.
+        \item \texttt{5x5\_mastermind} (\textit{Hồ sơ \#05: Trùm Cuối Tuyệt Mật}): Xuất phát từ tâm bàn cờ \texttt{C3}, sinh hàng trăm mệnh đề mạch đếm ngưỡng tuần tự đan xen trên toàn mặt lưới.
+        \item \texttt{5x5\_syndicate} (\textit{Hồ sơ \#06: Mạng Lưới Sòng Bạc Ngầm}): Xuất phát từ ô \texttt{D2}, hội tụ đầy đủ 8 mẫu gợi ý với mật độ ràng buộc \texttt{COMPARE} và ngưỡng đếm cao nhất trong toàn bộ bộ dữ liệu (421 biến, hơn 1.200 mệnh đề CNF).
     \end{itemize}
-    \item \textbf{Nhóm kiểm thử trường hợp biên và bất thường (Negative Cases):} Nhằm xác thực cơ chế an toàn và nguyên tắc không đoán mò:
+    \item \textbf{Nhóm kiểm thử biên âm tính (\textit{Negative \& Edge Cases}):} Nhằm kiểm chứng nghiêm ngặt chính sách không đoán mò và tính toàn vẹn của bộ kiểm định:
     \begin{itemize}
-        \item \texttt{3x3\_stuck} (\textit{Manh mối bỏ ngỏ}): Câu đố có nghiệm duy nhất nhưng chuỗi dữ kiện bị đứt gãy giữa chừng, kiểm chứng tác tử phải dừng lại an toàn (\texttt{STUCK}) thay vì đoán mò.
-        \item \texttt{3x3\_multi} (\textit{Hồ sơ đa nghĩa}): Câu đố tồn tại từ 2 nghiệm trở lên, kiểm chứng thuật toán kiểm tra tính duy nhất nhận diện đúng trạng thái \texttt{MULTIPLE}.
-        \item \texttt{3x3\_inconsistent} (\textit{Lời khai mâu thuẫn}): Chứa các phát biểu triệt tiêu lẫn nhau, kiểm chứng hệ thống phát hiện ngay mâu thuẫn khởi tạo \texttt{INCONSISTENT}.
+        \item \texttt{3x3\_stuck} (\textit{Kiểm thử \#07: Manh Mối Bỏ Ngỏ}): Câu đố có nghiệm toàn cục duy nhất (\texttt{UNIQUE}) nhưng chuỗi dữ kiện công khai bị đứt gãy sau bước đầu tiên, buộc tác tử phải dừng an toàn ở trạng thái \texttt{STUCK}.
+        \item \texttt{3x3\_multi} (\textit{Kiểm thử \#08: Hai Kịch Bản Song Song}): Hai ô cuối cùng \texttt{B3} và \texttt{C3} đối xứng tạo ra từ 2 nghiệm hợp lệ trở lên, kiểm chứng \texttt{check\_uniqueness} phát hiện chính xác \texttt{MULTIPLE} và tác tử dừng lại không đoán mò.
+        \item \texttt{3x3\_inconsistent} (\textit{Kiểm thử \#09: Lời Khai Ngụy Tạo}): Chứa các lời khai mâu thuẫn trực tiếp ngay tại trạng thái khởi tạo $KB_0$, kiểm chứng hệ thống phát hiện tức thời trạng thái \texttt{INCONSISTENT}.
     \end{itemize}
 \end{enumerate}
 
@@ -36,109 +36,241 @@ Các hồ sơ câu đố được phân loại thành bốn nhóm thử nghiệm
 \label{sec:phuong-phap-do-luong}
 
 \subsection{Môi trường thực nghiệm}
-Toàn bộ các bài thử nghiệm được chạy tự động thông qua công cụ \texttt{Source/experiments/run\_experiments.py} trên cùng một cấu hình phần cứng tiêu chuẩn:
+\label{subsec:moi-truong-thuc-nghiem}
+
+Toàn bộ các bài thử nghiệm được thực thi tự động và tái lập hoàn toàn thông qua kịch bản \texttt{Source/experiments/run\_experiments.py} (xuất kết quả nguyên bản ra tệp \texttt{benchmark\_results.json}) trên cùng một cấu hình máy tính cá nhân tiêu chuẩn:
 \begin{itemize}
-    \item Hệ điều hành: Microsoft Windows 11 Pro 64-bit.
-    \item Bộ vi xử lý: AMD / Intel x86\_64 đa nhân thế hệ mới.
-    \item Môi trường phần mềm: Python phiên bản 3.12.6, chỉ sử dụng thuần túy thư viện chuẩn (Standard Library) cho toàn bộ quá trình biểu diễn, mã hóa và giải toán.
-    \item Đo thời gian: Sử dụng đồng hồ độ phân giải nano-giây \texttt{time.perf\_counter()} của Python.
+    \item \textbf{Hệ điều hành:} Microsoft Windows 11 64-bit.
+    \item \textbf{Vi xử lý:} Kiến trúc x86\_64 đa nhân tiêu chuẩn.
+    \item \textbf{Môi trường thực thi:} Trình thông dịch CPython 3.11+, chỉ sử dụng thuần túy thư viện chuẩn của Python~\cite{python3_stdlib} cho toàn bộ quá trình biểu diễn, mã hóa CNF, giải DPLL và điều phối tác tử.
+    \item \textbf{Đo thời gian:} Sử dụng bộ đếm hiệu năng độ phân giải nano-giây \texttt{time.perf\_counter()} đo tách biệt cả thời gian thuần bên trong bộ giải \texttt{DPLLSolver} ($T_{\text{DPLL}}$) và tổng thời gian vòng lặp suy luận toàn trình của \texttt{LogicAgent} ($T_{\text{total}}$, bao gồm cả chi phí tái dựng cơ sở tri thức $KB_t$ qua từng bước).
 \end{itemize}
 
-\subsection{Hệ thống 6 chỉ số đo lường cốt lõi}
-Theo đúng yêu cầu tại Mục 4.5 của đề bài, hệ thống ghi nhận chi tiết 6 chỉ số định lượng độc lập cho từng màn kiểm thử:
+\subsection{Hệ thống 6 nhóm chỉ số định lượng}
+\label{subsec:sau-chi-so-do-luong}
+
+Bám sát yêu cầu tại Mục 4.5 của đề bài~\cite{csc14003_project2}, kịch bản thực nghiệm thu thập đầy đủ 6 nhóm chỉ số định lượng cho từng hồ sơ:
 \begin{enumerate}
-    \item \textbf{Số biến mệnh đề chính và biến phụ ($N_{\text{pri}} / N_{\text{aux}}$):} Số biến chính đại diện cho thân phận nhân vật ($n^2$) và số biến phụ được cấp phát bởi bộ mã hóa mạch đếm và chuỗi XOR.
-    \item \textbf{Số mệnh đề chuẩn hội ($N_{\text{clauses}}$):} Tổng số mệnh đề CNF được sinh ra khi biểu diễn toàn bộ hệ thống gợi ý của câu đố.
-    \item \textbf{Số lượt gọi bộ giải SAT ($N_{\text{SAT}}$):} Tổng số lần tác tử triệu gọi thủ tục \texttt{DPLLSolver.solve()} xuyên suốt quá trình phá án.
-    \item \textbf{Thống kê hành vi bộ giải DPLL:}
-    \begin{itemize}
-        \item Số lần phân nhánh lựa chọn giá trị (\textit{Decisions}).
-        \item Số literal được suy diễn gán giá trị thông qua lan truyền đơn vị (\textit{Propagations}).
-        \item Số nhánh tìm kiếm bị xung đột phải hủy bỏ và quay lui (\textit{Backtracks}).
-    \end{itemize}
-    \item \textbf{Số bước suy luận lật bài ($N_{\text{steps}}$):} Số lần tác tử đưa ra phán quyết được chấp nhận và lật mở thẻ bài mới thành công.
-    \item \textbf{Thời gian thực thi ($T_{\text{run}}$):} Thời gian xử lý toàn bộ vòng lặp suy luận của tác tử, tính bằng mili-giây (ms).
+    \item \textbf{Số biến mệnh đề chính và biến phụ ($N_{\text{pri}} / N_{\text{aux}}$):} Số biến cơ sở đại diện cho thân phận nhân vật ($N_{\text{pri}} = n^2$) và tổng số biến phụ Tseitin ($N_{\text{aux}}$) được cấp phát bởi các mạch đếm ngưỡng tuần tự và chuỗi cổng XOR.
+    \item \textbf{Số mệnh đề chuẩn hội ($N_{\text{CNF}} / N_{\text{KB}}$):} Số mệnh đề CNF mã hóa tập lời khai của câu đố ($N_{\text{CNF}}$) và tổng số mệnh đề trong cơ sở tri thức cuối kỳ $KB_{\text{final}}$ ($N_{\text{KB}}$, bao gồm cả các mệnh đề đơn vị ghi nhận thân phận đã mở).
+    \item \textbf{Số lượt gọi bộ giải SAT ($N_{\text{SAT}}$):} Tổng số lần \texttt{EntailmentClassifier} triệu gọi thủ tục \texttt{DPLLSolver.solve()} xuyên suốt toàn bộ quá trình phá án.
+    \item \textbf{Thống kê nội tại của thủ tục DPLL:} Tổng số quyết định chọn biến rẽ nhánh (\emph{Decisions}), tổng số literal được gán qua lan truyền đơn vị (\emph{Propagations}) và tổng số nhánh xung đột phải hoàn tác quay lui (\emph{Backtracks}).
+    \item \textbf{Số bước suy luận lật bài ($N_{\text{steps}}$):} Số phán quyết tất định được \texttt{GameEngine} chấp nhận (\texttt{ACCEPTED}) cho đến khi kết thúc phiên chạy.
+    \item \textbf{Thời gian thực thi ($T_{\text{DPLL}} / T_{\text{total}}$):} Thời gian giải SAT thuần túy và tổng thời gian hoàn thành vòng lặp suy luận của tác tử, tính bằng mili-giây ($\text{ms}$).
 \end{enumerate}
 
 \section{Kết quả định lượng}
 \label{sec:ket-qua-dinh-luong}
 
-Bảng~\ref{tab:benchmark-full} tổng hợp toàn bộ số liệu đo lường thực nghiệm thu được từ quá trình chạy tự động trên 10 hồ sơ vụ án chuẩn của đồ án.
+Bảng~\ref{tab:benchmark-full} trình bày trọn vẹn số liệu đo lường thực nghiệm trích xuất từ \texttt{benchmark\_results.json} trên cả 10 hồ sơ vụ án chuẩn của đồ án. Sự tương quan tăng trưởng về quy mô biểu diễn CNF và chi phí suy diễn DPLL theo kích thước bàn cờ được trực quan hóa tương ứng tại Hình~\ref{fig:chart-cnf-scale} và Hình~\ref{fig:chart-dpll-runtime}.
 
 \begin{table}[H]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.3}
-\caption{Bảng số liệu thực nghiệm đo lường hiệu năng tổng thể trên 10 hồ sơ vụ án.}
+\setlength{\tabcolsep}{3.1pt}
+\renewcommand{\arraystretch}{1.32}
+\caption{Bảng số liệu thực nghiệm đo lường 6 nhóm chỉ số trên toàn bộ 10 hồ sơ vụ án chuẩn.}
 \label{tab:benchmark-full}
-\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|c|r|}
+\begin{tabular}{|l|c|c|c|c|c|c|c|r|r|r|c|r|}
 \hline
 \rowcolor{gray!15}
-\textbf{Mã hồ sơ} & \textbf{Lưới} & \textbf{Loại} & \textbf{Nghiệm} & \textbf{Kết quả} & \textbf{Bước} & \textbf{Pri/Aux} & \textbf{CNF} & \textbf{SAT} & \textbf{Dec} & \textbf{Prop} & \textbf{Back} & \textbf{Thời gian} \\
+\textbf{Mã hồ sơ} & \textbf{Lưới} & \textbf{Nghiệm} & \textbf{Kết quả} & \textbf{Bước} & \textbf{Pri/Aux} & \textbf{CNF/KB$^*$} & \textbf{SAT} & \textbf{Dec} & \textbf{Prop} & \textbf{Back} & \textbf{$T_{\text{DPLL}}$} & \textbf{$T_{\text{total}}$} \\
 \hline
-\texttt{chain\_demo} & 3×3 & normal & UNIQUE & \textbf{SOLVED} & 8 & 9 / 0 & 9 & 44 & 140 & 168 & 0 & 4.51 ms \\
+\texttt{chain\_demo} & $3 \times 3$ & UNIQUE & \textbf{SOLVED} & 8 & 9 / 0 & 9 / 18 & 44 & 140 & 168 & 0 & 0.42 & 9.56 ms \\
 \hline
-\texttt{3x3\_classic} & 3×3 & normal & UNIQUE & \textbf{SOLVED} & 7 & 9 / 43 & 146 & 35 & 91 & 112 & 0 & 10.27 ms \\
+\texttt{3x3\_classic} & $3 \times 3$ & UNIQUE & \textbf{SOLVED} & 8 & 9 / 54 & 172 / 181 & 40 & 92 & 151 & 2 & 1.56 & 19.53 ms \\
 \hline
-\texttt{3x3\_extensions} & 3×3 & normal & UNIQUE & \textbf{SOLVED} & 7 & 9 / 56 & 186 & 34 & 62 & 100 & 0 & 11.96 ms \\
+\texttt{3x3\_extensions} & $3 \times 3$ & UNIQUE & \textbf{SOLVED} & 8 & 9 / 72 & 232 / 241 & 40 & 98 & 162 & 2 & 1.62 & 21.69 ms \\
 \hline
-\texttt{4x4\_detective} & 4×4 & normal & UNIQUE & \textbf{SOLVED} & 14 & 16 / 157 & 499 & 119 & 595 & 691 & 0 & 61.64 ms \\
+\texttt{4x4\_detective} & $4 \times 4$ & UNIQUE & \textbf{SOLVED} & 15 & 16 / 91 & 291 / 307 & 127 & 822 & 1306 & 17 & 21.12 & 99.52 ms \\
 \hline
-\texttt{4x4\_crossfire} & 4×4 & normal & UNIQUE & \textbf{SOLVED} & 14 & 16 / 172 & 545 & 117 & 544 & 638 & 0 & 85.98 ms \\
+\texttt{4x4\_crossfire} & $4 \times 4$ & UNIQUE & \textbf{SOLVED} & 15 & 16 / 109 & 349 / 365 & 130 & 849 & 1104 & 9 & 16.89 & 87.38 ms \\
 \hline
-\texttt{5x5\_mastermind} & 5×5 & stress & UNIQUE & \textbf{SOLVED} & 23 & 25 / 244 & 777 & 299 & 2890 & 3094 & 0 & 206.06 ms \\
+\texttt{5x5\_mastermind} & $5 \times 5$ & UNIQUE & \textbf{SOLVED} & 24 & 25 / 214 & 676 / 701 & 308 & 3732 & 4654 & 16 & 117.37 & 382.60 ms \\
 \hline
-\texttt{5x5\_syndicate} & 5×5 & stress & UNIQUE & \textbf{SOLVED} & 23 & 25 / 292 & 924 & 299 & 3751 & 4002 & 0 & 254.65 ms \\
+\texttt{5x5\_syndicate} & $5 \times 5$ & UNIQUE & \textbf{SOLVED} & 24 & 25 / 396 & 1230 / 1255 & 301 & 3541 & 7936 & 19 & 292.21 & 807.78 ms \\
 \hline
-\texttt{3x3\_stuck} & 3×3 & stuck & UNIQUE & \textbf{STUCK} & 1 & 9 / 9 & 37 & 9 & 49 & 56 & 0 & 1.06 ms \\
+\texttt{3x3\_stuck} & $3 \times 3$ & UNIQUE & \textbf{STUCK} & 1 & 9 / 9 & 37 / 10 & 9 & 49 & 56 & 0 & 0.08 & 1.33 ms \\
 \hline
-\texttt{3x3\_multi} & 3×3 & multi & MULTIPLE & \textbf{STUCK} & 6 & 9 / 7 & 32 & 39 & 139 & 166 & 0 & 7.82 ms \\
+\texttt{3x3\_multi} & $3 \times 3$ & MULTIPLE & \textbf{STUCK} & 6 & 9 / 7 & 32 / 37 & 39 & 139 & 166 & 0 & 1.09 & 9.39 ms \\
 \hline
-\texttt{3x3\_inconsistent} & 3×3 & incons & NONE & \textbf{INCONS} & 0 & 9 / 5 & 24 & 0 & 0 & 0 & 0 & 0.50 ms \\
+\texttt{3x3\_inconsistent} & $3 \times 3$ & NONE & \textbf{INCONS} & 0 & 9 / 5 & 24 / 19 & 0 & 0 & 0 & 0 & 0.00 & 0.83 ms \\
 \hline
 \end{tabular}
+
+\vspace{4pt}
+{\footnotesize \textit{Ghi chú ($^*$):} Cột \textbf{CNF/KB} biểu thị \textit{số mệnh đề của toàn bộ tập gợi ý} / \textit{số mệnh đề trong $KB$ công khai ở thời điểm dừng} (trên các màn giải hoàn tất, $N_{\text{KB}} = N_{\text{CNF}} + n^2$ do cộng thêm $n^2$ mệnh đề đơn vị của các ô đã xác minh). Cột $T_{\text{DPLL}}$ cũng tính bằng ms.}
 \end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    bar width=11pt,
+    width=0.96\textwidth,
+    height=6.8cm,
+    ymin=0,
+    ymax=1420,
+    ylabel={Số lượng biến / mệnh đề},
+    symbolic x coords={chain,classic,ext,det4,cross4,mast5,synd5},
+    xtick=data,
+    xticklabels={
+        {\texttt{chain\_demo}\\{\scriptsize($3\times3$)}},
+        {\texttt{3x3\_classic}\\{\scriptsize($3\times3$)}},
+        {\texttt{3x3\_ext}\\{\scriptsize($3\times3$)}},
+        {\texttt{4x4\_det}\\{\scriptsize($4\times4$)}},
+        {\texttt{4x4\_cross}\\{\scriptsize($4\times4$)}},
+        {\texttt{5x5\_mast}\\{\scriptsize($5\times5$)}},
+        {\texttt{5x5\_synd}\\{\scriptsize($5\times5$)}}
+    },
+    xticklabel style={align=center, font=\footnotesize},
+    ymajorgrids=true,
+    grid style={dashed, gray!35},
+    legend style={at={(0.03,0.95)}, anchor=north west, font=\footnotesize, fill=white, draw=black!30},
+    nodes near coords,
+    every node near coord/.append style={font=\tiny, rotate=0, yshift=1pt},
+    enlarge x limits=0.10
+]
+\addplot[fill=blue!60!cyan!75, draw=blue!75!black] coordinates {
+    (chain,9) (classic,63) (ext,81) (det4,107) (cross4,125) (mast5,239) (synd5,421)
+};
+\addplot[fill=orange!80!red!75, draw=red!70!black] coordinates {
+    (chain,18) (classic,181) (ext,241) (det4,307) (cross4,365) (mast5,701) (synd5,1255)
+};
+\legend{Tổng số biến ($N_{\text{pri}} + N_{\text{aux}}$), Tổng số mệnh đề $KB$ cuối ($N_{\text{KB}}$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Sự gia tăng quy mô tổng số biến mệnh đề và số mệnh đề chuẩn hội $KB$ cuối kỳ trên 7 hồ sơ giải hoàn tất từ $3 \times 3$ đến $5 \times 5$.}
+\label{fig:chart-cnf-scale}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=leftplot,
+    width=0.48\textwidth,
+    height=6.2cm,
+    ymin=0,
+    ymax=8900,
+    ylabel={Số phép toán nội tại DPLL},
+    symbolic x coords={chain,classic,ext,det4,cross4,mast5,synd5},
+    xtick=data,
+    xticklabels={
+        \texttt{chain},
+        \texttt{3x3\_c},
+        \texttt{3x3\_e},
+        \texttt{4x4\_d},
+        \texttt{4x4\_x},
+        \texttt{5x5\_m},
+        \texttt{5x5\_s}
+    },
+    xticklabel style={rotate=28, anchor=east, font=\scriptsize},
+    ymajorgrids=true,
+    grid style={dashed, gray!35},
+    legend style={at={(0.04,0.96)}, anchor=north west, font=\scriptsize, fill=white, draw=black!30},
+    title style={font=\small\bfseries},
+    title={(a) Lan truyền đơn vị \& Phân nhánh}
+]
+\addplot[thick, mark=*, color=teal!75!black] coordinates {
+    (chain,168) (classic,151) (ext,162) (det4,1306) (cross4,1104) (mast5,4654) (synd5,7936)
+};
+\addplot[thick, mark=square*, color=purple!80!black, dashed] coordinates {
+    (chain,140) (classic,92) (ext,98) (det4,822) (cross4,849) (mast5,3732) (synd5,3541)
+};
+\legend{Lan truyền (\textit{Prop}), Phân nhánh (\textit{Dec})}
+\end{axis}
+
+\begin{axis}[
+    at={(leftplot.outer north east)},
+    anchor=outer north west,
+    xshift=0.35cm,
+    ybar,
+    bar width=7.5pt,
+    width=0.48\textwidth,
+    height=6.2cm,
+    ymin=0,
+    ymax=920,
+    ylabel={Thời gian thực thi (ms)},
+    symbolic x coords={chain,classic,ext,det4,cross4,mast5,synd5},
+    xtick=data,
+    xticklabels={
+        \texttt{chain},
+        \texttt{3x3\_c},
+        \texttt{3x3\_e},
+        \texttt{4x4\_d},
+        \texttt{4x4\_x},
+        \texttt{5x5\_m},
+        \texttt{5x5\_s}
+    },
+    xticklabel style={rotate=28, anchor=east, font=\scriptsize},
+    ymajorgrids=true,
+    grid style={dashed, gray!35},
+    legend style={at={(0.04,0.96)}, anchor=north west, font=\scriptsize, fill=white, draw=black!30},
+    nodes near coords,
+    every node near coord/.append style={font=\tiny},
+    title style={font=\small\bfseries},
+    title={(b) Thời gian giải DPLL và toàn trình}
+]
+\addplot[fill=cyan!65!blue!70, draw=blue!75!black] coordinates {
+    (chain,0.4) (classic,1.6) (ext,1.6) (det4,21.1) (cross4,16.9) (mast5,117.4) (synd5,292.2)
+};
+\addplot[fill=yellow!55!orange!85, draw=orange!75!black] coordinates {
+    (chain,9.6) (classic,19.5) (ext,21.7) (det4,99.5) (cross4,87.4) (mast5,382.6) (synd5,807.8)
+};
+\legend{DPLL thuần ($T_{\text{DPLL}}$), Toàn trình ($T_{\text{total}}$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Đối chiếu nỗ lực tìm kiếm của bộ giải DPLL (a) và thời gian thực thi tính bằng mili-giây (b) khi tăng kích thước lưới từ $3 \times 3$ lên $5 \times 5$.}
+\label{fig:chart-dpll-runtime}
+\end{figure}
 
 \subsection{Kết quả trên nhóm câu đố $3 \times 3$}
 \label{subsec:ket-qua-3x3}
-Trên nhóm câu đố $3 \times 3$, kích thước không gian tìm kiếm nhỏ ($2^9 = 512$ trạng thái lý thuyết). Toàn bộ các câu đố hợp lệ (\texttt{chain\_demo}, \texttt{3x3\_classic}, \texttt{3x3\_extensions}) đều được tác tử giải quyết triệt để trong thời gian chỉ từ $4.5$ đến $12.0$ ms. Số lượng mệnh đề CNF dao động từ 9 mệnh đề (chuỗi đơn giản) đến 186 mệnh đề (khi có các biểu thức so sánh vùng phức tạp). Đặc biệt, tỷ lệ phân nhánh quay lui hoàn toàn bằng 0, chứng minh năng lực suy diễn đơn bước cực mạnh của bộ giải SAT.
 
-\subsection{Kết quả trên nhóm câu đố $4 \times 4$}
+Trên lưới $3 \times 3$ ($2^9 = 512$ phép gán biến cơ sở), cả ba màn chơi hợp lệ đều xuất phát từ 1 ô mở sẵn và hoàn tất chính xác sau 8 bước suy luận trong thời gian dưới $22\,\text{ms}$ (thời gian giải DPLL thuần chỉ từ $0{,}42\,\text{ms}$ đến $1{,}62\,\text{ms}$). Ở màn cơ sở \texttt{chain\_demo} chỉ sử dụng gợi ý đơn giản, bộ mã hóa không cần sinh bất kỳ biến phụ nào ($N_{\text{aux}} = 0$) và giải hoàn toàn bằng lan truyền đơn vị (\texttt{Backtracks = 0}). Ngược lại, trên hai hồ sơ chuẩn \texttt{3x3\_classic} và \texttt{3x3\_extensions} có tích hợp đếm ngưỡng, \texttt{PARITY} và \texttt{COMPARE}, công thức mở rộng lên 54--72 biến phụ cùng 181--241 mệnh đề $KB$ cuối, đồng thời kích hoạt đúng 2 lần quay lui khi bộ giải bác bỏ giả thiết phản chứng tam giác.
+
+\subsection{Kết quả trên nhóm chuyên án $4 \times 4$}
 \label{subsec:ket-qua-4x4}
-Khi chuyển sang lưới $4 \times 4$ gồm 16 nghi phạm, không gian trạng thái mở rộng lên $2^{16} = 65,536$. Do các vùng tham chiếu mở rộng (hàng/cột gồm 4 ô, vùng lân cận lên đến 8 ô), số biến phụ tăng lên từ 157 đến 172 biến và số mệnh đề CNF đạt xấp xỉ 500 đến 545 mệnh đề. Tác tử thực hiện 14 bước lật bài tất định và hoàn tất giải toàn bộ bàn cờ trong khoảng thời gian từ $61.6$ đến $86.0$ ms, duy trì tốc độ đáp ứng hoàn hảo cho giao diện người dùng theo thời gian thực.
 
-\subsection{Kết quả trên câu đố thử tải cực hạn $5 \times 5$}
+Khi mở rộng lên lưới $4 \times 4$ gồm 16 nghi phạm ($2^{16} = 65.536$ trạng thái biến cơ sở), tác tử thực hiện trọn vẹn 15 bước lật bài tất định liên tiếp từ 1 manh mối ban đầu với khoảng 127--130 lượt truy vấn SAT. Do phạm vi hàng/cột tăng lên 4 ô và vùng lân cận đạt tối đa 8 ô, số biến phụ tăng lên 91--109 biến và tổng số mệnh đề $KB$ cuối đạt 307--365 mệnh đề. Cấu trúc giao thoa nhiều vùng buộc \texttt{DPLLSolver} phải thực hiện từ 9 lần quay lui (\texttt{4x4\_crossfire}) đến 17 lần quay lui (\texttt{4x4\_detective}), nhưng tổng thời gian toàn trình vẫn chỉ mất từ $87{,}38\,\text{ms}$ đến $99{,}52\,\text{ms}$ (trong đó thời gian giải SAT thuần chỉ chiếm khoảng $17$--$21\,\text{ms}$), bảo đảm phản hồi tức thời dưới $0{,}1$ giây trên giao diện người dùng.
+
+\subsection{Kết quả trên nhóm đại án thử tải $5 \times 5$}
 \label{subsec:ket-qua-5x5}
-Hai màn chơi thử tải $5 \times 5$ (\texttt{5x5\_mastermind} và \texttt{5x5\_syndicate}) đại diện cho độ phức tạp cao nhất của bài toán với $2^{25} \approx 33.5$ triệu trạng thái khả dĩ. Hệ thống sinh tự động tới gần 300 biến phụ và gần 1,000 mệnh đề CNF. 
-Dù phải thực hiện tới 299 lượt gọi SAT và gần 4,000 lượt lan truyền đơn vị, tổng thời gian phá án của tác tử vẫn chỉ mất vỏn vẹn xấp xỉ $0.2$ đến $0.25$ giây ($206$ đến $254$ ms). Đây là minh chứng rõ nét cho tính tối ưu của cơ chế phân loại ô dựa trên mô hình nhân chứng (Witness Model) kết hợp với cấu trúc phân nhánh ưu tiên biến chính.
+
+Hai đại án thử tải $5 \times 5$ (\texttt{5x5\_mastermind} và \texttt{5x5\_syndicate}) đặt hệ thống trước không gian trạng thái lý thuyết $2^{25} \approx 3{,}35 \times 10^7$ tổ hợp trên biến cơ sở. Đặc biệt trên \texttt{5x5\_syndicate}, hệ thống cấp phát tới 396 biến phụ (tổng cộng 421 biến mệnh đề) và sinh 1.255 mệnh đề CNF ở trạng thái hoàn tất. Xuyên suốt 24 bước phá án từ duy nhất 1 ô khởi điểm, bộ giải thực hiện 301--308 lượt gọi SAT, lên tới 7.936 phép lan truyền đơn vị và 16--19 lần quay lui đệ quy, nhưng vẫn khép lại toàn bộ vụ án trong $382{,}60\,\text{ms}$ (\texttt{5x5\_mastermind}) và $807{,}78\,\text{ms}$ (\texttt{5x5\_syndicate}). Kết quả dưới 1 giây trên trình thông dịch CPython khẳng định tính khả mở rất tốt của kiến trúc đề xuất.
 
 \section{Phân tích và nhận xét chuyên sâu}
 \label{sec:phan-tich-nhan-xet}
 
-\subsection{Độ phức tạp không gian và hiệu quả mã hóa}
-Số lượng biến và mệnh đề tăng trưởng có kiểm soát theo hàm đa thức bậc thấp đối với kích thước vùng tham chiếu. Cụ thể, kỹ thuật đếm ngưỡng tuần tự (Sequential Counter) duy trì số biến phụ $O(m \cdot k)$ và số mệnh đề $O(m \cdot k)$ với $m$ là độ dài vùng và $k$ là ngưỡng đếm, thay vì bị bùng nổ tổ hợp $O\left(\binom{m}{k}\right)$ như phương pháp tổ hợp trực tiếp thông thường.
+\subsection{Hiệu quả nén không gian của mạch đếm ngưỡng và khử giao đại số}
+\label{subsec:hieu-qua-nen-cnf}
 
-\subsection{Hiệu năng thời gian và vai trò của lan truyền đơn vị}
-Một quan sát thực nghiệm đặc biệt quan trọng là chỉ số \textbf{Backtracks luôn duy trì bằng 0} trên toàn bộ các màn chơi câu đố hợp lệ. Điều này phản ánh hai yếu tố bản chất:
-\begin{enumerate}
-    \item Bản thân các câu đố Griductive hợp lệ được thiết kế để luôn tồn tại một chuỗi suy luận suy diễn tất định ở từng bước (người chơi không bao giờ phải đoán).
-    \item Cơ chế lan truyền đơn vị (\textit{Unit Propagation}) của thuật toán DPLL kết hợp với cấu trúc đồ thị suy diễn của mạch đếm ngưỡng đã lập tức cô lập và gán cứng các biến cơ sở ngay tại mức gốc của cây tìm kiếm, triệt tiêu hoàn toàn nhu cầu phải phân nhánh đoán mò và quay lui.
-\end{enumerate}
+Số liệu tại Hình~\ref{fig:chart-cnf-scale} cho thấy số biến phụ và mệnh đề CNF tăng trưởng đa thức mượt mà theo kích thước vùng tham chiếu~\cite{sinz2005towards}. Nếu sử dụng phép liệt kê tổ hợp trực tiếp không biến phụ, riêng một gợi ý \texttt{EXACTLY}$(R, 4)$ trên vùng lân cận 8 ô hoặc vùng tùy chỉnh 10 ô của bàn $5 \times 5$ có thể phát sinh hàng trăm mệnh đề dài; trong khi mạch đếm ngưỡng quy hoạch động giữ độ dài mọi mệnh đề cổng Tseitin không vượt quá 3 literal (3-CNF), tạo điều kiện lý tưởng để thủ tục \texttt{UnitPropagate} kích hoạt dây chuyền ngay khi một vài biến đầu vào được cố định. Đồng thời, phép khử đại số phần giao $L \cap R$ trong \texttt{COMPARE} giúp loại bỏ hoàn toàn các biến dư thừa ở cả hai vế trước khi đưa vào bộ đếm.
 
-\subsection{Khả năng ứng phó an toàn trên các trường hợp bất thường}
-Các bài thử nghiệm trên nhóm Negative Cases chứng minh tính tin cậy tuyệt đối của hệ thống:
+\subsection{Tác động cắt tỉa truy vấn của mô hình nhân chứng (Witness Model)}
+\label{subsec:tac-dong-witness-model}
+
+Trên một bàn cờ $n \times n$ khởi đầu từ 1 ô mở sẵn, số ô chưa lật qua 24 bước của bàn $5 \times 5$ giảm dần từ $24, 23, \dots, 1$, tức tổng số lượt kiểm tra ô cần thực hiện là $\sum_{c=1}^{24} c = 300$ lượt. Nếu áp dụng cách phân loại ngây thơ (2 truy vấn SAT cho mỗi ô chưa lật cộng 1 truy vấn kiểm tra nhất quán mỗi bước), tác tử sẽ phải gọi tới $24 + 2 \times 300 = 624$ lượt giải SAT. Trong thực nghiệm (Bảng~\ref{tab:benchmark-full}), nhờ cơ chế lưu vết các giá trị đã xuất hiện trên mô hình nhân chứng tại Thuật toán~\ref{alg:classify-cells}, tổng số lượt gọi SAT thực tế trên \texttt{5x5\_syndicate} chỉ còn đúng \textbf{301 lượt} (giảm \textbf{51,8\%} số truy vấn SAT) và trên \texttt{5x5\_mastermind} là \textbf{308 lượt} (giảm \textbf{50,6\%}).
+
+Bên cạnh đó, việc giới hạn danh sách biến quyết định (\texttt{decision\_vars}) của \texttt{DPLLSolver} chỉ nằm trong tập $n^2$ biến cơ sở (thay vì toàn bộ $421$ biến bao gồm biến phụ) đã ngăn chặn triệt để việc rẽ nhánh vô ích trên các cổng trung gian Tseitin, giữ số lần quay lui ở mức rất thấp (tối đa 19 lần trên toàn bộ 301 truy vấn của đại án $5 \times 5$).
+
+\subsection{Kiểm chứng tính an toàn trên nhóm trường hợp biên âm tính}
+\label{subsec:kiem-chung-ca-am-tinh}
+
+Ba hồ sơ kiểm thử biên xác nhận hệ thống tuân thủ nghiêm ngặt đặc tả an toàn suy diễn:
 \begin{itemize}
-    \item \textbf{Xử lý bế tắc (\texttt{3x3\_stuck}):} Tác tử chỉ thực hiện đúng 1 bước lật bài tất yếu ban đầu, sau đó phát hiện toàn bộ các ô còn lại đều có trạng thái suy luận là \texttt{UNKNOWN}. Tác tử dừng lại an toàn (\texttt{STUCK}) sau $1.06$ ms, bảo đảm nguyên tắc không đoán mò.
-    \item \textbf{Phát hiện đa nghiệm (\texttt{3x3\_multi}):} Thuật toán \texttt{check\_uniqueness} chỉ mất $7.82$ ms để phát hiện câu đố tồn tại hai mô hình chân trị khác nhau, cung cấp bằng chứng phản nghiệm rõ ràng.
-    \item \textbf{Chặn đứng mâu thuẫn (\texttt{3x3\_inconsistent}):} Cơ sở tri thức $KB_0$ ban đầu bị phát hiện không thỏa được ngay ở lần gọi SAT đầu tiên ($0.5$ ms), hệ thống từ chối nhận lệnh và không đưa ra bất kỳ phán quyết sai lệch nào.
+    \item \textbf{Dừng an toàn khi khuyết dữ kiện (\texttt{3x3\_stuck}):} Dù \texttt{check\_uniqueness} ngoại tuyến xác nhận toàn bộ 9 gợi ý có nghiệm duy nhất (\texttt{UNIQUE} trong $0{,}40\,\text{ms}$), chuỗi suy diễn công khai từ $KB_0$ chỉ chứng minh được thêm đúng 1 ô (\texttt{B1}). Ở chu kỳ kế tiếp, mọi ô còn lại đều cho kết quả thỏa được ở cả hai nhánh kiểm định (\texttt{UNKNOWN}); tác tử lập tức dừng lại với trạng thái \texttt{STUCK} sau $1{,}33\,\text{ms}$, tuyệt đối không đoán mò.
+    \item \textbf{Nhận diện đa nghiệm và bảo toàn tính đúng đắn (\texttt{3x3\_multi}):} Thuật toán kiểm tra tính duy nhất phát hiện trạng thái \texttt{MULTIPLE} chỉ trong $0{,}32\,\text{ms}$ kèm hai mô hình đối chứng khác nhau tại cặp ô đối xứng \texttt{B3}, \texttt{C3}. Khi chạy trực tuyến, \texttt{LogicAgent} vẫn suy diễn chính xác 6 ô tất định đầu tiên rồi dừng an toàn ở trạng thái \texttt{STUCK} trước hai ô mơ hồ cuối cùng.
+    \item \textbf{Chặn đứng tri thức mâu thuẫn (\texttt{3x3\_inconsistent}):} Ngay khi khởi tạo bộ giải cho $KB_0$, thủ tục lan truyền đơn vị gốc phát hiện xung đột trực tiếp giữa các lời khai (\texttt{NONE} / \texttt{INCONSISTENT} trong $0{,}83\,\text{ms}$ với 0 bước lật bài), bảo vệ hệ thống khỏi nghịch lý suy diễn tùy tiện từ tiền đề sai (\emph{ex falso quodlibet}).
 \end{itemize}
 
 \section{Giới hạn thực nghiệm}
 \label{sec:gioi-han-thuc-nghiem}
 
-Mặc dù hệ thống đạt hiệu năng vượt bậc, thiết lập thực nghiệm vẫn tồn tại một số giới hạn nhất định:
+Mặc dù đạt tốc độ đáp ứng thời gian thực trên toàn bộ dải kích thước mục tiêu của môn học, thiết lập thực nghiệm hiện tại vẫn có một số giới hạn cần lưu ý:
 \begin{itemize}
-    \item Môi trường thực thi thuần túy trên trình thông dịch CPython tiêu tốn chi phí quản lý đối tượng cấp phát động cao hơn so với các ngôn ngữ biên dịch hệ thống tĩnh như C/C++ hoặc Rust.
-    \item Giới hạn đánh giá tập trung vào các câu đố suy luận tất định không đoán mò với kích thước tối đa $5 \times 5$; chưa mở rộng đánh giá trên các dạng bảng lưới khổng lồ ($N \ge 10$) hoặc các câu đố mở đòi hỏi chiến lược tìm kiếm nhánh cận sâu.
+    \item \textbf{Chi phí thông dịch và tái dựng bộ giải theo từng bước:} So sánh $T_{\text{DPLL}}$ ($292{,}21\,\text{ms}$) và $T_{\text{total}}$ ($807{,}78\,\text{ms}$) trên \texttt{5x5\_syndicate} cho thấy hơn một nửa thời gian toàn trình nằm ở việc mã hóa lại $KB_t$ và cấp phát đối tượng Python ở mỗi bước lật bài thay vì giải tăng dần (\emph{incremental SAT}).
+    \item \textbf{Phạm vi kích thước bàn cờ:} Các bài đo lường hiện tập trung vào lưới chuẩn $N \in \{3, 4, 5\}$ theo quy định đề bài; trên các bảng lưới cực lớn ($N \ge 10$) với ràng buộc đếm toàn cục dày đặc, thủ tục DPLL quét danh sách mệnh đề tuần tự sẽ cần được nâng cấp thêm cấu trúc \emph{Two-Watched Literals} và học mệnh đề xung đột (CDCL)~\cite{biere2009handbook}.
 \end{itemize}

@@ -21,7 +21,6 @@
     urlcolor=blue,
     citecolor=blue
 ]{hyperref}
-% \changefontsizes{14pt}
 \usetikzlibrary{calc, positioning, shapes.geometric, arrows, fit, shadows}
 \usepackage{verbatim}
 \usepackage{enumitem}
@@ -48,33 +47,30 @@
 	defernumbers=true]{biblatex}
 \IfFileExists{References/references.bib}{
   \addbibresource{References/references.bib}
-}{
-  \IfFileExists{Project1/References/references.bib}{
-    \addbibresource{Project1/References/references.bib}
-  }{}
-}
+}{}
 
 \makeatletter
 \def\blx@maxline{77}
 \makeatother
 
-% Định nghĩa màu sắc cho code (Giống VS Code)
-\definecolor{codegreen}{rgb}{0,0.6,0}
-\definecolor{codegray}{rgb}{0.5,0.5,0.5}
-\definecolor{codepurple}{rgb}{0.58,0,0.82}
-\definecolor{backcolour}{rgb}{0.96,0.96,0.96}
+% Định nghĩa màu sắc cho mã nguồn Python / JSON
+\definecolor{codegreen}{rgb}{0,0.55,0.18}
+\definecolor{codegray}{rgb}{0.48,0.48,0.48}
+\definecolor{codepurple}{rgb}{0.52,0.08,0.72}
+\definecolor{backcolour}{rgb}{0.965,0.968,0.975}
 \definecolor{dodo}{RGB}{153,0,0}
 
-% Cấu hình chung (Fix lỗi tràn lề Overfull hbox)
+% Cấu hình chung cho listings (hỗ trợ Python, JSON và Tiếng Việt trong chú thích)
 \lstset{
+    language=Python,
     backgroundcolor=\color{backcolour},   
-    commentstyle=\color{codegreen},
-    keywordstyle=\color{blue},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{blue!80!black}\bfseries,
     numberstyle=\tiny\color{codegray},
-    stringstyle=\color{red},
-    basicstyle=\ttfamily\footnotesize, % Dùng font nhỏ hơn để vừa trang giấy
+    stringstyle=\color{dodo},
+    basicstyle=\ttfamily\footnotesize,
     breakatwhitespace=false,         
-    breaklines=true,                 % QUAN TRỌNG: Tự động xuống dòng
+    breaklines=true,
     captionpos=b,                    
     keepspaces=true,                 
     numbers=left,                    
@@ -82,54 +78,27 @@
     showspaces=false,                
     showstringspaces=false,
     showtabs=false,                  
-    tabsize=2,                       % Tab nhỏ lại để đỡ chiếm chỗ
-    frame=single,                    % Khung viền đơn giản
-    extendedchars=true,              % Hỗ trợ ký tự đặc biệt
-    literate={á}{{\'a}}1 {à}{{\`a}}1 {ả}{{\h{a}}}1 {ã}{{\~a}}1 {ạ}{{\d{a}}}1 % Hỗ trợ tiếng Việt trong comment
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{black!25},
+    extendedchars=true,
+    literate=
+      {á}{{\'a}}1 {à}{{\`a}}1 {ả}{{\h{a}}}1 {ã}{{\~a}}1 {ạ}{{\d{a}}}1
+      {ă}{{\u{a}}}1 {ắ}{{\'{\u{a}}}}1 {ằ}{{\`{\u{a}}}}1 {ẳ}{{\h{\u{a}}}}1 {ẵ}{{\~{\u{a}}}}1 {ặ}{{\d{\u{a}}}}1
+      {â}{{\^a}}1 {ấ}{{\'{\^a}}}1 {ầ}{{\`{\^a}}}1 {ẩ}{{\h{\^a}}}1 {ẫ}{{\~{\^a}}}1 {ậ}{{\d{\^a}}}1
+      {é}{{\'e}}1 {è}{{\`e}}1 {ẻ}{{\h{e}}}1 {ẽ}{{\~e}}1 {ẹ}{{\d{e}}}1
+      {ê}{{\^e}}1 {ế}{{\'{\^e}}}1 {ề}{{\`{\^e}}}1 {ể}{{\h{\^e}}}1 {ễ}{{\~{\^e}}}1 {ệ}{{\d{\^e}}}1
+      {í}{{\'i}}1 {ì}{{\`i}}1 {ỉ}{{\h{i}}}1 {ĩ}{{\~i}}1 {ị}{{\d{i}}}1
+      {ó}{{\'o}}1 {ò}{{\`o}}1 {ỏ}{{\h{o}}}1 {õ}{{\~o}}1 {ọ}{{\d{o}}}1
+      {ô}{{\^o}}1 {ố}{{\'{\^o}}}1 {ồ}{{\`{\^o}}}1 {ổ}{{\h{\^o}}}1 {ỗ}{{\~{\^o}}}1 {ộ}{{\d{\^o}}}1
+      {ơ}{{\horn{o}}}1 {ớ}{{\'{\horn{o}}}}1 {ờ}{{\`{\horn{o}}}}1 {ở}{{\h{\horn{o}}}}1 {ỡ}{{\~{\horn{o}}}}1 {ợ}{{\d{\horn{o}}}}1
+      {ú}{{\'u}}1 {ù}{{\`u}}1 {ủ}{{\h{u}}}1 {ũ}{{\~u}}1 {ụ}{{\d{u}}}1
+      {ư}{{\horn{u}}}1 {ứ}{{\'{\horn{u}}}}1 {ừ}{{\`{\horn{u}}}}1 {ử}{{\h{\horn{u}}}}1 {ữ}{{\~{\horn{u}}}}1 {ự}{{\d{\horn{u}}}}1
+      {ý}{{\'y}}1 {ỳ}{{\`y}}1 {ỷ}{{\h{y}}}1 {ỹ}{{\~y}}1 {ỵ}{{\d{y}}}1
+      {đ}{{\dj}}1 {Đ}{{\DH}}1
 }
 
-% Định nghĩa code JavaScript
-\lstdefinelanguage{JavaScript}{
-  keywords={typeof, new, true, false, catch, function, return, null, catch, switch, var, if, in, while, do, else, case, break, const, let, async, await},
-  keywordstyle=\color{blue}\bfseries,
-  ndkeywords={class, export, boolean, throw, implements, import, this, window, document, console},
-  ndkeywordstyle=\color{teal}\bfseries,
-  identifierstyle=\color{black},
-  sensitive=false,
-  comment=[l]{//},
-  morecomment=[s]{/*}{*/},
-  commentstyle=\color{green!60!black}\ttfamily,
-  stringstyle=\color{red}\ttfamily,
-  morestring=[b]',
-  morestring=[b]"
-}
-
-% Định nghĩa style cho code C#
-\lstdefinelanguage{CSharp}{
-  keywords={typeof, new, true, false, catch, function, return, null, catch, switch, var, if, in, while, do, else, case, break, string, byte, public, private, void, static},
-  keywordstyle=\color{blue}\bfseries,
-  ndkeywords={class, export, boolean, throw, implements, import, this},
-  ndkeywordstyle=\color{darkgray}\bfseries,
-  identifierstyle=\color{black},
-  sensitive=false,
-  comment=[l]{//},
-  morecomment=[s]{/*}{*/},
-  commentstyle=\color{green!60!black}\ttfamily,
-  stringstyle=\color{red}\ttfamily,
-  morestring=[b]",
-  basicstyle=\small\ttfamily,
-  numbers=left,
-  numberstyle=\tiny\color{gray},
-  stepnumber=1,
-  numbersep=10pt,
-  tabsize=2,
-  showstringspaces=false,
-  breaklines=true,
-  frame=lines,
-  backgroundcolor=\color{gray!5}
-}
-
-% Đổi tên mặc định
+% Đổi tên mặc định sang Tiếng Việt
 \renewcommand{\chaptername}{Chương}
 \renewcommand{\figurename}{Hình}
 \renewcommand{\tablename}{Bảng}
@@ -138,12 +107,12 @@
 \renewcommand{\listtablename}{Danh sách bảng}
 \renewcommand{\appendixname}{Phụ lục}
 
-% Định dạng chapter
+% Định dạng tiêu đề chương mục
 \usepackage{titlesec}
 \titleformat{\chapter}
     [display] 
     {\normalfont\bfseries\Large}{\chaptername \ \thechapter}{10pt}{\huge}
-\titlespacing*{\chapter}{0pt}{-10pt}{40pt} %khoảng cách giữa chapter và đầu trang
+\titlespacing*{\chapter}{0pt}{-10pt}{40pt}
 
 \titleformat{\section}
     {\normalfont\bfseries\large}{\thesection}{1em}{}
@@ -151,8 +120,8 @@
 \titleformat{\subsection}
     {\normalfont\bfseries\normalsize}{\thesubsection}{1em}{}
 
-% --- 2. GÓI HEADER (CHỈ KHAI BÁO, CHƯA BẬT) ---
 \usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
 
 \begin{document}
 \thispagestyle{fancy}
@@ -161,42 +130,30 @@
 \input{Title/title.tex}
 
 % --- MỤC LỤC ---
-\pagestyle{plain} % Quan trọng: Header trắng, chỉ có số trang ở dưới
-\pagenumbering{roman} % Đánh số i, ii, iii, ...
+\pagestyle{plain}
+\pagenumbering{roman}
 \tableofcontents
 \addcontentsline{toc}{chapter}{Mục lục}
 
 % Phần đánh giá thành viên
 \IfFileExists{Appendix/danhgiatv.tex}{
   \include{Appendix/danhgiatv}
-}{
-  \IfFileExists{Project1/Appendix/danhgiatv.tex}{
-    \include{Project1/Appendix/danhgiatv}
-  }{}
-}
+}{}
 
 % Phần đánh giá mức độ hoàn thành
 \IfFileExists{Appendix/danhgiamucdohoanthanh.tex}{
   \include{Appendix/danhgiamucdohoanthanh}
-}{
-  \IfFileExists{Project1/Appendix/danhgiamucdohoanthanh.tex}{
-    \include{Project1/Appendix/danhgiamucdohoanthanh}
-  }{}
-}
+}{}
 
-% Tạo danh sách hình bảng
+% Danh sách hình và bảng
 \listoffigures
 \addcontentsline{toc}{chapter}{Danh sách hình}
 \listoftables
 \addcontentsline{toc}{chapter}{Danh sách bảng}
 
-\IfFileExists{Appendix/noidung.tex}{\include{Appendix/noidung}}{
-  \IfFileExists{Project1/Appendix/noidung.tex}{\include{Project1/Appendix/noidung}}{}
-}
-
 \clearpage
 
-\pagenumbering{arabic} % Đánh số 1, 2, 3, ...
+\pagenumbering{arabic}
 
 % Chương 1: Giới thiệu
 \include{Chapter1/chapter1}
@@ -216,9 +173,10 @@
 % Chương 6: Kết luận và hướng phát triển
 \include{Chapter6/chapter6}
 
-\include{Appendix/appendix.tex}
+% Phụ lục
+\include{Appendix/appendix}
 
-% In tài liệu tham khảo
+% Tài liệu tham khảo
 \IfFileExists{References/references.bib}{
   \nocite{*}
   \printbibheading[title={Tài liệu tham khảo}]
@@ -229,14 +187,5 @@
   \printbibliography[heading=subbibliography, title={Tài liệu tiếng Anh}, keyword=English]
   \printbibliography[heading=subbibliography, title={Mã nguồn và Liên kết tham khảo}, keyword=Source]
 }{}
-
-% % Báo cáo làm việc
-% \IfFileExists{Appendix/baocaolamviec.tex}{
-%   \include{Appendix/baocaolamviec}
-% }{
-%   \IfFileExists{Project1/Appendix/baocaolamviec.tex}{
-%     \include{Project1/Appendix/baocaolamviec}
-%   }{}
-% }
 
 \end{document}
