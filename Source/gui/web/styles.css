@@ -2415,6 +2415,8 @@ html, body {
   box-shadow: 0 0 0 2.5px var(--gold-bright), 0 0 20px rgba(245, 158, 11, 0.3);
 }
 
+/* (Style tô vàng ô bằng chứng .hint-support nằm ở cuối file để thắng các rule !important của thẻ) */
+
 /* Hiệu ứng khi bật nút hỗ trợ Soi vùng lời khai (không đè lên nút bấm) */
 .suspect-card.hl-card-ref {
   border-color: var(--hl-ref) !important;
@@ -2459,8 +2461,22 @@ html, body {
 }
 .card-top-left {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 5px;
+  min-width: 0;
+}
+.card-top {
+  min-height: 24px;
+}
+.board-shell[data-n="5"] .card-top {
+  min-height: 19px;
+}
+/* Đầu thẻ luôn nằm trên một hàng để thêm/bớt nhãn không làm cao thẻ thay đổi */
+.card-top-left > *,
+.card-top > .stamp-badge {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .coord-pill {
   font-family: var(--font-mono);
@@ -2481,7 +2497,15 @@ html, body {
   padding: 1.5px 5px;
 }
 
+/* Nhãn "Ô LIÊN QUAN / VẾ TRÁI / VẾ PHẢI / GIAO NHAU" dán đè lên mép trên-trái của thẻ (absolute),
+   không chiếm chỗ trong hàng đầu thẻ nên không làm đổi kích thước thẻ. */
 .hl-top-tag {
+  position: absolute;
+  top: -10px;
+  left: 10px;
+  z-index: 7;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
   font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 800;
@@ -2490,6 +2514,11 @@ html, body {
   letter-spacing: 0.03em;
   background: var(--hl-ref);
   color: #090B10;
+}
+.board-shell[data-n="5"] .hl-top-tag {
+  left: 5px;
+  font-size: 8px;
+  padding: 1.5px 4px;
 }
 .hl-top-tag.hl-right {
   background: var(--hl-right);
@@ -2548,6 +2577,9 @@ html, body {
   border: 2px solid #059669;
   box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35), 0 3px 12px rgba(16, 185, 129, 0.35);
   transform: rotate(-6deg);
+}
+/* Chỉ đóng dấu khi thẻ vừa được mở; render lại (vd. Soi vùng) không làm tag nhảy */
+.anim-flip .stamp-badge.innocent {
   animation: stampSlamInnocent 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .stamp-badge.criminal {
@@ -2556,6 +2588,8 @@ html, body {
   border: 2px dashed #E11D48;
   box-shadow: inset 0 0 0 1px rgba(225, 29, 72, 0.45), 0 4px 16px rgba(244, 63, 94, 0.45);
   transform: rotate(5deg);
+}
+.anim-flip .stamp-badge.criminal {
   animation: stampSlamCriminal 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .stamp-badge.hint-pill {
@@ -2733,6 +2767,20 @@ html, body {
   gap: 5px;
   transition: all 0.14s ease;
   flex-shrink: 0;
+  /* Cố định kích thước: đổi nhãn "Soi vùng" / "Đang soi vùng" không làm thẻ cao thêm */
+  box-sizing: border-box;
+  height: 28px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.btn-clue-helper > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.board-shell[data-n="5"] .btn-clue-helper {
+  height: 21px;
 }
 .btn-clue-helper:hover {
   background: rgba(217, 119, 6, 0.14);
@@ -2997,7 +3045,14 @@ html, body {
    ========================================================================= */
 
 /* 1. Ghi chú bút chì nháp (Pencil Scratchpad Tags) */
+/* Nhãn nháp dán đè lên mép trên thẻ (absolute) nên không làm thay đổi kích thước thẻ */
 .pencil-tag {
+  position: absolute;
+  top: -10px;
+  right: 10px;
+  z-index: 7;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -3013,7 +3068,7 @@ html, body {
 .pencil-tag.pencil-innocent {
   border: 1px dashed #10B981;
   color: #34D399;
-  background: rgba(16, 185, 129, 0.12);
+  background: linear-gradient(rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.12)), var(--bg-elevated, #fff);
 }
 [data-theme="paper"] .pencil-tag.pencil-innocent {
   color: #059669;
@@ -3021,7 +3076,7 @@ html, body {
 .pencil-tag.pencil-criminal {
   border: 1px dashed #F43F5E;
   color: #FB7185;
-  background: rgba(244, 63, 94, 0.12);
+  background: linear-gradient(rgba(244, 63, 94, 0.12), rgba(244, 63, 94, 0.12)), var(--bg-elevated, #fff);
 }
 [data-theme="paper"] .pencil-tag.pencil-criminal {
   color: #E11D48;
@@ -6308,4 +6363,32 @@ html, body {
 
 .cp-extra-list {
   margin-top: 4px;
+}
+
+/* =========================================================================
+   Ô BẰNG CHỨNG CỦA GỢI Ý / TỰ ĐỘNG PHÁ ÁN: tô vàng
+   Đặt cuối file với !important để thắng viền & đổ bóng của thẻ đã mở / chưa mở.
+   ========================================================================= */
+.suspect-card.hint-support,
+.suspect-card.revealed-innocent.hint-support,
+.suspect-card.revealed-criminal.hint-support,
+.suspect-card.unsolved.hint-support {
+  border-color: #EAB308 !important;
+  box-shadow: 0 0 0 4px #FACC15, 0 0 28px 4px rgba(250, 204, 21, 0.65) !important;
+}
+.suspect-card.hint-support::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(250, 204, 21, 0.30);
+  pointer-events: none;
+  z-index: 1;
+}
+[data-motion="on"] .suspect-card.hint-support::after {
+  animation: hintSupportPulse 1.1s ease-in-out infinite alternate;
+}
+@keyframes hintSupportPulse {
+  from { opacity: 0.45; }
+  to   { opacity: 1; }
 }

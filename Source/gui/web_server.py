@@ -41,6 +41,7 @@ def serialize_state_payload(
     char_by_cell = {c.cell: c for c in state.characters}
     breakdown = controller.get_clue_region_breakdown()
     hint = controller.active_hint
+    hint_support = set(controller.hint_support_cells)
 
     reveal_map = controller.reveal_step_by_cell
     cells_payload: list[dict[str, Any]] = []
@@ -83,6 +84,7 @@ def serialize_state_payload(
             "is_selected_clue": controller.selected_clue_cell == cell,
             "highlight_role": hl_role,
             "is_hinted": bool(hint is not None and hint.cell == cell),
+            "is_hint_support": cell in hint_support,
         })
 
     revealed_list: list[dict[str, Any]] = []
@@ -170,6 +172,7 @@ def serialize_state_payload(
                 "cell": hint.cell,
                 "verdict": hint.verdict.value,
                 "clue_ids": list(hint.clue_ids),
+                "support_cells": list(controller.hint_support_cells),
             }
             if hint is not None
             else None

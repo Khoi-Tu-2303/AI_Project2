@@ -1440,6 +1440,7 @@ function render(data) {
       }
       if (item.is_selected_clue) classes.push("selected-clue");
       if (item.is_hinted) classes.push("hinted");
+      if (item.is_hint_support) classes.push("hint-support");
       if (item.highlight_role) {
         if (item.highlight_role === "RIGHT") classes.push("hl-card-right");
         else if (item.highlight_role === "L∩R") classes.push("hl-card-overlap");
@@ -1699,15 +1700,34 @@ function stopAutoSolve() {
   if (currentState) renderLiveVisualizer(currentState);
 }
 
+function autoSolveSpeed() {
+  return parseInt(document.getElementById("speedSelect").value, 10) || 850;
+}
+
+// Giai đoạn 1: hỏi gợi ý và tô vàng các ô làm căn cứ suy luận, chờ một nhịp rồi mới lật thẻ.
 async function loopAutoSolve() {
+  if (!autoTimer) return;
+  const hintData = await apiCall("/api/hint", {});
+  if (!autoTimer) return;
+  selectedVisualStep = null;
+  render(hintData);
+  if (!hintData.hint) {
+    stopAutoSolve();
+    return;
+  }
+  playSfx("twang");
+  autoTimer = setTimeout(flipAutoSolve, Math.max(600, autoSolveSpeed()));
+}
+
+// Giai đoạn 2: lật thẻ ô vừa được suy ra.
+async function flipAutoSolve() {
   if (!autoTimer) return;
   const data = await stepSolve();
   if (!autoTimer || data.is_complete || !data.last_outcome || data.last_outcome.result !== "ACCEPTED") {
     stopAutoSolve();
     return;
   }
-  const speed = parseInt(document.getElementById("speedSelect").value, 10) || 850;
-  autoTimer = setTimeout(loopAutoSolve, speed);
+  autoTimer = setTimeout(loopAutoSolve, Math.round(autoSolveSpeed() * 0.5));
 }
 
 async function playNextCase() {

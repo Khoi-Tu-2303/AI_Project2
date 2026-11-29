@@ -10,7 +10,7 @@ from common.errors import GriductiveError, ReasoningFailure
 from common.manifest_io import load_manifest
 from common.protocols import Classifier
 from common.puzzle_io import load_puzzle
-from common.regions import referenced_cells, resolve_region
+from common.regions import all_cells, referenced_cells, resolve_region
 from common.types import (
     Cell,
     Classification,
@@ -26,7 +26,8 @@ from common.types import (
 from engine.game_engine import GameEngine
 from gui.clue_formatter import format_clue, format_clue_formula
 from logic.encoder import CNFEncoder
-from logic.entailment import EntailmentClassifier
+from logic.entailment import EntailmentChecker, EntailmentClassifier
+from logic.varmap import VarMap
 
 try:
     from agent.logic_agent import LogicAgent
@@ -189,6 +190,7 @@ class GUIController:
         self._current_puzzle_path: Path | None = None
         self._selected_clue_cell: Cell | None = None
         self._active_hint: Hint | None = None
+        self._hint_support: tuple[Cell, ...] = ()
         self._trace: list[TraceEntry] = []
         self._telemetry: TelemetrySnapshot = TelemetrySnapshot()
         self._reveal_step_by_cell: dict[Cell, int] = {}
@@ -225,6 +227,11 @@ class GUIController:
     @property
     def active_hint(self) -> Hint | None:
         return self._active_hint
+
+    @property
+    def hint_support_cells(self) -> tuple[Cell, ...]:
+        """Cells (clue owners, known cells, clue regions) the active hint was deduced from."""
+        return self._hint_support if self._active_hint is not None else ()
 
     @property
     def trace(self) -> tuple[TraceEntry, ...]:
@@ -549,6 +556,43 @@ class GUIController:
                 detail=f"[{actor}] Từ chối {cell} = {verdict_vn}: Mâu thuẫn trực tiếp với các lời khai hiện tại!",
             )
 
+    @staticmethod
+    def _compute_hint_support(state: PublicState, hint: Hint) -> tuple[Cell, ...]:
+        """Cells of a minimal evidence subset that already entails the hinted verdict.
+
+        Evidence items are the revealed clues and the known statuses. Items are dropped
+        greedily while the remaining KB still entails the verdict, so what is left is
+        what the deduction really needs. Returns the cells holding the kept evidence
+        (owners of the kept clues plus kept known cells; the hinted cell is excluded).
+        """
+        n = state.n
+        clues = dict(state.revealed_clues)
+        known = dict(state.known_statuses)
+        var = VarMap(n).var(hint.cell)
+        literal = var if hint.verdict is Status.CRIMINAL else -var
+
+        def entailed(cs: dict[Cell, Any], ks: dict[Cell, Status]) -> bool:
+            kb = CNFEncoder(n).build_kb(tuple(cs.values()), ks)
+            return EntailmentChecker(kb).entails(literal)
+
+        try:
+            for owner in list(clues):
+                trial = {c: cl for c, cl in clues.items() if c != owner}
+                if entailed(trial, known):
+                    clues = trial
+            for cell in list(known):
+                trial_known = {c: s for c, s in known.items() if c != cell}
+                if entailed(clues, trial_known):
+                    known = trial_known
+        except Exception:
+            # Highlighting is cosmetic: fall back to every revealed clue's region.
+            clues = dict(state.revealed_clues)
+            known = {}
+
+        support: set[Cell] = set(known) | set(clues)
+        support.discard(hint.cell)
+        return tuple(c for c in all_cells(n) if c in support)
+
     def get_hint(self) -> Hint | None:
         self._require_engine()
         assert self._engine is not None
@@ -579,6 +623,7 @@ class GUIController:
 
         if hint is not None:
             self._active_hint = hint
+            self._hint_support = self._compute_hint_support(state, hint)
             self._append_trace(
                 action="HINT",
                 cell=hint.cell,
