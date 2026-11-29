@@ -1594,11 +1594,15 @@ html, body {
 }
 .spotlight-inner {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px 14px;
-  padding: 10px 16px;
+  /* Chiều cao cố định: bật/tắt "soi vùng" không làm UI bên dưới nhảy */
+  height: 62px;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0 16px;
   border-radius: 12px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -1625,8 +1629,9 @@ html, body {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  min-width: 240px;
-  flex: 1;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-wrap: nowrap;
 }
 .status-badge {
   font-family: var(--font-mono);
@@ -1657,12 +1662,22 @@ html, body {
   font-weight: 500;
   line-height: 1.45;
   color: var(--ink-primary);
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 .active-clue-pill {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 55%;
+  white-space: nowrap;
   gap: 8px;
   padding: 5px 11px;
   border-radius: 8px;
@@ -1673,13 +1688,20 @@ html, body {
 .active-clue-owner {
   font-weight: 700;
   color: var(--gold-bright);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .active-clue-refs {
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: var(--ink-secondary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .btn-clear-hl {
+  flex-shrink: 0;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--ink-secondary);
@@ -3427,6 +3449,84 @@ html, body {
   margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Giao diện Hồ Sơ Giấy (luật chơi cổ điển): modal Luật chơi & SAT chuyển nền sáng */
+[data-theme="paper"] .modal-rules-card {
+  background: linear-gradient(175deg, #FFFDF8 0%, #F6EFE1 100%) !important;
+  border: 1px solid rgba(180, 83, 9, 0.38) !important;
+  box-shadow: 0 25px 60px rgba(60, 45, 20, 0.28), 0 0 30px rgba(180, 83, 9, 0.08) !important;
+  backdrop-filter: none !important;
+}
+[data-theme="paper"] .modal-rules-header,
+[data-theme="paper"] .modal-rules-footer {
+  border-color: rgba(15, 23, 42, 0.12);
+}
+[data-theme="paper"] .rules-badge-icon {
+  background: rgba(180, 83, 9, 0.10);
+  border-color: rgba(180, 83, 9, 0.35);
+  color: var(--gold);
+}
+[data-theme="paper"] .rules-subtitle {
+  color: var(--gold);
+}
+[data-theme="paper"] .rules-intro-card {
+  background: rgba(180, 83, 9, 0.07);
+  border-left-color: var(--gold);
+}
+[data-theme="paper"] .rule-item-box {
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.11);
+}
+[data-theme="paper"] .rule-item-box:hover {
+  border-color: rgba(180, 83, 9, 0.4);
+}
+[data-theme="paper"] .highlight-rule-box {
+  background: #FFF6E6;
+  border-color: rgba(180, 83, 9, 0.32);
+}
+[data-theme="paper"] .rule-num {
+  background: var(--gold);
+  color: #FFFFFF;
+}
+[data-theme="paper"] .rule-item-body code {
+  color: var(--gold);
+  background: rgba(180, 83, 9, 0.10);
+}
+[data-theme="paper"] .rules-grid-list::-webkit-scrollbar-thumb {
+  background: rgba(180, 83, 9, 0.4);
+}
+[data-theme="paper"] .pill-criminal {
+  background: rgba(225, 29, 72, 0.10);
+  border-color: rgba(225, 29, 72, 0.4);
+  color: var(--criminal-dark);
+}
+[data-theme="paper"] .pill-innocent {
+  background: rgba(5, 150, 105, 0.10);
+  border-color: rgba(5, 150, 105, 0.4);
+  color: var(--innocent-dark);
+}
+[data-theme="paper"] .formula-row {
+  background: #FBF7EE;
+  border-color: rgba(15, 23, 42, 0.10);
+}
+[data-theme="paper"] .formula-math {
+  color: var(--ink-primary);
+}
+[data-theme="paper"] .verdict-criminal {
+  background: rgba(225, 29, 72, 0.10);
+  color: var(--criminal-dark);
+  border-color: rgba(225, 29, 72, 0.35);
+}
+[data-theme="paper"] .verdict-innocent {
+  background: rgba(5, 150, 105, 0.10);
+  color: var(--innocent-dark);
+  border-color: rgba(5, 150, 105, 0.35);
+}
+[data-theme="paper"] .verdict-unknown {
+  background: rgba(180, 83, 9, 0.10);
+  color: #92400E;
+  border-color: rgba(180, 83, 9, 0.35);
 }
 
 
