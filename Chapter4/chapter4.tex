@@ -23,10 +23,10 @@ Trong đồ án, công thức $F$ chính là cơ sở tri thức $KB_t$ đã đ�
 
 Bộ giải nhận công thức một lần duy nhất khi khởi tạo và chuẩn bị một \emph{trạng thái gốc} dùng chung cho mọi lần giải sau đó. Quá trình khởi tạo gồm các bước:
 \begin{enumerate}
-    \item \textbf{Chuẩn hóa từng mệnh đề.} Loại các literal lặp lại trong cùng một mệnh đề; loại hẳn các mệnh đề hằng đúng (chứa đồng thời $x$ và $\neg x$); kiểm tra mỗi literal phải là số nguyên khác 0 với $|\ell| \le N$, nếu không báo lỗi.
-    \item \textbf{Phân loại mệnh đề.} Mệnh đề rỗng làm cho $F$ không thỏa được ngay lập tức. Mệnh đề đơn vị (một literal) được ghi nhận là \emph{sự thật gốc}. Các mệnh đề còn lại có từ hai literal trở lên được lưu vào kho mệnh đề.
-    \item \textbf{Lan truyền gốc.} Gán toàn bộ sự thật gốc rồi chạy lan truyền đơn vị một lần. Độ dài trail sau bước này được ghi nhớ; mọi lần gọi giải về sau đều bắt đầu từ trạng thái này và quay về đúng trạng thái này khi kết thúc.
-    \item \textbf{Thứ tự chọn biến.} Các biến do bên gọi chỉ định được đặt lên trước, tiếp theo là các biến còn lại theo thứ tự tăng dần. Bộ suy diễn của đồ án chỉ định các biến cơ sở $x_1,\dots,x_{n^2}$ làm biến quyết định, vì các biến phụ đã được xác định hàm theo biến cơ sở và không cần phải thử cả hai giá trị. Nhờ vậy, không gian tìm kiếm nhánh giảm từ $2^{N}$ xuống tối đa $2^{n^2}$.
+    \item Chuẩn hóa từng mệnh đề. Loại các literal lặp lại trong cùng một mệnh đề; loại hẳn các mệnh đề hằng đúng (chứa đồng thời $x$ và $\neg x$); kiểm tra mỗi literal phải là số nguyên khác 0 với $|\ell| \le N$, nếu không báo lỗi.
+    \item Phân loại mệnh đề. Mệnh đề rỗng làm cho $F$ không thỏa được ngay lập tức. Mệnh đề đơn vị (một literal) được ghi nhận là \emph{sự thật gốc}. Các mệnh đề còn lại có từ hai literal trở lên được lưu vào kho mệnh đề.
+    \item Lan truyền gốc. Gán toàn bộ sự thật gốc rồi chạy lan truyền đơn vị một lần. Độ dài trail sau bước này được ghi nhớ; mọi lần gọi giải về sau đều bắt đầu từ trạng thái này và quay về đúng trạng thái này khi kết thúc.
+    \item Thứ tự chọn biến. Các biến do bên gọi chỉ định được đặt lên trước, tiếp theo là các biến còn lại theo thứ tự tăng dần. Bộ suy diễn của đồ án chỉ định các biến cơ sở $x_1,\dots,x_{n^2}$ làm biến quyết định, vì các biến phụ đã được xác định hàm theo biến cơ sở và không cần phải thử cả hai giá trị. Nhờ vậy, không gian tìm kiếm nhánh giảm từ $2^{N}$ xuống tối đa $2^{n^2}$.
 \end{enumerate}
 
 Do các sự thật gốc (thân phận của các ô đã được chứng minh) chỉ cần lan truyền một lần, các truy vấn lặp lại trên cùng một cơ sở tri thức không phải trả lại chi phí này.
@@ -298,10 +298,10 @@ Cách đếm toàn bộ nghiệm có thể tốn số lần gọi bộ giải t�
 
 Tác tử suy luận logic là thành phần trung tâm điều phối quá trình tự động giải câu đố Griductive. Tác tử hoạt động hoàn toàn dựa trên trạng thái công khai của bàn cờ và bộ phân loại hệ quả logic (Mục~\ref{sec:suy-dien-logic}), tuân thủ nghiêm ngặt kiến trúc phân tách: không truy cập thông tin ẩn, chỉ suy luận tất định và tuyệt đối không phán đoán may rủi.
 
-\subsection{Nguyên tắc suy luận không đoán mò (No-Guess Policy)}
+\subsection{Nguyên tắc suy luận không đoán mò}
 \label{subsec:no-guess-policy}
 
-Nguyên tắc cốt lõi chi phối mọi quyết định của tác tử là: \textbf{chỉ đưa ra phán quyết khi và chỉ khi thân phận của nhân vật là một hệ quả logic tất yếu của cơ sở tri thức hiện tại ($KB_t \models \ell$)}. Cụ thể:
+Nguyên tắc cốt lõi chi phối mọi quyết định của tác tử là: chỉ đưa ra phán quyết khi và chỉ khi thân phận của nhân vật là một hệ quả logic tất yếu của cơ sở tri thức hiện tại ($KB_t \models \ell$). Cụ thể:
 \begin{itemize}
     \item Nếu một ô cờ được phân loại là \textsc{Unknown} — tức là cả hai khả năng Tội phạm và Vô tội đều thỏa mãn $KB_t$ — tác tử tuyệt đối không chọn ngẫu nhiên để thử vận may.
     \item Nếu tại một bước $t$, toàn bộ các ô chưa lật đều có trạng thái \textsc{Unknown}, tác tử kết luận quá trình suy luận đã rơi vào bế tắc logic (\textsc{Stuck}) và chủ động dừng lại an toàn.
@@ -314,21 +314,21 @@ Nguyên tắc cốt lõi chi phối mọi quyết định của tác tử là: \
 Tại mỗi bước suy luận ở thời điểm $t$, tác tử thực hiện một chu trình khép kín gồm các giai đoạn sau:
 
 \begin{enumerate}
-    \item \textbf{Thu thập trạng thái công khai:} Nhận ảnh chụp trạng thái công khai $S_t$ gồm các gợi ý đã lật và các thân phận đã được chứng minh. Nếu không còn ô nào chưa lật, bài toán kết thúc thành công (\textsc{Solved}).
-    \item \textbf{Phân loại trạng thái logic:} Gọi bộ phân loại trạng thái (Mục~\ref{sec:suy-dien-logic}) trên $S_t$ để xác định nhãn cho từng ô chưa lật. Nếu cơ sở tri thức $KB_t$ bị mâu thuẫn (\textsc{Inconsistent}) hoặc quá thời gian (\textsc{Timeout}), tác tử dừng lại và báo trạng thái tương ứng.
-    \item \textbf{Lọc các ô bị ép buộc:} Tập hợp tất cả các ô chưa lật đã có thân phận được chứng minh chắc chắn:
+    \item Thu thập trạng thái công khai: Nhận ảnh chụp trạng thái công khai $S_t$ gồm các gợi ý đã lật và các thân phận đã được chứng minh. Nếu không còn ô nào chưa lật, bài toán kết thúc thành công (\textsc{Solved}).
+    \item Phân loại trạng thái logic: Gọi bộ phân loại trạng thái (Mục~\ref{sec:suy-dien-logic}) trên $S_t$ để xác định nhãn cho từng ô chưa lật. Nếu cơ sở tri thức $KB_t$ bị mâu thuẫn (\textsc{Inconsistent}) hoặc quá thời gian (\textsc{Timeout}), tác tử dừng lại và báo trạng thái tương ứng.
+    \item Lọc các ô bị ép buộc: Tập hợp tất cả các ô chưa lật đã có thân phận được chứng minh chắc chắn:
     \[
     \mathcal{F} = \{c \text{ chưa lật} \mid \text{nhãn}(c) \in \{\textsc{Criminal}, \textsc{Innocent}\}\}
     \]
     Nếu $\mathcal{F} = \emptyset$, tác tử dừng lại với trạng thái bế tắc (\textsc{Stuck}).
-    \item \textbf{Lựa chọn tất định theo thứ tự hàng trước (Row-Major Order):}
+    \item Lựa chọn tất định theo thứ tự hàng trước (Row-Major Order):
     Khi có nhiều ô cùng được chứng minh đồng thời ($|\mathcal{F}| > 1$), tác tử luôn chọn ô xuất hiện sớm nhất theo thứ tự quét từ trên xuống dưới, từ trái sang phải:
     \[
     c^* = \arg\min_{(r, c) \in \mathcal{F}} (r \cdot n + c)
     \]
     Quy tắc này bảo đảm tính tất định: cùng một bàn cờ ban đầu, tác tử luôn sinh ra một chuỗi bước giải duy nhất và tái lập được.
-    \item \textbf{Gửi phán quyết và cập nhật tri thức:} Tác tử gửi phán quyết của ô $c^*$ kèm mã định danh trạng thái hiện tại để bảo đảm tính đồng bộ (tránh áp dụng phán quyết lên trạng thái cũ). Khi phán quyết được chấp nhận, thẻ bài tại $c^*$ được lật mở, bổ sung thêm thân phận và gợi ý mới vào $KB_{t+1}$.
-    \item \textbf{Ghi nhận vết suy luận (\textit{Deduction Trace}):} Lưu lại thông tin của bước đi gồm số thứ tự bước, tọa độ ô $c^*$, phán quyết, danh sách các gợi ý đang kích hoạt, gợi ý mới được mở và thống kê truy vấn SAT.
+    \item Gửi phán quyết và cập nhật tri thức: Tác tử gửi phán quyết của ô $c^*$ kèm mã định danh trạng thái hiện tại để bảo đảm tính đồng bộ (tránh áp dụng phán quyết lên trạng thái cũ). Khi phán quyết được chấp nhận, thẻ bài tại $c^*$ được lật mở, bổ sung thêm thân phận và gợi ý mới vào $KB_{t+1}$.
+    \item Ghi nhận vết suy luận (\textit{Deduction Trace}): Lưu lại thông tin của bước đi gồm số thứ tự bước, tọa độ ô $c^*$, phán quyết, danh sách các gợi ý đang kích hoạt, gợi ý mới được mở và thống kê truy vấn SAT.
 \end{enumerate}
 
 Thuật toán~\ref{alg:deductive-agent-step} mô tả quy trình thực thi một bước của tác tử.
@@ -382,15 +382,15 @@ Vòng lặp giải toàn cục thực hiện gọi liên tiếp bước suy lu�
 
 Kết quả tổng hợp của một lần chạy bao gồm trạng thái dừng cuối cùng, toàn bộ chuỗi vết suy luận qua từng bước, ảnh chụp bàn cờ cuối cùng và các chỉ số thống kê tích lũy (tổng số bước, tổng số lần gọi SAT, tổng số phép rẽ nhánh và lan truyền đơn vị).
 
-\subsection{Cơ chế gợi ý nước đi (Hint)}
+\subsection{Cơ chế gợi ý nước đi}
 \label{subsec:hint-mechanism}
 
-Bên cạnh chế độ tự động giải, tác tử hỗ trợ người chơi thông qua cơ chế gợi ý nước đi. Khi người chơi yêu cầu trợ giúp, cơ chế này chỉ thực hiện truy vấn phân tích trên trạng thái công khai $S_t$ mà \textbf{không gửi phán quyết} và \textbf{không làm thay đổi bàn cờ}.
+Bên cạnh chế độ tự động giải, tác tử hỗ trợ người chơi thông qua cơ chế gợi ý nước đi. Khi người chơi yêu cầu trợ giúp, cơ chế này chỉ thực hiện truy vấn phân tích trên trạng thái công khai $S_t$ mà không gửi phán quyết và không làm thay đổi bàn cờ.
 
 Quy trình gợi ý gồm các bước:
 \begin{enumerate}
     \item Phân loại các ô chưa lật trên trạng thái công khai $S_t$ hiện tại.
     \item Chọn ô bị ép buộc đầu tiên $c^*$ theo thứ tự hàng trước. Nếu không có ô nào bị ép buộc, thông báo hiện tại chưa có nước đi tất định khả dụng.
-    \item \textbf{Truy vết các manh mối liên quan:} Xác định tập hợp các gợi ý đã lật có vùng tham chiếu chứa hoặc giao với ô $c^*$ để chỉ ra các dữ kiện trực tiếp dẫn đến kết luận.
+    \item Truy vết các manh mối liên quan: Xác định tập hợp các gợi ý đã lật có vùng tham chiếu chứa hoặc giao với ô $c^*$ để chỉ ra các dữ kiện trực tiếp dẫn đến kết luận.
     \item Trả về gợi ý gồm tọa độ ô $c^*$, thân phận bắt buộc và danh sách mã các gợi ý liên quan làm căn cứ giải thích cho người chơi.
 \end{enumerate}
