@@ -14,27 +14,26 @@ Toàn bộ phần lõi biểu diễn tri thức, mã hóa CNF, giải SAT và su
 Đối chiếu với các mục tiêu và tiêu chí đánh giá của môn học, đồ án đã đạt được những kết quả cụ thể và định lượng rõ ràng trên bốn phương diện:
 
 \begin{enumerate}
-    \item \textbf{Về mô hình hóa toán học và biểu diễn tri thức:}
+    \item Về mô hình hóa toán học và biểu diễn tri thức:
     \begin{itemize}
         \item Thiết lập hệ biến mệnh đề song ánh tất định $\text{var}(r,c) = r \cdot n + c + 1$ cho $n^2$ ô cơ sở và vùng biến phụ phân lập hoàn toàn từ $n^2 + 1$.
         \item Hiện thực đầy đủ 6 mẫu gợi ý cơ bản và mở rộng thành công 2 mẫu nâng cao (\texttt{PARITY} bằng chuỗi cổng XOR Tseitin~\cite{tseitin1983complexity}; \texttt{COMPARE} bằng khử đại số phần giao $L \cap R$ kết hợp mạch đếm ngưỡng quy hoạch động~\cite{sinz2005towards}), giữ kích thước công thức CNF tăng trưởng đa thức bậc thấp $O(m \cdot k)$ thay vì bùng nổ tổ hợp.
     \end{itemize}
 
-    \item \textbf{Về thuật toán suy diễn và tối ưu hóa truy vấn SAT:}
+    \item Về thuật toán suy diễn và tối ưu hóa truy vấn SAT:
     \begin{itemize}
         \item Bộ giải \texttt{DPLLSolver} vận hành chính xác với cơ chế lan truyền đơn vị gốc, giới hạn biến rẽ nhánh trên tập $n^2$ biến cơ sở và hoàn tác trạng thái tức thời qua ngăn xếp \texttt{trail}.
         \item Thuật toán phân loại đồng thời dựa trên mô hình nhân chứng (\textit{Witness Model}) giảm số truy vấn SAT ở mỗi bước từ $1 + 2|C|$ xuống tối đa $1 + |C|$, giúp phá giải trọn vẹn hai đại án thử tải $5 \times 5$ (lên tới 421 biến và 1.255 mệnh đề CNF cuối kỳ) trong thời gian dưới $0{,}85$ giây ngay trên trình thông dịch CPython.
         \item Thuật toán kiểm tra tính duy nhất ngoại tuyến \texttt{check\_uniqueness} xác định chính xác tính đơn nghiệm chỉ với tối đa $1 + n^2$ lượt gọi SAT mà không cần tham chiếu đáp án ẩn.
     \end{itemize}
 
-    \item \textbf{Về độ tin cậy, an toàn thông tin và kiểm thử tự động:}
+    \item Về độ tin cậy, an toàn thông tin và kiểm thử tự động:
     \begin{itemize}
         \item Kiến trúc \texttt{PublicState} bất biến và thẻ phiên bản \texttt{StateToken} bảo đảm tuyệt đối không có rò rỉ lời giải ẩn hay gợi ý chưa lật sang tác tử và giao diện.
         \item Hệ thống xử lý chính xác và an toàn mọi kịch bản biên âm tính: dừng đúng lúc khi thiếu chứng cứ (\texttt{STUCK}), phát hiện mâu thuẫn tri thức (\texttt{INCONSISTENT}) và nhận diện câu đố đa nghiệm (\texttt{MULTIPLE}).
-        \item Vượt qua 100\% bộ kiểm thử đơn vị \texttt{pytest} và đạt tuyệt đối \textbf{7/7 cổng nghiệm thu tích hợp tự động} (\texttt{G-A}, \texttt{G-B}, \texttt{G-C}, \texttt{G-D}, \texttt{G-P}, \texttt{G-E}, \texttt{G-I} với 46/46 tiêu chí trong \texttt{verify\_project.py}).
     \end{itemize}
 
-    \item \textbf{Về sản phẩm ứng dụng và trải nghiệm trực quan:}
+    \item Về sản phẩm ứng dụng và trải nghiệm trực quan:
     \begin{itemize}
         \item Xây dựng giao diện Web Trinh thám Tiếng Việt hoàn chỉnh gồm 3 màn hình chức năng, diễn dịch tự nhiên 8 mẫu gợi ý, hỗ trợ soi vùng tham chiếu (phân biệt rõ 3 miền giao thoa của \texttt{COMPARE}), bảng \textit{Sổ tay suy luận} giải trình phép phản chứng từng bước và ngăn kéo thống kê thực nghiệm thời gian thực.
     \end{itemize}
@@ -46,10 +45,10 @@ Toàn bộ phần lõi biểu diễn tri thức, mã hóa CNF, giải SAT và su
 Bên cạnh các kết quả đạt được, hệ thống hiện tại vẫn tồn tại một số giới hạn kỹ thuật cần được nhìn nhận khách quan:
 
 \begin{enumerate}
-    \item \textbf{Cấu trúc dữ liệu lan truyền và chiến lược rẽ nhánh trong DPLL:} Thủ tục \texttt{UnitPropagate} hiện duyệt tuyến tính danh sách mệnh đề và chọn biến rẽ nhánh theo thứ tự chỉ số tĩnh. Dù rất hiệu quả trên lưới $N \le 5$, cách tiếp cận DPLL cổ điển chưa tích hợp cấu trúc hai literal theo dõi (\textit{Two-Watched Literals}), heuristic chọn biến động (như VSIDS) hay cơ chế học mệnh đề từ xung đột (CDCL)~\cite{biere2009handbook}, nên thời gian giải sẽ tăng nhanh nếu mở rộng lên các bảng lưới quy mô lớn ($N \ge 10$) có độ sâu quay lui lớn.
-    \item \textbf{Chưa tối ưu hóa chia sẻ cổng trong mã hóa \texttt{EXACTLY} và toán tử $\ne$:} Khi mã hóa gợi ý \texttt{EXACTLY}$(R, k)$, bộ mã hóa hiện dựng hai mạch ngưỡng $S(m, k)$ và $\neg S(m, k+1)$ độc lập thay vì dùng chung bảng quy hoạch động các biến trung gian, làm phát sinh thêm biến phụ chưa thật sự tối tiểu; đồng thời phép so sánh khác nhau ($\ne$) trong \texttt{COMPARE} chưa được hỗ trợ trực tiếp ở tầng kiểu dữ liệu.
-    \item \textbf{Giải thích chứng minh mới dừng ở cấp độ vùng giao cắt hình học:} Cơ chế gợi ý (\texttt{hint}) và \textit{Sổ tay suy luận} hiện lọc tập lời khai liên quan dựa trên sự giao cắt tọa độ với ô kết luận. Trong các bước suy diễn bắc cầu qua nhiều hàng và cột, tập tiền đề thực sự tham gia vào mâu thuẫn có thể rộng hơn các gợi ý chạm trực tiếp vào ô đích.
-    \item \textbf{Kho câu đố tĩnh:} Mười hồ sơ vụ án hiện được thiết kế và kiểm định ngoại tuyến cố định trong thư mục \texttt{Source/puzzles/}, chưa có công cụ sinh màn chơi ngẫu nhiên trực tuyến theo độ khó tùy chọn của người chơi.
+    \item Cấu trúc dữ liệu lan truyền và chiến lược rẽ nhánh trong DPLL: Thủ tục \texttt{UnitPropagate} hiện duyệt tuyến tính danh sách mệnh đề và chọn biến rẽ nhánh theo thứ tự chỉ số tĩnh. Dù rất hiệu quả trên lưới $N \le 5$, cách tiếp cận DPLL cổ điển chưa tích hợp cấu trúc hai literal theo dõi (\textit{Two-Watched Literals}), heuristic chọn biến động (như VSIDS) hay cơ chế học mệnh đề từ xung đột (CDCL)~\cite{biere2009handbook}, nên thời gian giải sẽ tăng nhanh nếu mở rộng lên các bảng lưới quy mô lớn ($N \ge 10$) có độ sâu quay lui lớn.
+    \item Chưa tối ưu hóa chia sẻ cổng trong mã hóa \texttt{EXACTLY} và toán tử $\ne$: Khi mã hóa gợi ý \texttt{EXACTLY}$(R, k)$, bộ mã hóa hiện dựng hai mạch ngưỡng $S(m, k)$ và $\neg S(m, k+1)$ độc lập thay vì dùng chung bảng quy hoạch động các biến trung gian, làm phát sinh thêm biến phụ chưa thật sự tối tiểu; đồng thời phép so sánh khác nhau ($\ne$) trong \texttt{COMPARE} chưa được hỗ trợ trực tiếp ở tầng kiểu dữ liệu.
+    \item Giải thích chứng minh mới dừng ở cấp độ vùng giao cắt hình học: Cơ chế gợi ý (\texttt{hint}) và \textit{Sổ tay suy luận} hiện lọc tập lời khai liên quan dựa trên sự giao cắt tọa độ với ô kết luận. Trong các bước suy diễn bắc cầu qua nhiều hàng và cột, tập tiền đề thực sự tham gia vào mâu thuẫn có thể rộng hơn các gợi ý chạm trực tiếp vào ô đích.
+    \item Kho câu đố tĩnh: Mười hồ sơ vụ án hiện được thiết kế và kiểm định ngoại tuyến cố định trong thư mục \texttt{Source/puzzles/}, chưa có công cụ sinh màn chơi ngẫu nhiên trực tuyến theo độ khó tùy chọn của người chơi.
 \end{enumerate}
 
 \section{Hướng phát triển trong tương lai}
@@ -58,8 +57,8 @@ Bên cạnh các kết quả đạt được, hệ thống hiện tại vẫn t�
 Từ những phân tích trên, nhóm đề xuất bốn hướng cải tiến giàu tiềm năng để tiếp tục nâng cấp hệ thống trong tương lai:
 
 \begin{enumerate}
-    \item \textbf{Nâng cấp bộ giải lên kiến trúc CDCL và giải tăng dần (\textit{Incremental SAT}):} Tích hợp kỹ thuật \textit{Two-Watched Literals}, heuristic chọn biến theo tần suất xung đột (VSIDS) và học mệnh đề xung đột (\textit{Conflict-Driven Clause Learning} -- CDCL)~\cite{biere2009handbook}; đồng thời hỗ trợ bổ sung mệnh đề tăng dần (\textit{Incremental Solving}) khi chuyển từ $KB_t$ sang $KB_{t+1}$ để không phải khởi tạo lại bộ giải ở mỗi bước lật thẻ.
-    \item \textbf{Trích xuất tập con không thỏa tối tiểu (MUS) phục vụ giải thích AI (XAI):} Khi chứng minh $KB_t \land \neg\ell$ là \texttt{UNSAT}, áp dụng thuật toán trích xuất lõi không thỏa tối tiểu (\textit{Minimal Unsatisfiable Subset} -- MUS) trên các nhãn kích hoạt gợi ý (\textit{selector literals}) để chỉ ra tập hợp nhỏ nhất các lời khai cần và đủ tạo nên phép chứng minh, giúp lời giải thích trong \textit{Sổ tay suy luận} đạt độ chính xác toán học tối giản.
-    \item \textbf{Tối ưu hóa chia sẻ mạch CNF và mở rộng ngôn ngữ ràng buộc:} Chia sẻ chung lưới biến phụ $S(i, j)$ giữa cận dưới và cận trên trong \texttt{EXACTLY}$(R, k)$ giúp giảm gần một nửa số biến phụ và mệnh đề đếm; bổ sung toán tử $\ne$ cho \texttt{COMPARE} cùng các mẫu gợi ý quan hệ vị trí mới (chẳng hạn tính liên thông giữa các tội phạm trên lưới).
-    \item \textbf{Xây dựng bộ sinh câu đố tự động không đoán mò (\textit{Procedural No-Guess Puzzle Generator}):} Kết hợp tìm kiếm cục bộ với vòng kiểm định kép gồm \texttt{check\_uniqueness} (bảo đảm \texttt{UNIQUE}) và \texttt{LogicAgent.run} (bảo đảm \texttt{SOLVED} từ đúng 1 ô mở sẵn với ngưỡng số lần quay lui mục tiêu) để tự động sinh vô hạn các vụ án mới phân tầng độ khó chuẩn xác cho người chơi.
+    \item Nâng cấp bộ giải lên kiến trúc CDCL và giải tăng dần (\textit{Incremental SAT}): Tích hợp kỹ thuật \textit{Two-Watched Literals}, heuristic chọn biến theo tần suất xung đột (VSIDS) và học mệnh đề xung đột (\textit{Conflict-Driven Clause Learning} -- CDCL)~\cite{biere2009handbook}; đồng thời hỗ trợ bổ sung mệnh đề tăng dần (\textit{Incremental Solving}) khi chuyển từ $KB_t$ sang $KB_{t+1}$ để không phải khởi tạo lại bộ giải ở mỗi bước lật thẻ.
+    \item Trích xuất tập con không thỏa tối tiểu (MUS) phục vụ giải thích AI (XAI): Khi chứng minh $KB_t \land \neg\ell$ là \texttt{UNSAT}, áp dụng thuật toán trích xuất lõi không thỏa tối tiểu (\textit{Minimal Unsatisfiable Subset} -- MUS) trên các nhãn kích hoạt gợi ý (\textit{selector literals}) để chỉ ra tập hợp nhỏ nhất các lời khai cần và đủ tạo nên phép chứng minh, giúp lời giải thích trong \textit{Sổ tay suy luận} đạt độ chính xác toán học tối giản.
+    \item Tối ưu hóa chia sẻ mạch CNF và mở rộng ngôn ngữ ràng buộc: Chia sẻ chung lưới biến phụ $S(i, j)$ giữa cận dưới và cận trên trong \texttt{EXACTLY}$(R, k)$ giúp giảm gần một nửa số biến phụ và mệnh đề đếm; bổ sung toán tử $\ne$ cho \texttt{COMPARE} cùng các mẫu gợi ý quan hệ vị trí mới (chẳng hạn tính liên thông giữa các tội phạm trên lưới).
+    \item Xây dựng bộ sinh câu đố tự động không đoán mò (\textit{Procedural No-Guess Puzzle Generator}): Kết hợp tìm kiếm cục bộ với vòng kiểm định kép gồm \texttt{check\_uniqueness} (bảo đảm \texttt{UNIQUE}) và \texttt{LogicAgent.run} (bảo đảm \texttt{SOLVED} từ đúng 1 ô mở sẵn với ngưỡng số lần quay lui mục tiêu) để tự động sinh vô hạn các vụ án mới phân tầng độ khó chuẩn xác cho người chơi.
 \end{enumerate}
