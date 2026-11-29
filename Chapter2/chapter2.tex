@@ -1,24 +1,110 @@
-\chapter{Tổng quan trò chơi}
+\chapter{Tổng quan cài đặt trò chơi}
 \label{chap:tong-quan-cai-dat}
-
-Phiên bản Griductive được xây dựng với các chức năng chơi trực tiếp, hỗ trợ suy luận và giải tự động~\cite{cluesbysam_game,csc14003_project2}. Các chức năng chính được giới thiệu qua các màn hình dưới đây.
 
 \section{Luật chơi và các loại gợi ý}
 \label{sec:luat-choi-cac-loai-goi-y}
 
-Bàn cờ có ba kích thước: $3\times3$, $4\times4$ và $5\times5$. Mỗi ô chứa một nhân vật có thân phận Tội phạm hoặc Vô tội. Khi bắt đầu, một số thẻ được mở sẵn để cung cấp dữ kiện. Thân phận của các nhân vật còn lại phải được suy ra từ những lời khai đã công bố.
+Bàn cờ của trò chơi Griductive~\cite{cluesbysam_game,csc14003_project2} được thiết lập dưới dạng lưới vuông hai chiều kích thước $N \times N$, trong đó tham số $N$ nhận một trong các giá trị $3$, $4$ hoặc $5$. Tọa độ mỗi ô cờ gồm ký hiệu cột viết hoa ghép với chỉ số hàng số nguyên. Các cột được gắn chữ cái liên tục từ trái sang phải bắt đầu từ \texttt{A}, còn các hàng được đánh số từ trên xuống dưới bắt đầu từ \texttt{1}, chẳng hạn vị trí \texttt{C2} chỉ ô nằm tại giao điểm của cột \texttt{C} và hàng \texttt{2}. Mỗi ô do đúng một nhân vật nắm giữ với hai thông tin mô tả là họ tên và chức danh nghề nghiệp. Để bảo đảm tính tất định khi hiển thị và kiểm thử, danh sách toàn bộ nhân vật luôn được sắp xếp theo thứ tự bảng chữ cái dựa trên tên hiển thị.
 
-Thẻ mới chỉ được mở khi phán quyết có đủ căn cứ. Lời khai trên thẻ đó sau đó được công bố để tiếp tục suy luận. Ván chơi được hoàn thành khi toàn bộ nhân vật đã được xác định thân phận.
+Tại mỗi ván chơi, mỗi nhân vật mang một thân phận bí mật là Tội phạm với giá trị \texttt{CRIMINAL} hoặc Vô tội với giá trị \texttt{INNOCENT}. Đi kèm với mỗi nhân vật là một phát biểu gợi ý duy nhất mang cấu trúc logic chặt chẽ và luôn đúng khi được công bố. Trò chơi khởi đầu với một số ít thẻ bài được lật mở sẵn, thông thường chỉ gồm đúng một ô khởi đầu trên các hồ sơ chuẩn, hình thành nên trạng thái ban đầu của cơ sở tri thức công khai $KB_0$. Toàn bộ các thẻ còn lại đều úp và chỉ được phép lật mở khi người chơi hoặc tác tử logic chứng minh được thân phận của nhân vật sở hữu thẻ đó bằng suy luận hình thức~\cite{russell2020aima}.
 
-Tám mẫu gợi ý được hỗ trợ: xác nhận thân phận, cùng thân phận, khác thân phận, đếm chính xác, đếm tối thiểu, đếm tối đa, chẵn lẻ và so sánh hai vùng. Các gợi ý có thể áp dụng cho một nhân vật, một hàng, một cột, các ô lân cận hoặc một nhóm ô được chỉ định.
+Các gợi ý trong trò chơi tham chiếu đến bốn loại vùng hình học xác định trên lưới bàn cờ:
+\begin{itemize}
+    \item Vùng hàng ký hiệu \texttt{ROW}: Tập hợp toàn bộ các ô cờ có cùng chỉ số hàng.
+    \item Vùng cột ký hiệu \texttt{COL}: Tập hợp toàn bộ các ô cờ có cùng chữ cái đại diện cho cột.
+    \item Vùng lân cận ký hiệu \texttt{NEIGHBORS}: Tập hợp các ô cờ tiếp xúc trực tiếp với ô trung tâm theo phương ngang, phương dọc hoặc đường chéo theo mô hình lân cận tám hướng Moore, không bao gồm chính ô trung tâm đó. Do giới hạn của biên bàn cờ, một ô nằm bên trong có đủ 8 ô lân cận, các ô nằm ở cạnh biên có 5 ô lân cận và các ô ở góc bàn cờ chỉ có 3 ô lân cận.
+    \item Vùng chỉ định tường minh ký hiệu \texttt{EXPLICIT}: Danh sách hữu hạn các ô cờ cụ thể được liệt kê trực tiếp trong nội dung gợi ý.
+\end{itemize}
 
-\section{Chơi trực tiếp}
+Hệ thống hỗ trợ đầy đủ tám mẫu gợi ý có cấu trúc, gồm sáu mẫu cơ bản phục vụ suy luận cốt lõi và hai mẫu mở rộng nhằm tăng khả năng biểu đạt của bài toán:
+\begin{enumerate}
+    \item Gợi ý sự thật đơn lẻ \texttt{FACT}: Khẳng định trực tiếp thân phận của một nhân vật cụ thể là Tội phạm hoặc Vô tội.
+    \item Gợi ý đồng nhất trạng thái \texttt{SAME}: Xác nhận hai nhân vật được chỉ định có cùng thân phận với nhau.
+    \item Gợi ý khác biệt trạng thái \texttt{DIFFERENT}: Xác nhận hai nhân vật được chỉ định có thân phận đối lập nhau.
+    \item Gợi ý đếm chính xác số lượng \texttt{EXACTLY}: Xác định có đúng một số nguyên $k$ tội phạm nằm trong một vùng tham chiếu nhất định.
+    \item Gợi ý đếm số lượng tối thiểu \texttt{AT\_LEAST}: Xác định có ít nhất một số nguyên $k$ tội phạm nằm trong vùng tham chiếu.
+    \item Gợi ý đếm số lượng tối đa \texttt{AT\_MOST}: Xác định có nhiều nhất một số nguyên $k$ tội phạm nằm trong vùng tham chiếu.
+    \item Ràng buộc tính chẵn lẻ \texttt{PARITY}: Khẳng định tổng số lượng tội phạm trong một vùng tham chiếu là số chẵn mang giá trị \texttt{EVEN} hoặc số lẻ mang giá trị \texttt{ODD}.
+    \item Ràng buộc so sánh tương quan giữa hai vùng \texttt{COMPARE}: Thiết lập mối quan hệ định lượng thuộc tập năm phép toán $\{=, <, \le, >, \ge\}$ giữa số lượng tội phạm của hai vùng tham chiếu riêng biệt, cho phép hai vùng giao nhau một phần hoặc trùng nhau hoàn toàn.
+\end{enumerate}
+
+\section{Định dạng câu đố và kiến trúc mã nguồn}
+\label{sec:dinh-dang-kien-truc}
+
+\subsection{Định dạng câu đố}
+\label{subsec:dinh-dang-cau-do}
+
+Các màn chơi câu đố được lưu trữ độc lập dưới dạng các tệp văn bản JSON theo quy chuẩn cấu trúc phiên bản 2. Cùng một tệp dữ liệu được dùng thống nhất cho môi trường chơi của người dùng, tác tử giải tự động và các kịch bản kiểm thử đo lường. Cấu trúc chi tiết của các trường dữ liệu trong tệp câu đố được trình bày tại Bảng~\ref{tab:truong-cau-do}.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\caption{Các trường dữ liệu trong tệp mô tả câu đố dạng JSON Schema v2.}
+\label{tab:truong-cau-do}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\rowcolor{gray!15}
+\textbf{Tên trường} & \textbf{Kiểu dữ liệu} & \textbf{Ý nghĩa và quy định ràng buộc} \\
+\hline
+\texttt{schema\_version} & Số nguyên & Phiên bản quy chuẩn của cấu trúc dữ liệu, nhận giá trị cố định bằng 2. \\
+\hline
+\texttt{id} & Chuỗi ký tự & Mã định danh duy nhất của câu đố trong toàn bộ hệ thống. \\
+\hline
+\texttt{n} & Số nguyên & Kích thước cạnh của bàn cờ vuông, thuộc tập giá trị $\{3, 4, 5\}$. \\
+\hline
+\texttt{characters} & Danh sách & Mảng gồm đúng $n^2$ đối tượng nhân vật, mỗi đối tượng chứa vị trí ô cờ, họ tên và chức danh nghề nghiệp, sắp xếp tăng dần theo tên. \\
+\hline
+\texttt{clues} & Từ điển ánh xạ & Tập hợp gồm đúng $n^2$ gợi ý có cấu trúc, mỗi gợi ý được gán tương ứng với một ô cờ làm khóa tra cứu. \\
+\hline
+\texttt{initial\_revealed} & Từ điển ánh xạ & Tập hợp các ô cờ được lật mở ban đầu kèm thân phận đã biết của chúng, đóng vai trò tri thức khởi tạo $KB_0$. \\
+\hline
+\texttt{solution} & Từ điển ánh xạ & Lời giải chân trị toàn phần của $n^2$ ô cờ, phục vụ việc kiểm tra nhất quán khi nạp tệp trong lõi trò chơi. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Trước khi một màn chơi được nạp vào bộ nhớ, hai mô-đun phân tích dữ liệu là \path{common/puzzle_io.py} và \path{common/validation.py} tiến hành kiểm tra tính hợp lệ toàn diện. Quá trình này xác thực đúng số lượng $n^2$ nhân vật và gợi ý, kiểm tra tọa độ các ô nằm trong phạm vi bàn cờ, bảo đảm trật tự từ điển của tên nhân vật, kiểm tra tính tương thích giữa trạng thái khởi tạo với lời giải ẩn và xác thực cấu trúc nội tại của từng mẫu gợi ý theo đúng miền giá trị cho phép.
+
+\subsection{Kiến trúc mã nguồn}
+\label{subsec:kien-truc-ma-nguon}
+
+Mã nguồn của hệ thống được tổ chức phân tầng trong thư mục \texttt{Source/} theo hướng mô-đun hóa, phân tách rõ ràng giữa cấu trúc dữ liệu nền tảng, lõi xử lý luật chơi, bộ mã hóa logic, bộ giải tìm kiếm, tác tử suy diễn và giao diện người dùng~\cite{python3_stdlib}. Cấu trúc thư mục của dự án được bố trí như sau:
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\texttt{Source/} & \\
+\texttt{+-- main.py} & Điểm khởi chạy chính, mặc định mở Web UI Tiếng Việt và hỗ trợ tùy chọn \texttt{--desktop}. \\
+\texttt{+-- requirements.txt} & Danh mục thư viện phụ thuộc lúc chạy, để trống do chỉ sử dụng thư viện chuẩn Python 3.11 trở lên. \\
+\texttt{+-- README.md} & Tài liệu hướng dẫn cài đặt, khởi chạy ứng dụng và kiểm thử nghiệm thu. \\
+\texttt{+-- common/} & Kiểu dữ liệu bất biến, giao thức cấu trúc, phân giải vùng hình học, đọc và kiểm định JSON. \\
+\texttt{+-- engine/} & Lõi quản lý phiên chơi \texttt{game\_engine.py} và cổng bảo vệ chỉ đọc \texttt{public\_port.py}. \\
+\texttt{+-- logic/} & Ánh xạ biến, bộ mã hóa CNF, đánh giá ngữ nghĩa, bộ giải DPLL và phân loại hệ quả logic. \\
+\texttt{+-- agent/} & Tác tử suy luận không đoán mò \texttt{logic\_agent.py} và kiểm tra tính duy nhất \texttt{uniqueness.py}. \\
+\texttt{+-- gui/} & Bộ điều khiển trung tâm, bộ dịch lời khai Tiếng Việt, máy chủ Web và giao diện Tkinter. \\
+\texttt{+-- puzzles/} & Danh mục \texttt{index.json} và 10 hồ sơ vụ án chuẩn trong thư mục \texttt{examples/}. \\
+\texttt{+-- experiments/} & Kịch bản đo đạc tự động 6 chỉ số thực nghiệm và dữ liệu kết quả. \\
+\texttt{+-- tests/} & Bộ 12 tệp kiểm thử tự động \texttt{pytest} cùng bộ đối chứng chân trị độc lập \texttt{oracles.py}. \\
+\texttt{+-- tools/} & Công cụ chạy nghiệm thu 7 cổng chất lượng tích hợp \texttt{verify\_project.py}. \\
+\end{tabularx}
+\end{center}
+
+Điểm mấu chốt trong kiến trúc hệ thống là sự phân định rạch ròi giữa hai vai trò thông qua giao thức kiểu cấu trúc~\cite{pep544_protocols}:
+\begin{itemize}
+    \item Lõi xử lý trò chơi do lớp \texttt{GameEngine} đảm nhiệm: Nắm giữ toàn bộ dữ liệu câu đố, bao gồm lời giải chân trị ẩn \texttt{solution} và nội dung các gợi ý chưa lật mở. Lớp này tiếp nhận phán quyết từ người chơi hoặc tác tử kèm thẻ phiên bản \texttt{StateToken}, xác thực tính hợp lệ qua hệ quả logic trên cơ sở tri thức hiện hành và cập nhật trạng thái lật thẻ khi phán quyết được chứng minh.
+    \item Cổng giao tiếp công khai \texttt{GamePort} và đối tượng trạng thái \texttt{PublicState}: Đóng vai trò lớp vỏ bọc bảo vệ thông tin ẩn. Tác tử logic và giao diện hiển thị hoàn toàn không được tiếp cận trực tiếp với \texttt{GameEngine}, mà chỉ tương tác qua hai phương thức công khai là \texttt{get\_public\_state} để đọc ảnh chụp hiện hành và \texttt{submit\_verdict} để gửi phán quyết. Mọi ánh xạ bên trong \texttt{PublicState} đều đóng gói bằng cấu trúc chỉ đọc bất biến \texttt{FrozenDict} nhằm loại bỏ nguy cơ sửa đổi tại chỗ hoặc làm rò rỉ dữ liệu ẩn.
+\end{itemize}
+
+\section{Giao diện đồ họa}
 \label{sec:giao-dien-do-hoa}
 
-\subsection{Lựa chọn hồ sơ}
-\label{sec:lua-chon-ho-so}
+Giao diện được cung cấp để lựa chọn hồ sơ, xác định thân phận nhân vật và theo dõi quá trình suy luận. Các chức năng chính được trình bày dưới đây.
 
-Các hồ sơ vụ án được cung cấp với nhiều kích thước bàn cờ. Tên, mô tả và kích thước của từng hồ sơ được hiển thị để người chơi lựa chọn, như Hình~\ref{fig:ui-case-vault}.
+\subsection{Lựa chọn hồ sơ}
+
+Các hồ sơ vụ án được cung cấp với kích thước bàn cờ $3\times3$, $4\times4$ và $5\times5$. Tên, mô tả và kích thước của từng hồ sơ được hiển thị để người chơi lựa chọn, như Hình~\ref{fig:ui-case-vault}.
 
 \begin{figure}[H]
 \centering
@@ -27,20 +113,20 @@ Các hồ sơ vụ án được cung cấp với nhiều kích thước bàn c�
 \label{fig:ui-case-vault}
 \end{figure}
 
-\subsection{Xác định thân phận nhân vật}
+\subsection{Chơi trực tiếp và kiểm tra phán quyết}
 \label{subsec:ban-co-hien-thi}
 \label{subsec:tuong-tac-lat-the}
 
-Trên bàn cờ, tên nhân vật và tọa độ được hiển thị trên từng thẻ. Với thẻ đã mở, thân phận và lời khai được công bố. Với thẻ chưa mở, hai lựa chọn \textbf{Vô tội} và \textbf{Thủ phạm} được cung cấp để gửi phán quyết. Bàn cờ trong quá trình chơi được minh họa tại Hình~\ref{fig:ui-board-3x3}.
+Mỗi nhân vật được biểu diễn bằng một thẻ trên bàn cờ. Với thẻ đã mở, thân phận và lời khai được công bố. Với thẻ chưa mở, hai lựa chọn \textbf{Vô tội} và \textbf{Thủ phạm} được cung cấp để gửi phán quyết. Bàn cờ trong quá trình chơi được minh họa tại Hình~\ref{fig:ui-board-3x3}.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/fig_game_3x3_highlight.png}
-\caption{Bàn cờ và các lời khai đã được công bố.}
+\caption{Bàn cờ với các thẻ đã mở và lời khai được công bố.}
 \label{fig:ui-board-3x3}
 \end{figure}
 
-Phán quyết được kiểm tra dựa trên dữ kiện hiện có. Nếu đủ căn cứ, thẻ được mở và lời khai mới được hiển thị. Nếu chưa đủ căn cứ hoặc trái với dữ kiện, phán quyết bị từ chối và thẻ được giữ nguyên. Một lựa chọn trùng với đáp án nhưng chưa được chứng minh vẫn bị từ chối, như Hình~\ref{fig:ui-verdict-feedback}.
+Phán quyết được kiểm tra dựa trên các dữ kiện hiện có. Nếu đủ căn cứ, thẻ được mở và lời khai mới được hiển thị. Nếu chưa đủ căn cứ hoặc trái với dữ kiện, phán quyết bị từ chối và thẻ được giữ nguyên. Một lựa chọn trùng với đáp án nhưng chưa được chứng minh vẫn bị từ chối, như Hình~\ref{fig:ui-verdict-feedback}.
 
 \begin{figure}[H]
 \centering
@@ -49,7 +135,7 @@ Phán quyết được kiểm tra dựa trên dữ kiện hiện có. Nếu đ�
 \label{fig:ui-verdict-feedback}
 \end{figure}
 
-\section{Hỗ trợ suy luận và giải tự động}
+\subsection{Hỗ trợ suy luận và giải tự động}
 \label{subsec:bang-dieu-khien-bo-giai}
 
 Ba chế độ hỗ trợ được cung cấp:
@@ -59,16 +145,18 @@ Ba chế độ hỗ trợ được cung cấp:
     \item \textbf{Tự động phá án:} Các bước suy luận được thực hiện liên tiếp cho đến khi hoàn thành, không còn kết luận suy ra được hoặc phát hiện mâu thuẫn.
 \end{itemize}
 
-Kết luận và các lời khai liên quan được trình bày theo từng bước trong \textbf{Sổ tay suy luận}, như Hình~\ref{fig:ui-detective-notebook}. Nhờ đó, căn cứ xác định thân phận của mỗi nhân vật có thể được theo dõi và đối chiếu với bàn cờ.
+Kết luận và các lời khai liên quan được trình bày theo từng bước trong \textbf{Sổ tay suy luận}, như Hình~\ref{fig:ui-detective-notebook}. Căn cứ xác định thân phận của mỗi nhân vật có thể được theo dõi và đối chiếu với bàn cờ.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/fig_detective_notebook.png}
-\caption{Sổ tay trình bày kết luận và căn cứ của từng bước suy luận.}
+\caption{Kết luận và căn cứ của từng bước trong Sổ tay suy luận.}
 \label{fig:ui-detective-notebook}
 \end{figure}
 
-Khi ván chơi được hoàn thành, danh sách các nhân vật là Tội phạm, số bước và thời gian giải được tổng kết, như Hình~\ref{fig:ui-victory-5x5}.
+\subsection{Tổng kết ván chơi}
+
+Khi toàn bộ nhân vật được xác định thân phận, kết quả được tổng kết với danh sách các nhân vật là Tội phạm, số bước và thời gian giải, như Hình~\ref{fig:ui-victory-5x5}.
 
 \begin{figure}[H]
 \centering
@@ -76,3 +164,19 @@ Khi ván chơi được hoàn thành, danh sách các nhân vật là Tội ph�
 \caption{Kết quả khi hoàn thành bàn cờ $5\times5$.}
 \label{fig:ui-victory-5x5}
 \end{figure}
+
+\section{Video demo}
+\label{sec:video-demo}
+
+Theo đúng quy định tại Mục 4.7 của đề bài~\cite{csc14003_project2}, nhóm đã thực hiện video minh họa toàn diện giao diện đồ họa và các tính năng suy luận của hệ thống (thời lượng từ 5 đến 10 phút, có thuyết minh/phụ đề Tiếng Việt rõ ràng và được lưu trữ công khai trên Google Drive). Nội dung trình diễn trong video được xây dựng theo ba phần mạch lạc:
+
+\begin{enumerate}
+    \item \textbf{Giới thiệu giao diện đồ họa và công cụ trực quan:} Khởi chạy ứng dụng từ điểm vào \texttt{Source/main.py}, giới thiệu bố cục 3 màn hình chức năng (trạm chỉ huy bắt đầu với bảng ghim manh mối, kho lưu trữ 10 hồ sơ vụ án, bàn cờ điều tra), thao tác chuyển đổi chủ đề Sáng/Tối (\emph{Noir} / \emph{Paper}), hộp thoại tra cứu quy tắc suy diễn SAT, tính năng kéo--thả nạp tệp câu đố \texttt{.json} và cơ chế soi vùng lời khai trực quan (bao gồm cả trường hợp phân tách ba miền \emph{Vế trái}, \emph{Vế phải}, \emph{Giao nhau} của gợi ý \texttt{COMPARE}).
+    \item \textbf{Trải nghiệm chơi thủ công và kiểm chứng nguyên tắc không đoán mò:} Thực hiện suy luận trực tiếp trên màn chơi $3 \times 3$, minh họa đầy đủ trường hợp phán quyết hợp lệ được chấp nhận lật mở thẻ mới (\texttt{ACCEPTED}), trường hợp cố ý đoán mò một ô chưa đủ bằng chứng bị hệ thống từ chối giữ nguyên trạng thái úp (\texttt{NOT\_PROVABLE}), trường hợp gửi phán quyết trái ngược dữ kiện bị cảnh báo mâu thuẫn (\texttt{CONTRADICTED}), kết hợp sử dụng ghi chú nháp và tính năng gợi ý một bước (\texttt{Hint}).
+    \item \textbf{Vận hành tác tử suy luận tự động và kiểm thử biên:} Chạy chế độ giải từng bước (\texttt{Step}) và tự động phá án (\texttt{Auto Solve}) trên các hồ sơ $4 \times 4$ và đại án thử tải $5 \times 5$; quan sát trực tiếp lập luận phản chứng và công thức CNF trong \emph{Sổ tay suy luận}, chế độ tua phát lại từng bước và ngăn kéo thống kê 6 nhóm chỉ số thực nghiệm; đồng thời trình diễn cơ chế dừng an toàn khi thiếu dữ kiện trên màn \texttt{3x3\_stuck} (\texttt{STUCK}) và khả năng phát hiện mâu thuẫn tức thời trên màn \texttt{3x3\_inconsistent} (\texttt{INCONSISTENT}).
+\end{enumerate}
+
+\begin{tcolorbox}[colback=gray!5, colframe=blue!65!black, title=\textbf{Liên kết Video Demo sản phẩm (Google Drive)}]
+\textbf{Đường dẫn truy cập công khai (Anyone with the link can view):}\\
+\url{https://drive.google.com/drive/folders/CAP_NHAT_LINK_GOOGLE_DRIVE_TAI_DAY}
+\end{tcolorbox}
