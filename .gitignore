@@ -16,3 +16,5 @@ __pycache__/
 *.fls
 *.fdb_latexmk
 
+
+docs/
