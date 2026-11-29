@@ -2,69 +2,78 @@
 \phantomsection
 \addcontentsline{toc}{chapter}{Đánh giá mức độ hoàn thành từng danh mục}
 
-Nhóm đã tiến hành rà soát, đối chiếu toàn bộ kết quả thực hiện với các yêu cầu kỹ thuật và tiêu chí chấm điểm của Đồ án 2 (\textit{Project 2: Griductive Solver -- Hệ thống tự động giải trò chơi suy luận logic trên lưới bằng Logic mệnh đề và bộ giải DPLL SAT}). Bảng dưới đây trình bày chi tiết mức độ hoàn thành của từng hạng mục công việc.
+Nhóm đã tiến hành rà soát, đối chiếu toàn bộ kết quả thực hiện với các yêu cầu kỹ thuật và tiêu chí chấm điểm của Đồ án 2 (\textit{Griductive Solver -- Hệ thống tự động giải trò chơi suy luận logic trên lưới bằng Logic mệnh đề và bộ giải DPLL SAT}). Bảng dưới đây trình bày mức độ hoàn thành của từng hạng mục công việc.
 
 \begin{center}
 \textbf{Bảng đánh giá chi tiết mức độ hoàn thành theo từng danh mục yêu cầu của đồ án}
-\vspace{6pt}
+\end{center}
 
 \begingroup
 \footnotesize
 \setlength{\tabcolsep}{5pt}
 \renewcommand{\arraystretch}{1.35}
-\begin{tabularx}{\textwidth}{|c|p{0.24\textwidth}|X|c|}
+\setlength{\LTleft}{\fill}
+\setlength{\LTright}{\fill}
+\begin{longtable}[c]{|c|p{0.22\textwidth}|p{0.48\textwidth}|C{0.12\textwidth}|}
 \hline
 \rowcolor{gray!15}
 \textbf{STT} & \textbf{Danh mục yêu cầu} & \textbf{Nội dung chi tiết và kết quả đạt được} & \textbf{Mức độ hoàn thành} \\
 \hline
+\endfirsthead
+
+\hline
+\rowcolor{gray!15}
+\textbf{STT} & \textbf{Danh mục yêu cầu} & \textbf{Nội dung chi tiết và kết quả đạt được} & \textbf{Mức độ hoàn thành} \\
+\hline
+\endhead
+
 \multirow{3}{*}{1} & \multirow{3}{=}{\textbf{Lõi trò chơi, Giao thức không đoán mò \& Giao diện GUI (Mục 4.1)}} 
-& Xây dựng lõi \texttt{GameEngine} và cổng cô lập thông tin \texttt{GamePort}/\texttt{PublicState} kèm đối soát \texttt{StateToken}, ngăn chặn tuyệt đối việc rò rỉ đáp án ẩn và gợi ý chưa mở. & \textbf{100\%} \\
+& Xây dựng lõi xử lý trò chơi và cơ chế cô lập thông tin công khai, ngăn chặn tuyệt đối việc rò rỉ đáp án ẩn và gợi ý chưa mở. & \textbf{100\%} \\
 \cline{3-4}
-& & Thực thi chính xác giao thức thẩm định phán quyết không đoán mò (\texttt{ACCEPTED}, \texttt{NOT\_PROVABLE}, \texttt{CONTRADICTED}) dựa trên hệ quả logic thực sự từ $KB_t$. & \textbf{100\%} \\
+& & Thực thi chính xác giao thức thẩm định phán quyết không đoán mò (chấp nhận, chưa chứng minh được, hoặc mâu thuẫn) dựa trên hệ quả logic thực sự từ cơ sở tri thức hiện tại. & \textbf{100\%} \\
 \cline{3-4}
-& & Hoàn thiện giao diện Web Trinh thám Tiếng Việt (kèm chế độ Desktop Tkinter dự phòng): nạp JSON kéo--thả, khởi động lại, ghi chú nháp, soi vùng tham chiếu cho cả 8 loại gợi ý, \textit{Sổ tay suy luận} DPLL và điều khiển \texttt{Hint} / \texttt{Step} / \texttt{Auto Solve}. & \textbf{100\%} \\
+& & Hoàn thiện giao diện đồ họa trực quan (giao diện Web kèm chế độ Desktop dự phòng): nạp câu đố, khởi động lại, ghi chú nháp, soi vùng tham chiếu cho các loại gợi ý, hiển thị quá trình suy luận và các nút gợi ý / từng bước / tự động giải. & \textbf{100\%} \\
 \hline
 
 \multirow{3}{*}{2} & \multirow{3}{=}{\textbf{Hình thức hóa bài toán \& Bộ mã hóa CNF tự động (Mục 4.2)}} 
-& Chuẩn hóa biến mệnh đề cơ sở $C_i \in \{1,\dots,n^2\}$ theo thứ tự hàng trước và quản lý tách biệt vùng biến phụ từ $n^2 + 1$ trong \texttt{VarMap}. & \textbf{100\%} \\
+& Chuẩn hóa biến mệnh đề cơ sở theo thứ tự hàng trước và quản lý tách biệt vùng biến phụ. & \textbf{100\%} \\
 \cline{3-4}
-& & Hiện thực bộ mã hóa tự động \texttt{CNFEncoder} cho đầy đủ 6 mẫu gợi ý cốt lõi (\texttt{FACT}, \texttt{SAME}, \texttt{DIFFERENT}, \texttt{EXACTLY}, \texttt{AT\_LEAST}, \texttt{AT\_MOST}) bằng mạch đếm ngưỡng quy hoạch động (\textit{Sequential Counter}) đa thức $O(m \cdot k)$. & \textbf{100\%} \\
+& & Hiện thực bộ mã hóa tự động sang dạng chuẩn hội (CNF) cho đầy đủ 6 mẫu gợi ý cốt lõi bằng kỹ thuật mạch đếm ngưỡng quy hoạch động đa thức. & \textbf{100\%} \\
 \cline{3-4}
-& & Hiện thực trọn vẹn 2 mẫu gợi ý mở rộng nâng cao: ràng buộc chẵn lẻ \texttt{PARITY} (chuỗi cổng XOR Tseitin) và so sánh tương quan hai vùng \texttt{COMPARE} (xử lý chính xác cả trường hợp hai vùng giao nhau $L \cap R \ne \emptyset$), kiểm chứng đối xứng qua \texttt{SemanticEvaluator}. & \textbf{100\%} \\
+& & Hiện thực trọn vẹn 2 mẫu gợi ý mở rộng nâng cao: ràng buộc chẵn lẻ và so sánh tương quan hai vùng (xử lý chính xác cả trường hợp hai vùng giao nhau), kèm bộ kiểm chứng ngữ nghĩa trực tiếp. & \textbf{100\%} \\
 \hline
 
 \multirow{3}{*}{3} & \multirow{3}{=}{\textbf{Bộ giải DPLL SAT tự cài đặt \& Kiểm tra hệ quả logic (Mục 4.3)}} 
-& Tự cài đặt hoàn toàn thủ công bộ giải \texttt{DPLLSolver} bằng thư viện chuẩn Python (không dùng Z3/PySAT): lan truyền đơn vị gốc, phát hiện xung đột, rẽ nhánh tất định trên biến cơ sở, quay lui qua \texttt{trail}, hạn chót \texttt{TIMEOUT} và thống kê \texttt{SolveStats}. & \textbf{100\%} \\
+& Tự cài đặt hoàn toàn thủ công bộ giải DPLL bằng thư viện chuẩn Python (không dùng thư viện SAT bên ngoài): lan truyền đơn vị, phát hiện xung đột, rẽ nhánh tất định trên biến cơ sở, quay lui, kiểm soát giới hạn thời gian và ghi nhận thống kê tìm kiếm. & \textbf{100\%} \\
 \cline{3-4}
-& & Xây dựng bộ kiểm tra hệ quả logic bằng phương pháp phản chứng ($KB_t \models \ell \iff KB_t \land \neg\ell$ không thỏa được) kết hợp phát hiện tức thời trạng thái mâu thuẫn \texttt{INCONSISTENT}. & \textbf{100\%} \\
+& & Xây dựng bộ kiểm tra hệ quả logic bằng phương pháp phản chứng kết hợp phát hiện tức thời trạng thái mâu thuẫn. & \textbf{100\%} \\
 \cline{3-4}
-& & Tối ưu hóa phân loại đồng thời các ô chưa lật trong \texttt{EntailmentClassifier} dựa trên mô hình nhân chứng (\textit{Witness Model}), giảm số lượt gọi SAT từ $1 + 2|C|$ xuống tối đa $1 + |C|$ mỗi bước. & \textbf{100\%} \\
+& & Tối ưu hóa quy trình phân loại đồng thời các ô chưa lật dựa trên mô hình nhân chứng, giảm đáng kể số lượt gọi bộ giải SAT mỗi bước. & \textbf{100\%} \\
 \hline
 
-\multirow{3}{*}{4} & \multirow{3}{=}{\textbf{Tác tử suy luận \texttt{LogicAgent} \& Kiểm tra tính duy nhất (Mục 4.4)}} 
-& Hiện thực \texttt{LogicAgent} tuân thủ tuyệt đối chính sách không đoán mò (\textit{No-Guess Policy}), chọn ô bị ép buộc tất định theo thứ tự hàng trước và dừng an toàn ở trạng thái \texttt{STUCK} khi mọi ô chưa mở đều là \texttt{UNKNOWN}. & \textbf{100\%} \\
+\multirow{3}{*}{4} & \multirow{3}{=}{\textbf{Tác tử suy luận logic \& Kiểm tra tính duy nhất (Mục 4.4)}} 
+& Hiện thực tác tử suy luận tuân thủ tuyệt đối chính sách không đoán mò, chọn ô bị ép buộc tất định theo thứ tự hàng trước và dừng an toàn khi không còn ô nào suy luận được. & \textbf{100\%} \\
 \cline{3-4}
-& & Triển khai chức năng gợi ý thuần truy vấn \texttt{hint(state)} trích xuất tự động tọa độ ô bị ép buộc đầu tiên kèm danh sách các lời khai công khai làm bằng chứng. & \textbf{100\%} \\
+& & Triển khai chức năng gợi ý nước đi thuần truy vấn, xác định ô bị ép buộc đầu tiên kèm danh sách các lời khai công khai liên quan làm căn cứ giải thích. & \textbf{100\%} \\
 \cline{3-4}
-& & Hiện thực thuật toán kiểm tra tính duy nhất của nghiệm ngoại tuyến \texttt{check\_uniqueness} độc lập với đáp án ẩn, phân loại chính xác \texttt{NONE} / \texttt{UNIQUE} / \texttt{MULTIPLE} chỉ với tối đa $1 + n^2$ lượt gọi SAT. & \textbf{100\%} \\
+& & Hiện thực thuật toán kiểm tra tính duy nhất của nghiệm ngoại tuyến độc lập với đáp án ẩn, phân loại chính xác câu đố vô nghiệm, duy nhất hay đa nghiệm. & \textbf{100\%} \\
 \hline
 
 \multirow{3}{*}{5} & \multirow{3}{=}{\textbf{Bộ dữ liệu câu đố, Thực nghiệm \& Kiểm chứng (Mục 4.5)}} 
-& Xây dựng bộ 10 hồ sơ câu đố chuẩn theo JSON Schema v2 gồm các màn $3 \times 3$, $4 \times 4$, hai đại án thử tải $5 \times 5$ (khởi đầu từ đúng 1 ô mở sẵn, kích hoạt quay lui DPLL thực tế) và 3 ca âm tính (\texttt{3x3\_stuck}, \texttt{3x3\_multi}, \texttt{3x3\_inconsistent}). & \textbf{100\%} \\
+& Xây dựng bộ 10 hồ sơ câu đố chuẩn gồm các màn $3 \times 3$, $4 \times 4$, hai màn thử tải $5 \times 5$ và 3 trường hợp biên (bế tắc, đa nghiệm, mâu thuẫn). & \textbf{100\%} \\
 \cline{3-4}
-& & Đo đạc tự động đầy đủ 6 nhóm chỉ số định lượng qua \texttt{run\_experiments.py} và trực quan hóa bằng hệ thống bảng biểu, biểu đồ \texttt{pgfplots} so sánh theo quy mô lưới. & \textbf{100\%} \\
+& & Đo đạc tự động đầy đủ 6 nhóm chỉ số định lượng và trực quan hóa bằng hệ thống bảng biểu, biểu đồ so sánh theo quy mô lưới. & \textbf{100\%} \\
 \cline{3-4}
-& & Vượt qua 100\% toàn bộ 7 cổng nghiệm thu tích hợp tự động (\texttt{G-A}, \texttt{G-B}, \texttt{G-C}, \texttt{G-D}, \texttt{G-P}, \texttt{G-E}, \texttt{G-I} với 46/46 hạng mục kiểm tra trong \texttt{verify\_project.py}). & \textbf{100\%} \\
+& & Vượt qua 100\% toàn bộ các kiểm thử chấp nhận và kiểm định tích hợp của hệ thống. & \textbf{100\%} \\
 \hline
 
 \multirow{2}{*}{6} & \multirow{2}{=}{\textbf{Báo cáo khoa học \& Video Demo (Mục 4.6 -- 4.7)}} 
-& Biên soạn hoàn chỉnh báo cáo LaTeX gồm 6 chương, tài liệu tham khảo chuẩn BibLaTeX và phụ lục minh bạch việc sử dụng công cụ AI tạo sinh kèm quy trình kiểm chứng của con người. & \textbf{100\%} \\
+& Biên soạn hoàn chỉnh báo cáo LaTeX gồm 6 chương, tài liệu tham khảo và phụ lục minh bạch việc sử dụng công cụ AI tạo sinh kèm quy trình kiểm chứng của nhóm. & \textbf{100\%} \\
 \cline{3-4}
-& & Tổ chức kho mã nguồn sạch sẽ, có tài liệu \texttt{README.md} hướng dẫn cài đặt, chạy thực nghiệm, kiểm thử và kịch bản video demo đầy đủ các chế độ vận hành. & \textbf{100\%} \\
+& & Tổ chức kho mã nguồn sạch sẽ, có tài liệu hướng dẫn cài đặt, chạy thực nghiệm, kiểm thử và video demo đầy đủ các chế độ vận hành. & \textbf{100\%} \\
 \hline
 \rowcolor{gray!15}
 \multicolumn{3}{|r|}{\textbf{TỔNG ĐÁNH GIÁ MỨC ĐỘ HOÀN THÀNH TOÀN ĐỒ ÁN}} & \textbf{100\%} \\
 \hline
-\end{tabularx}
+\end{longtable}
 \endgroup
-\end{center}

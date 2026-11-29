@@ -17,15 +17,15 @@ Bảng dưới đây tổng hợp sự phân công vai trò, khối lượng cô
 \rowcolor{gray!15}
 \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Vai trò và nội dung phụ trách chính} & \textbf{Hoàn thành} \\
 \hline
-1 & \textbf{Đinh Như Phát} & 24122002 & Phụ trách Phần C: Tự cài đặt bộ giải \texttt{DPLLSolver} (lan truyền đơn vị, rẽ nhánh tất định, quay lui \texttt{trail}, thống kê \texttt{SolveStats}) và bộ phân loại hệ quả logic \texttt{EntailmentClassifier} tối ưu bằng mô hình nhân chứng; biên soạn Mục 4.1--4.2. & \textbf{100\%} \\
+1 & \textbf{Đinh Như Phát} & 24122002 & Phụ trách Phần C: Tự cài đặt bộ giải DPLL SAT (lan truyền đơn vị, rẽ nhánh tất định, quay lui, thống kê tìm kiếm) và bộ phân loại hệ quả logic tối ưu bằng mô hình nhân chứng; biên soạn Mục 4.1--4.2. & \textbf{100\%} \\
 \hline
-2 & \textbf{Phạm Nguyên Phương} & 24122011 & Phụ trách Phần B: Xây dựng ánh xạ biến \texttt{VarMap}, bộ mã hóa tự động \texttt{CNFEncoder} cho 8 mẫu gợi ý (mạch đếm ngưỡng, chuỗi XOR \texttt{PARITY}, triệt tiêu phần giao \texttt{COMPARE}) và \texttt{SemanticEvaluator}; biên soạn Chương 3 và Chương 6. & \textbf{100\%} \\
+2 & \textbf{Phạm Nguyên Phương} & 24122011 & Phụ trách Phần B: Xây dựng cơ chế ánh xạ biến, bộ mã hóa tự động sang dạng chuẩn hội (CNF) cho 8 mẫu gợi ý (mạch đếm ngưỡng, ràng buộc chẵn lẻ, so sánh vùng) và bộ kiểm chứng ngữ nghĩa; biên soạn Chương 3 và Chương 6. & \textbf{100\%} \\
 \hline
-3 & \textbf{Từ Văn Khôi} & 24122019 & Trưởng nhóm / Phụ trách Phần A: Thiết kế giao diện kiểu dữ liệu bất biến \texttt{common/}, bộ nạp JSON Schema v2, lõi \texttt{GameEngine}, cổng bảo vệ \texttt{GamePort}/\texttt{StateToken}, Oracle độc lập và công cụ kiểm định 7 cổng \texttt{verify\_project.py}; biên soạn Chương 1, Mục 2.1--2.2, Mục 3.1--3.2. & \textbf{100\%} \\
+3 & \textbf{Từ Văn Khôi} & 24122019 & Trưởng nhóm / Phụ trách Phần A: Thiết kế kiến trúc dữ liệu bất biến, bộ nạp câu đố chuẩn, lõi xử lý luật chơi, cổng bảo vệ thông tin công khai và hệ thống kiểm định tích hợp; biên soạn Chương 1, Mục 2.1--2.2, Mục 3.1--3.2. & \textbf{100\%} \\
 \hline
-4 & \textbf{Nguyễn Cao Bản} & 24122029 & Phụ trách Phần E: Thiết kế \texttt{GUIController}, bộ diễn dịch lời khai Tiếng Việt tự nhiên, giao diện Web Trinh thám (\texttt{WebGUIApp}) \& Tkinter dự phòng, chức năng soi vùng \texttt{COMPARE}, \textit{Sổ tay suy luận} DPLL, nâng cấp 6 hồ sơ chuẩn và biên soạn Mục 2.3--2.4, video demo. & \textbf{100\%} \\
+4 & \textbf{Nguyễn Cao Bản} & 24122029 & Phụ trách Phần E: Thiết kế tầng điều khiển giao diện, bộ diễn dịch lời khai Tiếng Việt tự nhiên, giao diện Web \& Desktop dự phòng, chức năng soi vùng gợi ý, hiển thị quá trình suy luận, xây dựng 6 hồ sơ chuẩn và biên soạn Mục 2.3--2.4, video demo. & \textbf{100\%} \\
 \hline
-5 & \textbf{Trần Lê Minh Đức} & 24122031 & Phụ trách Phần D: Hiện thực tác tử suy luận \texttt{LogicAgent} không đoán mò, cơ chế gợi ý (\texttt{hint}) và truy vết suy luận; cài đặt thuật toán kiểm tra tính duy nhất ngoại tuyến (\texttt{check\_uniqueness}); xây dựng kịch bản thực nghiệm 6 chỉ số và biên soạn Mục 4.3--4.4, Chương 5. & \textbf{100\%} \\
+5 & \textbf{Trần Lê Minh Đức} & 24122031 & Phụ trách Phần D: Hiện thực tác tử suy luận logic không đoán mò, cơ chế gợi ý nước đi và truy vết suy luận; cài đặt thuật toán kiểm tra tính duy nhất ngoại tuyến; xây dựng kịch bản thực nghiệm 6 chỉ số và biên soạn Mục 4.3--4.4, Chương 5. & \textbf{100\%} \\
 \hline
 \end{tabularx}
 \endgroup
@@ -35,23 +35,23 @@ Bảng dưới đây tổng hợp sự phân công vai trò, khối lượng cô
 
 \subsection*{1. Đinh Như Phát -- MSSV: 24122002}
 \begin{itemize}
-    \item \textbf{Nhiệm vụ chuyên môn:}
+    \item \textbf{Nhiệm vụ:}
     \begin{itemize}
-        \item Thiết kế và cài đặt thủ công bộ giải bài toán thỏa mệnh đề \texttt{DPLLSolver} (\texttt{Source/logic/dpll.py}) không dùng thư viện SAT bên ngoài: chuẩn hóa mệnh đề, lan truyền đơn vị gốc, phát hiện xung đột, rẽ nhánh tất định ưu tiên biến cơ sở và quay lui không sao chép mảng thông qua ngăn xếp \texttt{trail}.
-        \item Hiện thực cơ chế giải kèm giả định (\textit{assumption-based solving}), kiểm soát hạn chót thời gian (\texttt{TIMEOUT}) theo đồng hồ đơn điệu và ghi nhận đầy đủ bộ đếm thống kê \texttt{SolveStats} (\texttt{decisions}, \texttt{conflicts}, \texttt{propagations}, \texttt{backtracks}, \texttt{runtime\_seconds}).
-        \item Xây dựng \texttt{EntailmentChecker} và \texttt{EntailmentClassifier} (\texttt{Source/logic/entailment.py}), tối ưu hóa quy trình phân loại đồng thời các ô chưa lật từ $1 + 2|C|$ xuống tối đa $1 + |C|$ lượt gọi SAT nhờ tận dụng mô hình nhân chứng (\textit{Witness Model}).
-        \item Viết bộ kiểm thử đơn vị \texttt{tests/test\_solver.py} đạt cổng nghiệm thu \texttt{G-C} và biên soạn Mục 4.1, Mục 4.2 của báo cáo.
+        \item Thiết kế và cài đặt thủ công bộ giải bài toán thỏa mệnh đề DPLL không dùng thư viện SAT bên ngoài: chuẩn hóa mệnh đề, lan truyền đơn vị gốc, phát hiện xung đột, rẽ nhánh tất định ưu tiên biến cơ sở và quay lui gọn nhẹ.
+        \item Hiện thực cơ chế giải kèm giả định, kiểm soát giới hạn thời gian và ghi nhận đầy đủ các bộ đếm thống kê quá trình tìm kiếm.
+        \item Xây dựng bộ kiểm tra hệ quả logic và phân loại trạng thái, tối ưu hóa quy trình phân loại đồng thời các ô chưa lật nhờ tận dụng mô hình nhân chứng.
+        \item Thực hiện kiểm thử đơn vị cho bộ giải và biên soạn Mục 4.1, Mục 4.2 của báo cáo.
     \end{itemize}
     \item \textbf{Mức độ hoàn thành:} \textbf{100\%} (Đóng góp đồng đều: 20\% khối lượng toàn đồ án).
 \end{itemize}
 
 \subsection*{2. Phạm Nguyên Phương -- MSSV: 24122011}
 \begin{itemize}
-    \item \textbf{Nhiệm vụ chuyên môn:}
+    \item \textbf{Nhiệm vụ:}
     \begin{itemize}
-        \item Thiết kế lớp ánh xạ biến hai chiều \texttt{VarMap} (\texttt{Source/logic/varmap.py}) theo thứ tự hàng trước và cơ chế cấp phát biến phụ phân lập hoàn toàn từ chỉ số $n^2 + 1$.
-        \item Hiện thực bộ mã hóa tự động \texttt{CNFEncoder} (\texttt{Source/logic/encoder.py}) cho toàn bộ 6 mẫu gợi ý cơ bản và 2 mẫu mở rộng: biến đổi Tseitin hai chiều cho mạch đếm ngưỡng quy hoạch động (\textit{Sequential Counter}), chuỗi cổng XOR cho \texttt{PARITY} và phép khử đại số phần giao $L \cap R$ cho \texttt{COMPARE}.
-        \item Cài đặt bộ đánh giá ngữ nghĩa trực tiếp \texttt{SemanticEvaluator} (\texttt{Source/logic/evaluator.py}) và bộ kiểm thử nghiệm thu 11 nhóm \texttt{tests/test\_encoder\_acceptance.py} (đạt 100\% cổng \texttt{G-B}).
+        \item Thiết kế cơ chế ánh xạ biến hai chiều theo thứ tự hàng trước và quản lý tách biệt vùng biến phụ.
+        \item Hiện thực bộ mã hóa tự động sang dạng chuẩn hội (CNF) cho toàn bộ 6 mẫu gợi ý cơ bản và 2 mẫu mở rộng: mạch đếm ngưỡng quy hoạch động, chuỗi ràng buộc chẵn lẻ và phép khử phần giao cho so sánh hai vùng.
+        \item Cài đặt bộ đánh giá ngữ nghĩa trực tiếp và thực hiện kiểm thử chấp nhận cho bộ mã hóa.
         \item Biên soạn dẫn xuất toán học tại Chương 3 (Mục 3.3--3.4), viết Chương 6 (Kết luận và hướng phát triển) và rà soát bản thảo báo cáo.
     \end{itemize}
     \item \textbf{Mức độ hoàn thành:} \textbf{100\%} (Đóng góp đồng đều: 20\% khối lượng toàn đồ án).
@@ -59,36 +59,36 @@ Bảng dưới đây tổng hợp sự phân công vai trò, khối lượng cô
 
 \subsection*{3. Từ Văn Khôi -- MSSV: 24122019}
 \begin{itemize}
-    \item \textbf{Nhiệm vụ chuyên môn:}
+    \item \textbf{Nhiệm vụ:}
     \begin{itemize}
-        \item Định nghĩa kiến trúc hợp đồng giao tiếp (\texttt{common/protocols.py}), cấu trúc dữ liệu bất biến (\texttt{common/types.py}, \texttt{FrozenDict}), cây ngoại lệ (\texttt{common/errors.py}) và hàm phân giải 4 loại vùng hình học (\texttt{common/regions.py}).
-        \item Xây dựng bộ đọc và kiểm định nghiêm ngặt định dạng câu đố JSON Schema v2 (\texttt{common/puzzle\_io.py}, \texttt{common/validation.py}) cho toàn bộ 8 mẫu gợi ý.
-        \item Hiện thực lõi xử lý luật chơi \texttt{GameEngine} và cổng giao tiếp công khai \texttt{GamePort} (\texttt{Source/engine/}) với cơ chế đối soát \texttt{StateToken} nguyên tử, bảo đảm cách ly tuyệt đối đáp án ẩn và gợi ý chưa mở.
-        \item Xây dựng Oracle vét cạn chân trị độc lập (\texttt{tests/oracles.py}), công cụ kiểm định tích hợp 7 cổng tự động (\texttt{tools/verify\_project.py} đạt 46/46 tiêu chí) và biên soạn Chương 1, Mục 2.1--2.2, Mục 3.1--3.2.
+        \item Định nghĩa kiến trúc giao tiếp giữa các phân hệ, cấu trúc dữ liệu bất biến, xử lý ngoại lệ và phân giải các loại vùng hình học trên lưới.
+        \item Xây dựng bộ đọc và kiểm định nghiêm ngặt định dạng dữ liệu câu đố cho toàn bộ 8 mẫu gợi ý.
+        \item Hiện thực lõi xử lý luật chơi và cổng giao tiếp công khai với cơ chế đối soát trạng thái nguyên tử, bảo đảm cách ly tuyệt đối đáp án ẩn và gợi ý chưa mở.
+        \item Xây dựng bộ kiểm chứng độc lập, công cụ kiểm định tích hợp toàn hệ thống và biên soạn Chương 1, Mục 2.1--2.2, Mục 3.1--3.2.
     \end{itemize}
     \item \textbf{Mức độ hoàn thành:} \textbf{100\%} (Đóng góp đồng đều: 20\% khối lượng toàn đồ án).
 \end{itemize}
 
 \subsection*{4. Nguyễn Cao Bản -- MSSV: 24122029}
 \begin{itemize}
-    \item \textbf{Nhiệm vụ chuyên môn:}
+    \item \textbf{Nhiệm vụ:}
     \begin{itemize}
-        \item Thiết kế bộ điều khiển trung tâm \texttt{GUIController} (\texttt{Source/gui/controller.py}), bộ chuyển dịch lời khai Tiếng Việt tự nhiên kèm công thức đại số/CNF (\texttt{gui/clue\_formatter.py}) và điểm khởi chạy \texttt{Source/main.py}.
-        \item Xây dựng giao diện Web Trinh thám Tiếng Việt (\texttt{gui/web\_server.py}, \texttt{gui/web/}) cùng giao diện Desktop Tkinter dự phòng (\texttt{gui/app.py}) tuân thủ chặt chẽ ranh giới chỉ đọc \texttt{PublicState}.
-        \item Hiện thực cơ chế soi vùng tham chiếu cho cả 8 loại gợi ý (gồm phân tách 3 miền \textit{Vế trái}, \textit{Vế phải}, \textit{Giao nhau} của \texttt{COMPARE}), bảng \textit{Sổ tay suy luận} DPLL trực quan hóa phản chứng từng bước, ngăn kéo thống kê 6 chỉ số và hộp thoại \textit{Khép hồ sơ vụ án}.
-        \item Thiết kế và tinh chỉnh 6 hồ sơ vụ án chuẩn khởi đầu từ đúng 1 manh mối kích hoạt quay lui DPLL thực tế; biên soạn Mục 2.3--2.4, chụp bộ ảnh minh họa và thực hiện video demo sản phẩm.
+        \item Thiết kế tầng điều khiển giao diện, bộ chuyển dịch lời khai Tiếng Việt tự nhiên và luồng khởi chạy ứng dụng.
+        \item Xây dựng giao diện Web Trinh thám Tiếng Việt cùng giao diện Desktop dự phòng tuân thủ chặt chẽ ranh giới chỉ đọc trạng thái công khai.
+        \item Hiện thực cơ chế soi vùng tham chiếu cho cả 8 loại gợi ý, bảng theo dõi quá trình suy luận từng bước, bảng thống kê 6 chỉ số và hộp thoại tổng kết màn chơi.
+        \item Thiết kế và tinh chỉnh 6 hồ sơ vụ án chuẩn; biên soạn Mục 2.3--2.4, chụp bộ ảnh minh họa và thực hiện video demo sản phẩm.
     \end{itemize}
     \item \textbf{Mức độ hoàn thành:} \textbf{100\%} (Đóng góp đồng đều: 20\% khối lượng toàn đồ án).
 \end{itemize}
 
 \subsection*{5. Trần Lê Minh Đức -- MSSV: 24122031}
 \begin{itemize}
-    \item \textbf{Nhiệm vụ chuyên môn:}
+    \item \textbf{Nhiệm vụ:}
     \begin{itemize}
-        \item Thiết kế và hiện thực tác tử suy luận logic tự động (\texttt{LogicAgent} trong \texttt{Source/agent/logic\_agent.py}) theo nguyên tắc suy luận tất định không đoán mò (\textit{no-guess deduction policy}).
-        \item Xây dựng thuật toán thực thi bước suy luận đơn lẻ (\texttt{step}) với quy tắc chọn ô bị ép buộc tất định theo thứ tự hàng trước (\textit{row-major order}) và vòng lặp giải toàn cục (\texttt{run}) kèm ghi vết \texttt{StepResult}.
-        \item Phát triển cơ chế gợi ý nước đi thuần truy vấn (\texttt{hint}) truy vết tự động các manh mối liên quan (\texttt{clue\_ids}) và thuật toán kiểm tra tính duy nhất của nghiệm ngoại tuyến (\texttt{check\_uniqueness}) chỉ với tối đa $1 + n^2$ lượt gọi SAT.
-        \item Triển khai kịch bản thực nghiệm tự động (\texttt{Source/experiments/run\_experiments.py}) đo lường 6 nhóm chỉ số trên toàn bộ 10 hồ sơ vụ án và biên soạn Mục 4.3--4.4 cùng Chương 5.
+        \item Thiết kế và hiện thực tác tử suy luận logic tự động theo nguyên tắc suy luận tất định không đoán mò.
+        \item Xây dựng quy trình thực thi bước suy luận đơn lẻ với luật chọn ô bị ép buộc tất định theo thứ tự hàng trước và vòng lặp giải toàn cục kèm ghi nhận vết suy luận.
+        \item Phát triển cơ chế gợi ý nước đi thuần truy vấn truy vết tự động các manh mối liên quan và thuật toán kiểm tra tính duy nhất của nghiệm ngoại tuyến.
+        \item Triển khai kịch bản thực nghiệm đo lường 6 nhóm chỉ số trên toàn bộ 10 hồ sơ vụ án và biên soạn Mục 4.3--4.4 cùng Chương 5.
     \end{itemize}
     \item \textbf{Mức độ hoàn thành:} \textbf{100\%} (Đóng góp đồng đều: 20\% khối lượng toàn đồ án).
 \end{itemize}
