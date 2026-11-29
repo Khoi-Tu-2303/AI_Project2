@@ -13,8 +13,6 @@ AI_Project2/
 └── AI - Project 2.pdf     # Tài liệu đặc tả đề bài đồ án
 ```
 
-*(Báo cáo LaTeX của nhóm được quản lý tách biệt trên nhánh `report`.)*
-
 ## Khởi chạy nhanh
 
 Yêu cầu Python >= 3.11 (không cần cài đặt thêm thư viện bên ngoài để chạy chương trình):
