@@ -1,5 +1,3 @@
-"""Real G-B checks, also called by the verification runner (no fixtures)."""
-
 import itertools
 import random
 from pathlib import Path
@@ -20,11 +18,7 @@ def _assignments(n=3):
 
 
 def _circuit_holds(clauses, assignment, varmap):
-    """Project a reified acyclic circuit by unit propagation of fixed inputs.
 
-    Auxiliaries must be determined; unresolved clauses fail the test. Small
-    cases additionally use the independent brute-force CNF oracle below.
-    """
     values = {varmap.var(c): v for c, v in assignment.items()}
     pending = [list(c) for c in clauses]
     while pending:
@@ -210,7 +204,6 @@ def test_b11_only_public_snapshot_enters_kb():
     engine = GameEngine()
     state = engine.load(Path(__file__).resolve().parents[1] / "puzzles/examples/3x3_chain.json")
     kb = CNFEncoder(state.n).build_kb(tuple(state.revealed_clues.values()), state.known_statuses)
-    # Only A1's public FACT(B1=CRIMINAL) and A1=INNOCENT are active.
+
     assert kb.clauses == ((2,), (-1,))
     assert kb.num_aux == 0
-

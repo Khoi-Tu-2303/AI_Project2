@@ -1,11 +1,3 @@
-/* =========================================================================
-   HỒ SƠ LOGIC: GRIDUCTIVE — LOGIC TƯƠNG TÁC & TRỰC QUAN HÓA LUỒNG DPLL (APP.JS)
-   ========================================================================= */
-
-/* =========================================================================
-   ĐỘNG CƠ KHÍ QUYỂN ĐIỆN ẢNH (CINEMATIC ATMOSPHERE CANVAS ENGINE)
-   Ánh sáng đèn bàn rọi (Spotlight) lướt êm ái & Hạt bụi hổ phách / Khói lơ lửng
-   ========================================================================= */
 class AtmosphereEngine {
   constructor(canvasId) {
     this.canvas = document.getElementById(canvasId);
@@ -33,7 +25,6 @@ class AtmosphereEngine {
       this.lastMouseMove = Date.now();
     }, { passive: true });
 
-    // Khởi tạo các hạt bụi hổ phách và tàn khói
     for (let i = 0; i < this.numParticles; i++) {
       this.particles.push({
         x: Math.random() * this.width,
@@ -72,7 +63,6 @@ class AtmosphereEngine {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
 
-    // 1. Quán tính vị trí đèn rọi bàn (Lerp hoặc tự đung đưa khi chuột đứng yên)
     const idleTime = Date.now() - this.lastMouseMove;
     if (idleTime > 1600) {
       const angle = (t * 0.00035);
@@ -85,7 +75,6 @@ class AtmosphereEngine {
       this.spotY += (this.mouseY - this.spotY) * 0.07;
     }
 
-    // 2. Lớp phủ khí quyển điện ảnh bán trong suốt (không che khuất ảnh nền)
     const tintGrad = ctx.createLinearGradient(0, 0, 0, this.height);
     tintGrad.addColorStop(0, "rgba(6, 9, 15, 0.40)");
     tintGrad.addColorStop(0.5, "rgba(10, 14, 24, 0.28)");
@@ -93,7 +82,6 @@ class AtmosphereEngine {
     ctx.fillStyle = tintGrad;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // 3. Vệt sáng rèm cửa sổ chớp đặc trưng phim noir (Venetian Blinds Effect)
     ctx.save();
     ctx.rotate(-0.22);
     const blindStep = 64;
@@ -109,7 +97,6 @@ class AtmosphereEngine {
     }
     ctx.restore();
 
-    // 4. Lưới tọa độ bàn sa bàn thám tử mờ nhẹ
     ctx.strokeStyle = "rgba(245, 185, 80, 0.055)";
     ctx.lineWidth = 1;
     const step = 56;
@@ -126,7 +113,6 @@ class AtmosphereEngine {
       ctx.stroke();
     }
 
-    // 5. Quầng sáng ấm áp của đèn chụp bàn thám tử (Desk Lamp Spotlight)
     const spotRadius = Math.max(560, Math.min(this.width, this.height) * 0.85);
     const spotGrad = ctx.createRadialGradient(
       this.spotX, this.spotY, 15,
@@ -141,7 +127,6 @@ class AtmosphereEngine {
     ctx.fillStyle = spotGrad;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // 6. Hạt bụi vàng lơ lửng bắt sáng trong chùm đèn & làn khói mảnh
     const timeSec = t * 0.001;
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
@@ -184,13 +169,12 @@ let lastAnimatedCell = null;
 let lastAnimationKind = null;
 let currentCaseFilter = "official";
 let victoryShownForSession = null;
-let selectedVisualStep = null; // null = tự động bám theo bước mới nhất; 0..k = bước đang xem
+let selectedVisualStep = null;
 let visualizerOpen = true;
 
-// Các trạng thái mở rộng: Âm thanh, Ghi chú nháp, Dây chỉ đỏ SVG, Playback
 let audioCtx = null;
 let soundEnabled = localStorage.getItem("griductive_sound") !== "off";
-let pencilNotes = {}; // cell -> "innocent" | "criminal"
+let pencilNotes = {};
 let pencilModeActive = false;
 let crimeStringsEnabled = true;
 let playbackTimer = null;
@@ -213,7 +197,7 @@ function playSfx(type) {
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
     if (type === "click" || type === "flip") {
-      // Tiếng gõ phím máy chữ cơ học (Vintage Typewriter Key Click)
+
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "triangle";
@@ -226,7 +210,7 @@ function playSfx(type) {
       osc.start(now);
       osc.stop(now + 0.038);
     } else if (type === "stamp_innocent") {
-      // Con dấu Vô Tội mộc cao su (Emerald Stamp Thud)
+
       [240, 480].forEach((freq, i) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -241,7 +225,7 @@ function playSfx(type) {
         osc.stop(now + i * 0.025 + 0.17);
       });
     } else if (type === "stamp_criminal") {
-      // Con dấu Thủ Phạm đập đanh thép (Crimson Stamp Heavy Thud)
+
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "sawtooth";
@@ -254,7 +238,7 @@ function playSfx(type) {
       osc.start(now);
       osc.stop(now + 0.22);
     } else if (type === "paper") {
-      // Tiếng lật xào xạc của hồ sơ tài liệu
+
       const bufferSize = Math.floor(audioCtx.sampleRate * 0.08);
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const data = buffer.getChannelData(0);
@@ -275,7 +259,7 @@ function playSfx(type) {
       gain.connect(audioCtx.destination);
       noise.start(now);
     } else if (type === "twang") {
-      // Tiếng gảy dây chỉ đỏ liên kết (Red Yarn String Twang)
+
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "triangle";
@@ -651,7 +635,6 @@ function renderCaseSelection(puzzles) {
   });
 }
 
-/* Minh họa Chân dung Hồ sơ Mugshot Noir theo 14 nhóm nghề nghiệp */
 function suspectPortraitSvg(profession, isRevealed, status) {
   const p = (profession || "").toLowerCase();
   let accent = "#F59E0B";
@@ -661,77 +644,77 @@ function suspectPortraitSvg(profession, isRevealed, status) {
 
   if (p.includes("thám tử") || p.includes("thanh tra") || p.includes("cảnh sát") || p.includes("đặc vụ") || p.includes("chỉ huy") || p.includes("tình báo")) {
     accent = "#F59E0B"; suit = "#1E293B"; lapel = "#D97706";
-    // Fedora noir hat + brass detective lapel star
+
     accessory = `
       <path d="M9 15 Q22 10.5 35 15" stroke="${accent}" stroke-width="2.2" stroke-linecap="round"/>
       <path d="M14 14.5 L16.2 9.2 L27.8 9.2 L30 14.5 Z" fill="${accent}" fill-opacity="0.88"/>
       <circle cx="27.5" cy="33" r="1.8" fill="#FDE68A"/>`;
   } else if (p.includes("vệ sĩ") || p.includes("bảo vệ") || p.includes("tuần tra") || p.includes("an ninh") || p.includes("quân") || p.includes("đại tá")) {
     accent = "#38BDF8"; suit = "#172554"; lapel = "#3B82F6";
-    // Security tactical collar + coiled earpiece
+
     accessory = `
       <rect x="15.5" y="16.5" width="13" height="3.2" rx="1.5" fill="#0F172A" stroke="${accent}" stroke-width="1"/>
       <path d="M28.5 21 C31 22, 30 26, 28 28" stroke="${accent}" stroke-width="1.3" fill="none"/>`;
   } else if (p.includes("bác sĩ") || p.includes("dược") || p.includes("pháp y") || p.includes("y tá") || p.includes("quân y")) {
     accent = "#2DD4BF"; suit = "#134E4A"; lapel = "#5EEAD4";
-    // Stethoscope + medical cross pin
+
     accessory = `
       <path d="M16 26 C16 32, 28 32, 28 26" stroke="${accent}" stroke-width="1.6" fill="none"/>
       <circle cx="25.5" cy="32.5" r="1.9" fill="${accent}"/>`;
   } else if (p.includes("bếp") || p.includes("pha chế") || p.includes("hầu bàn") || p.includes("rượu") || p.includes("baker") || p.includes("chef")) {
     accent = "#FB923C"; suit = "#3F2E26"; lapel = "#FDBA74";
-    // Classic toque / bow-tie
+
     accessory = `
       <path d="M14 13.5 C13 8, 31 8, 30 13.5 Z" fill="#F8FAFC" stroke="${accent}" stroke-width="1.3"/>
       <polygon points="19,28 22,29.6 19,31.2" fill="${accent}"/>
       <polygon points="25,28 22,29.6 25,31.2" fill="${accent}"/>`;
   } else if (p.includes("tàu") || p.includes("thuyền") || p.includes("hoa tiêu") || p.includes("thủy thủ") || p.includes("phi công") || p.includes("cảng") || p.includes("hải đăng")) {
     accent = "#60A5FA"; suit = "#1E3A8A"; lapel = "#93C5FD";
-    // Officer peaked cap + gold wing emblem
+
     accessory = `
       <path d="M12 14.5 L32 14.5 L29.5 9.8 L14.5 9.8 Z" fill="#1E3A8A" stroke="${accent}" stroke-width="1.4"/>
       <path d="M11 14.8 Q22 13 33 14.8" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
       <circle cx="22" cy="12.2" r="1.3" fill="#FBBF24"/>`;
   } else if (p.includes("luật sư") || p.includes("thẩm phán") || p.includes("ngoại giao") || p.includes("đại sứ") || p.includes("tùy viên") || p.includes("nghị sự")) {
     accent = "#C084FC"; suit = "#2E1065"; lapel = "#E9D5FF";
-    // Diplomatic cravat + gold pin
+
     accessory = `
       <path d="M19 26.5 L22 35 L25 26.5 Z" fill="#FDE68A" fill-opacity="0.9"/>
       <circle cx="22" cy="29.5" r="1.3" fill="${accent}"/>`;
   } else if (p.includes("mật mã") || p.includes("kỹ sư") || p.includes("kiến trúc") || p.includes("it") || p.includes("radar") || p.includes("dữ liệu") || p.includes("điện tín") || p.includes("viễn thông") || p.includes("mở khóa")) {
     accent = "#34D399"; suit = "#064E3B"; lapel = "#6EE7B7";
-    // Precision round frames
+
     accessory = `
       <circle cx="19" cy="18.2" r="2.5" stroke="${accent}" stroke-width="1.4" fill="#0F172A" fill-opacity="0.45"/>
       <circle cx="25" cy="18.2" r="2.5" stroke="${accent}" stroke-width="1.4" fill="#0F172A" fill-opacity="0.45"/>
       <line x1="21.5" y1="18.2" x2="22.5" y2="18.2" stroke="${accent}" stroke-width="1.4"/>`;
   } else if (p.includes("ca sĩ") || p.includes("opera") || p.includes("vũ công") || p.includes("nghệ sĩ") || p.includes("nhạc") || p.includes("họa sĩ") || p.includes("nhiếp ảnh") || p.includes("jazz") || p.includes("piano") || p.includes("saxophone") || p.includes("phục trang")) {
     accent = "#F472B6"; suit = "#500724"; lapel = "#FBCFE8";
-    // Beret / stage pearl strand
+
     accessory = `
       <ellipse cx="23" cy="11.2" rx="8" ry="3.2" transform="rotate(-8 23 11.2)" fill="${accent}" fill-opacity="0.85"/>
       <path d="M17.5 27.5 Q22 31 26.5 27.5" stroke="#FDE68A" stroke-width="1.6" stroke-dasharray="1.5 2" fill="none"/>`;
   } else if (p.includes("giám tuyển") || p.includes("giáo sư") || p.includes("sử học") || p.includes("thực vật") || p.includes("kiểm định") || p.includes("sưu tầm") || p.includes("lưu trữ")) {
     accent = "#FBBF24"; suit = "#3E2723"; lapel = "#D7CCC8";
-    // Scholar monocle + chain
+
     accessory = `
       <circle cx="25" cy="18.2" r="2.7" stroke="#FBBF24" stroke-width="1.5" fill="none"/>
       <path d="M27.3 19.8 Q28.5 24 26.5 28" stroke="#FBBF24" stroke-width="1" fill="none"/>`;
   } else if (p.includes("nhà báo") || p.includes("phóng viên") || p.includes("phiên dịch")) {
     accent = "#FDBA74"; suit = "#292524"; lapel = "#E7E5E4";
-    // Press fedora with white press card
+
     accessory = `
       <path d="M10 14.5 Q22 11 34 14.5" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>
       <path d="M15 14.2 L17 9.5 L27 9.5 L29 14.2 Z" fill="#44403C"/>
       <rect x="23.5" y="10.6" width="3.2" height="2.4" rx="0.4" fill="#FEF3C7"/>`;
   } else if (p.includes("tài phiệt") || p.includes("chủ") || p.includes("bá tước") || p.includes("nữ hoàng") || p.includes("thừa kế") || p.includes("kim hoàn") || p.includes("thương")) {
     accent = "#FDE047"; suit = "#3B0764"; lapel = "#FEF08A";
-    // Diamond lapel brooch + high collar
+
     accessory = `
       <polygon points="22,27 24.4,29.6 22,32.2 19.6,29.6" fill="#FEF08A" stroke="${accent}" stroke-width="0.9"/>`;
   } else {
     accent = "#94A3B8"; suit = "#1E293B"; lapel = "#CBD5E1";
-    // Formal bow-tie / executive tie
+
     accessory = `
       <polygon points="18.8,27.8 22,29.5 18.8,31.2" fill="${accent}"/>
       <polygon points="25.2,27.8 22,29.5 25.2,31.2" fill="${accent}"/>`;
@@ -797,9 +780,6 @@ async function apiCall(path, body = {}) {
   return await res.json();
 }
 
-/* =========================================================================
-   VẼ BẢNG TRỰC QUAN HÓA CÔNG THỨC & LUỒNG CHẠY DPLL (FORENSIC DPLL CONSOLE)
-   ========================================================================= */
 function escapeHtmlText(raw) {
   return String(raw || "")
     .replace(/&/g, "&amp;")
@@ -901,7 +881,6 @@ function renderLiveVisualizer(data) {
   const flowBody = document.getElementById("lvFlowBody");
   if (!flowBody) return;
 
-  // TRẠNG THÁI MỞ ĐẦU (CHƯA GIẢI BƯỚC NÀO HOẶC ĐANG XEM LẠI MỞ ĐẦU)
   if (activeStepIdx === 0) {
     const remainingCells = Math.max(0, (data.total_cells || 0) - (data.revealed_count || 0));
 
@@ -974,7 +953,6 @@ function renderLiveVisualizer(data) {
     return;
   }
 
-  // TRẠNG THÁI ĐANG XEM BƯỚC SUY LUẬN #1..#K
   const st = steps[activeStepIdx - 1];
   if (!st) return;
 
@@ -1113,9 +1091,6 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-/* =========================================================================
-   CÁC HÀM ĐIỀU KHIỂN TUA LẠI LUỒNG SUY DIỄN (PLAYBACK CONTROLLER)
-   ========================================================================= */
 function playbackGoTo(idx) {
   if (!currentState) return;
   const total = (currentState.deduction_steps || []).length;
@@ -1165,7 +1140,6 @@ function togglePlaybackPlay() {
   const total = (currentState.deduction_steps || []).length;
   const curIdx = selectedVisualStep !== null ? selectedVisualStep : total;
 
-  // Nếu bàn cờ chưa giải xong và đang ở bước hiện hành (hoặc chưa có bước nào), kích hoạt chạy DPLL trực tiếp
   if (!currentState.is_complete && (total === 0 || curIdx === total)) {
     selectedVisualStep = null;
     const lblAuto = document.getElementById("lblAuto");
@@ -1226,7 +1200,6 @@ function onScrubberInput(val) {
   renderCrimeStrings(currentState);
 }
 
-/* Đã tắt hoàn toàn lớp dây nối trên bàn cờ theo yêu cầu người dùng */
 function renderCrimeStrings() {}
 
 function render(data) {
@@ -1704,7 +1677,6 @@ function autoSolveSpeed() {
   return parseInt(document.getElementById("speedSelect").value, 10) || 850;
 }
 
-// Giai đoạn 1: hỏi gợi ý và tô vàng các ô làm căn cứ suy luận, chờ một nhịp rồi mới lật thẻ.
 async function loopAutoSolve() {
   if (!autoTimer) return;
   const hintData = await apiCall("/api/hint", {});
@@ -1719,7 +1691,6 @@ async function loopAutoSolve() {
   autoTimer = setTimeout(flipAutoSolve, Math.max(600, autoSolveSpeed()));
 }
 
-// Giai đoạn 2: lật thẻ ô vừa được suy ra.
 async function flipAutoSolve() {
   if (!autoTimer) return;
   const data = await stepSolve();
@@ -1794,7 +1765,6 @@ if (uploadStart) {
   uploadStart.addEventListener("change", handleJsonFileUpload);
 }
 
-// Lớp phủ Kéo Thả File JSON (Drag & Drop Dropzone Overlay)
 const dropOverlay = document.getElementById("dropzoneOverlay");
 let dragCounter = 0;
 
@@ -1842,18 +1812,15 @@ window.addEventListener("drop", async (e) => {
   }
 });
 
-// Khởi tạo icon âm thanh theo thiết lập
 updateSoundIcon();
 updateStartScreenStats();
 if (document.getElementById("dossierTitle")) {
   switchDossierTab('3x3');
 }
 
-// Khởi tạo nền động khí quyển điện ảnh (Cinematic Atmosphere Canvas)
 let atmosphere = null;
 if (document.getElementById("noirAtmosphereCanvas")) {
   atmosphere = new AtmosphereEngine("noirAtmosphereCanvas");
 }
 
-// Tải dữ liệu trạng thái khi mở trang
 apiCall("/api/state", {}).then(render);

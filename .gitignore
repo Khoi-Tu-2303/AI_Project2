@@ -9,13 +9,9 @@ __pycache__/
 *$py.class
 .pytest_cache/
 
+# Generated verification outputs
+verification/
+
 # OS artifacts
 Thumbs.db
 .DS_Store
-
-# Ignore PhaseA documentation
-docs/PhaseA/
-PhaseA/
-
-# Docs
-

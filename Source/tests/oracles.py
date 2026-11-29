@@ -1,8 +1,3 @@
-"""Test-only independent semantics and brute-force oracles.
-
-This module MUST NOT be imported or used by production code, agents, or GUI.
-"""
-
 from __future__ import annotations
 
 import itertools
@@ -31,12 +26,12 @@ def evaluate_clue_semantic(
     assignment: Mapping[Cell, bool],
     n: int,
 ) -> bool:
-    """Evaluate whether a clue is logically satisfied by a complete assignment."""
+
     if clue.type is ClueType.FACT:
         cell = clue.cells[0]
         if cell not in assignment:
             raise ClueError(f"Cell {cell} missing from assignment")
-        expected_bool = status_to_bool(clue.status)  # type: ignore[arg-type]
+        expected_bool = status_to_bool(clue.status)
         return assignment[cell] is expected_bool
 
     if clue.type is ClueType.SAME:
@@ -48,7 +43,7 @@ def evaluate_clue_semantic(
         return assignment[c1] is not assignment[c2]
 
     if clue.type in (ClueType.EXACTLY, ClueType.AT_LEAST, ClueType.AT_MOST):
-        cells = resolve_region(clue.region, n)  # type: ignore[arg-type]
+        cells = resolve_region(clue.region, n)
         count = sum(1 for c in cells if assignment[c] is True)
         k = clue.k
         assert k is not None
@@ -60,7 +55,7 @@ def evaluate_clue_semantic(
             return count <= k
 
     if clue.type is ClueType.PARITY:
-        cells = resolve_region(clue.region, n)  # type: ignore[arg-type]
+        cells = resolve_region(clue.region, n)
         count = sum(1 for c in cells if assignment[c] is True)
         if clue.parity is Parity.EVEN:
             return count % 2 == 0
@@ -69,8 +64,8 @@ def evaluate_clue_semantic(
         raise ClueError(f"Invalid Parity: {clue.parity}")
 
     if clue.type is ClueType.COMPARE:
-        left_cells = resolve_region(clue.left, n)  # type: ignore[arg-type]
-        right_cells = resolve_region(clue.right, n)  # type: ignore[arg-type]
+        left_cells = resolve_region(clue.left, n)
+        right_cells = resolve_region(clue.right, n)
         left_cnt = sum(1 for c in left_cells if assignment[c] is True)
         right_cnt = sum(1 for c in right_cells if assignment[c] is True)
         if clue.op is CompareOp.EQ:
@@ -93,7 +88,7 @@ def find_satisfying_models(
     *,
     deadline: float | None = None,
 ) -> list[dict[Cell, bool]]:
-    """Enumerate all satisfying models for the current public state (up to 3x3)."""
+
     n = state.n
     if n > 3:
         raise ValueError("Brute-force oracle only supports n <= 3 (up to 512 assignments)")
@@ -101,14 +96,14 @@ def find_satisfying_models(
     cells = all_cells(n)
     satisfying_models: list[dict[Cell, bool]] = []
 
-    # Iterate all 2^(n*n) binary assignments
+
     for values in itertools.product([False, True], repeat=len(cells)):
         if deadline is not None and time.monotonic() > deadline:
             raise ReasoningFailure(ReasoningStatus.TIMEOUT, "Oracle deadline exceeded")
 
         assignment = dict(zip(cells, values))
 
-        # Check known statuses
+
         mismatch = False
         for c, st in state.known_statuses.items():
             if assignment[c] is not status_to_bool(st):
@@ -117,7 +112,7 @@ def find_satisfying_models(
         if mismatch:
             continue
 
-        # Check revealed clues
+
         for clue in state.revealed_clues.values():
             if not evaluate_clue_semantic(clue, assignment, n):
                 mismatch = True
@@ -135,7 +130,7 @@ def classify_public_state_oracle(
     *,
     deadline: float | None = None,
 ) -> ClassificationReport:
-    """Classify all unrevealed cells using independent brute-force truth enumeration."""
+
     models = find_satisfying_models(state, deadline=deadline)
 
     if not models:
@@ -166,7 +161,7 @@ def classify_public_state_oracle(
 
 
 class OracleClassifier:
-    """Test-only callable classifier conforming to common.protocols.Classifier."""
+
 
     def __call__(
         self, state: PublicState, *, deadline: float | None = None
@@ -179,17 +174,17 @@ def brute_force_cnf_models(
     num_vars: int,
     assumptions: Sequence[int] = (),
 ) -> list[dict[int, bool]]:
-    """Tiny brute-force SAT solver for testing CNF logic on small variable counts."""
+
     if num_vars > 16:
         raise ValueError("Brute force CNF only supports num_vars <= 16")
 
     models: list[dict[int, bool]] = []
-    # Variables are 1..num_vars
+
     for values in itertools.product([False, True], repeat=num_vars):
-        # 1-indexed mapping
+
         assignment = {i + 1: values[i] for i in range(num_vars)}
 
-        # Check assumptions
+
         assumptions_ok = True
         for lit in assumptions:
             var = abs(lit)
@@ -200,10 +195,10 @@ def brute_force_cnf_models(
         if not assumptions_ok:
             continue
 
-        # Check clauses
+
         clauses_ok = True
         for cl in clauses:
-            if not cl:  # Empty clause is false
+            if not cl:
                 clauses_ok = False
                 break
             clause_sat = False
@@ -221,4 +216,3 @@ def brute_force_cnf_models(
             models.append(assignment)
 
     return models
-

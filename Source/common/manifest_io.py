@@ -1,5 +1,3 @@
-"""Strict JSON parser and validator for puzzle test suites manifest."""
-
 from __future__ import annotations
 
 import json
@@ -24,7 +22,7 @@ ALLOWED_RUN = {"SOLVED", "STUCK", "INCONSISTENT", None}
 
 
 def validate_manifest(data: Mapping[str, Any], base_dir: Path | None = None) -> None:
-    """Validate a parsed manifest against schema v2 and security constraints."""
+
     if not isinstance(data, Mapping):
         raise PuzzleError(f"Manifest root must be an object, got {type(data).__name__}")
 
@@ -63,7 +61,7 @@ def validate_manifest(data: Mapping[str, Any], base_dir: Path | None = None) -> 
         if not isinstance(rel_path, str) or not rel_path.strip():
             raise PuzzleError(f"Case {case_id} path must be non-empty str")
 
-        # Security check: forbid absolute path and path traversal
+
         p = Path(rel_path)
         if p.is_absolute() or rel_path.startswith("/") or rel_path.startswith("\\"):
             raise PuzzleError(f"Case {case_id} path must not be absolute: {rel_path!r}")
@@ -117,14 +115,14 @@ def validate_manifest(data: Mapping[str, Any], base_dir: Path | None = None) -> 
                     raise PuzzleError(f"Case {case_id} duplicate cell in accepted_order: {c!r}")
                 seen_cells.add(c)
 
-        # Consistency: if load is INVALID, logic outcomes must be null
+
         if load_exp == "INVALID":
             if uniq_exp is not None or run_exp is not None or ref_exp is not None or order_exp is not None:
                 raise PuzzleError(f"Case {case_id} marked INVALID load cannot have logical run expectations")
 
 
 def load_manifest(path: str | Path) -> dict[str, Any]:
-    """Load and validate manifest from a JSON file."""
+
     p = Path(path).resolve()
     if not p.is_file():
         raise PuzzleError(f"Manifest file does not exist: {p}")

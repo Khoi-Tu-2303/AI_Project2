@@ -1,5 +1,3 @@
-"""Fault injection tests verifying the verification runner and harness detect faults (A-22)."""
-
 from pathlib import Path
 import pytest
 
@@ -18,7 +16,7 @@ from tools.integration_runner import IntegrationRunner
 
 
 def test_fault_injection_always_unknown_cannot_solve() -> None:
-    """A-22: A faulty classifier that always returns UNKNOWN cannot solve the chain puzzle."""
+
     chain_path = Path(__file__).resolve().parent.parent / "puzzles" / "examples" / "3x3_chain.json"
     engine = GameEngine()
     engine.load(chain_path)
@@ -37,7 +35,7 @@ def test_fault_injection_always_unknown_cannot_solve() -> None:
 
 
 def test_fault_injection_wrong_forced_caught_by_reference() -> None:
-    """A-22: A faulty classifier that forces an incorrect verdict is caught by ReferenceMismatchError."""
+
     chain_path = Path(__file__).resolve().parent.parent / "puzzles" / "examples" / "3x3_chain.json"
     engine = GameEngine()
     engine.load(chain_path)
@@ -53,7 +51,7 @@ def test_fault_injection_wrong_forced_caught_by_reference() -> None:
 
 
 def test_runner_missing_module_yields_blocked(monkeypatch) -> None:
-    """A-22: Runner marks missing modules as BLOCKED and produces exit code 2."""
+
     source_dir = Path(__file__).resolve().parent.parent
     runner = IntegrationRunner(source_dir=source_dir, require_real=True)
 
@@ -82,7 +80,7 @@ def test_runner_missing_module_yields_blocked(monkeypatch) -> None:
 
 
 def test_runner_rejects_broken_real_encoder(monkeypatch) -> None:
-    """G-B must fail if the delivered encoder silently drops constraints."""
+
     from logic.encoder import CNFEncoder
     monkeypatch.setattr(CNFEncoder, "encode_clue", lambda self, clue: [])
     runner = IntegrationRunner(Path(__file__).resolve().parent.parent, require_real=True)

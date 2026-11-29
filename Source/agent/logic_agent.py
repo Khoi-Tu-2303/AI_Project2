@@ -1,5 +1,3 @@
-"""Deductive LogicAgent for autonomous no-guess reasoning (Module D)."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -25,7 +23,7 @@ from logic.entailment import EntailmentClassifier, QueryRecord
 
 
 class AgentStatus(Enum):
-    """Terminal or operational state of the logic agent."""
+
     SOLVED = "SOLVED"
     STUCK = "STUCK"
     INCONSISTENT = "INCONSISTENT"
@@ -35,7 +33,7 @@ class AgentStatus(Enum):
 
 @dataclass(frozen=True)
 class StepResult:
-    """Detailed record of a single deduction step in the agent loop."""
+
     step_no: int
     cell: Cell
     verdict: Status
@@ -48,7 +46,7 @@ class StepResult:
 
 @dataclass(frozen=True)
 class RunResult:
-    """Comprehensive summary of a multi-step agent deduction run."""
+
     status: AgentStatus
     steps: tuple[StepResult, ...] = ()
     total_sat_calls: int = 0
@@ -62,13 +60,7 @@ class RunResult:
 
 
 class LogicAgent:
-    """Autonomous no-guess reasoning agent powered by DPLL SAT entailment.
 
-    Strictly complies with the information security boundary:
-    - Never accesses private GameEngine, hidden characters, or unrevealed clues.
-    - Only queries PublicState and interacts with GamePort.
-    - Selects forced verdicts in deterministic row-major order.
-    """
 
     def __init__(self, classifier: Classifier | None = None) -> None:
         self._classifier: Classifier = classifier if classifier is not None else EntailmentClassifier()
@@ -77,13 +69,13 @@ class LogicAgent:
     def classify_state(
         self, state: PublicState, *, deadline: float | None = None
     ) -> ClassificationReport:
-        """Classify each unrevealed cell using the current public knowledge base."""
+
         return self._classifier(state, deadline=deadline)
 
     def hint(
         self, state: PublicState, *, deadline: float | None = None
     ) -> Hint | None:
-        """Find the next logically forced cell in row-major order without guessing."""
+
         if not state.unsolved:
             return None
 
@@ -107,7 +99,7 @@ class LogicAgent:
         *,
         deadline: float | None = None,
     ) -> StepResult | None:
-        """Perform one deduction step: classify, pick first forced cell, and submit verdict."""
+
         state = port.get_public_state()
         if not state.unsolved:
             return None
@@ -151,7 +143,7 @@ class LogicAgent:
         deadline: float | None = None,
         max_steps: int = 100,
     ) -> RunResult:
-        """Run the full deduction loop until solved, stuck, or in an error state."""
+
         steps: list[StepResult] = []
         total_calls = 0
         acc_stats = SolveStats()

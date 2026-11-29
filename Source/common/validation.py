@@ -1,5 +1,3 @@
-"""Shared validation rules for cells, regions, clues, and puzzles."""
-
 from __future__ import annotations
 
 from typing import Mapping
@@ -20,22 +18,22 @@ from common.types import (
 
 
 def validate_cell(cell: Cell, n: int) -> None:
-    """Validate that cell is canonical and within 1..n bounds."""
+
     cell_to_index(cell, n)
 
 
 def validate_region(region: Region, n: int) -> None:
-    """Validate that region definition is syntactically and semantically valid."""
+
     if not isinstance(region, Region):
         raise ClueError(f"Expected Region instance, got {type(region).__name__}")
     if not isinstance(region.kind, RegionKind):
         raise ClueError(f"Invalid RegionKind: {region.kind!r}")
-    # resolve_region validates arguments and bounds
+
     resolve_region(region, n)
 
 
 def validate_clue(clue: Clue, n: int) -> None:
-    """Validate that a Clue conforms strictly to its ClueType specification."""
+
     if not isinstance(clue, Clue):
         raise ClueError(f"Expected Clue instance, got {type(clue).__name__}")
     if not isinstance(clue.id, str) or not clue.id.strip():
@@ -98,19 +96,19 @@ def validate_clue(clue: Clue, n: int) -> None:
 
 
 def validate_puzzle_structure(puzzle: Puzzle) -> None:
-    """Validate the complete Puzzle structure and consistency."""
+
     if not isinstance(puzzle, Puzzle):
         raise PuzzleError(f"Expected Puzzle instance, got {type(puzzle).__name__}")
 
-    # schema_version must be strict int == 2
+
     if isinstance(puzzle.schema_version, bool) or not isinstance(puzzle.schema_version, int) or puzzle.schema_version != 2:
         raise PuzzleError(f"schema_version must be int 2, got {puzzle.schema_version!r}")
 
-    # id must be non-empty string
+
     if not isinstance(puzzle.id, str) or not puzzle.id.strip():
         raise PuzzleError(f"Puzzle id must be a non-empty string, got {puzzle.id!r}")
 
-    # n must be int in {3, 4, 5}
+
     if isinstance(puzzle.n, bool) or not isinstance(puzzle.n, int) or puzzle.n not in (3, 4, 5):
         raise PuzzleError(f"Puzzle n must be 3, 4, or 5; got {puzzle.n!r}")
 
@@ -118,7 +116,7 @@ def validate_puzzle_structure(puzzle: Puzzle) -> None:
     expected_cells = all_cells(n)
     num_cells = n * n
 
-    # Characters validation
+
     if not isinstance(puzzle.characters, (tuple, list)) or len(puzzle.characters) != num_cells:
         raise PuzzleError(f"Puzzle must have exactly {num_cells} characters, got {len(puzzle.characters) if hasattr(puzzle, 'characters') else 'none'}")
 
@@ -148,7 +146,7 @@ def validate_puzzle_structure(puzzle: Puzzle) -> None:
                 )
         prev_name_casefold = name_cf
 
-    # Clues validation
+
     if not isinstance(puzzle.clues, Mapping) or len(puzzle.clues) != num_cells:
         raise PuzzleError(f"Puzzle must contain exactly {num_cells} clues, got {len(puzzle.clues) if hasattr(puzzle, 'clues') else 'none'}")
 
@@ -162,7 +160,7 @@ def validate_puzzle_structure(puzzle: Puzzle) -> None:
             raise PuzzleError(f"Duplicate clue id {clue.id!r}")
         seen_clue_ids.add(clue.id)
 
-    # Initial revealed validation
+
     if not isinstance(puzzle.initial_revealed, Mapping):
         raise PuzzleError("initial_revealed must be a mapping of Cell to Status")
     if len(puzzle.initial_revealed) == 0:
@@ -173,7 +171,7 @@ def validate_puzzle_structure(puzzle: Puzzle) -> None:
         if not isinstance(status, Status):
             raise PuzzleError(f"initial_revealed status for {cell} must be Status enum, got {status!r}")
 
-    # Solution validation (optional, but if present must be complete and consistent)
+
     if puzzle.solution is not None:
         if not isinstance(puzzle.solution, Mapping) or len(puzzle.solution) != num_cells:
             raise PuzzleError(f"solution must have exactly {num_cells} cells if present")
@@ -184,10 +182,9 @@ def validate_puzzle_structure(puzzle: Puzzle) -> None:
             if not isinstance(sol_status, Status):
                 raise PuzzleError(f"solution status for {cell} must be Status enum, got {sol_status!r}")
 
-        # Check initial_revealed matches solution
+
         for cell, status in puzzle.initial_revealed.items():
             if puzzle.solution[cell] != status:
                 raise PuzzleError(
                     f"initial_revealed {cell}={status.value} contradicts solution {puzzle.solution[cell].value}"
                 )
-

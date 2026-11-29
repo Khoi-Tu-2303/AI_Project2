@@ -1,10 +1,3 @@
-"""CNF encoding using reified counting circuits and XOR chains.
-
-Every circuit gate is an equivalence, so fixing the primary variables determines
-all auxiliary variables. CNF satisfiability projects exactly onto clue semantics.
-No SAT solver, hidden puzzle, or test oracle is used here.
-"""
-
 from typing import Mapping, Sequence
 
 from common.errors import ClueError
@@ -16,7 +9,7 @@ from common.types import (
 from common.validation import validate_clue
 from logic.varmap import VarMap
 
-# Constants are strict bool; nonzero ints are signed CNF literals.
+
 Signal = int | bool
 
 
@@ -63,10 +56,7 @@ class CNFEncoder:
         return z
 
     def _at_least(self, out: list[list[int]], literals: list[int], k: int) -> Signal:
-        """DP: S(i,j) <-> S(i-1,j) OR (x_i AND S(i-1,j-1)).
 
-        At most O(m*k) gates, avoiding exponential subset enumeration.
-        """
         if k <= 0:
             return True
         if k > len(literals):
@@ -103,8 +93,8 @@ class CNFEncoder:
         if kind is ClueType.COMPARE:
             left = set(resolve_region(clue.left, self.n))
             right = set(resolve_region(clue.right, self.n))
-            # Cancel overlap; L-R = sum(L-only) + sum(not R-only) - |R-only|.
-            # Sort by primary ID for deterministic output.
+
+
             literals = sorted(self.varmap.var(c) for c in left - right)
             literals += [-v for v in sorted(self.varmap.var(c) for c in right - left)]
             k = len(right - left)
@@ -123,7 +113,7 @@ class CNFEncoder:
             parity = literals[0]
             for literal in literals[1:]:
                 z = self.varmap.new_aux()
-                # z <-> parity XOR literal
+
                 out.extend([[parity, literal, -z], [-parity, -literal, -z],
                             [parity, -literal, z], [-parity, literal, z]])
                 parity = z
@@ -135,11 +125,7 @@ class CNFEncoder:
         return out
 
     def build_kb(self, clues: Sequence[Clue], known_statuses: Mapping[Cell, Status]) -> KnowledgeBase:
-        """Build only from caller-supplied PUBLIC clues and known statuses.
 
-        Reset auxiliary allocation once per complete rebuild. Standalone
-        encode_clue calls retain allocation so their outputs can be conjoined.
-        """
         clues = tuple(clues)
         for clue in clues:
             validate_clue(clue, self.n)

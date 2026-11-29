@@ -1,5 +1,3 @@
-"""Lớp GriductiveApp tương thích kiểm thử và kết nối với GUIController (Module E)."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -21,7 +19,7 @@ from gui.theme import (
 
 
 class GriductiveApp:
-    """Ứng dụng giao diện Desktop đồng bộ với GUIController cho các bài test tự động."""
+
 
     def __init__(
         self,

@@ -1,11 +1,3 @@
-"""Máy chủ Web Giao diện Tiếng Việt cho Hồ Sơ Logic: Griductive (Module E).
-
-Phục vụ các file giao diện tĩnh tách rời trong ``Source/gui/web/``:
-- ``index.html`` (Cấu trúc 3 màn hình & 2 hộp thoại Tiếng Việt)
-- ``styles.css`` (Bảng định kiểu Dark Mystery Glass & Gold / Hồ Sơ Cổ Điển)
-- ``app.js`` (Logic tương tác bàn cờ 3D, chọn màn, khoanh vùng lời khai, ngăn kéo AI)
-"""
-
 from __future__ import annotations
 
 from http import HTTPStatus
@@ -36,7 +28,7 @@ def serialize_state_payload(
     banner_message: str = "",
     last_outcome: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Đóng gói toàn bộ trạng thái PublicState, lời khai Tiếng Việt, Telemetry và Trace cho Web UI."""
+
     state = controller.get_public_state()
     char_by_cell = {c.cell: c for c in state.characters}
     breakdown = controller.get_clue_region_breakdown()
@@ -204,7 +196,7 @@ def serialize_state_payload(
 
 
 class WebGUIApp:
-    """Máy chủ HTTP cung cấp Giao diện Web Tiếng Việt từ thư mục Source/gui/web/."""
+
 
     def __init__(
         self,

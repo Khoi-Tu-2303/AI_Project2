@@ -1,10 +1,3 @@
-"""CLI verification runner for Griductive Solver project.
-
-Usage:
-    python -m tools.verify_project --scope a --output ../verification
-    python -m tools.verify_project --scope all --require-real --output ../verification
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -17,7 +10,7 @@ from tools.integration_runner import IntegrationRunner, VerificationReport
 
 
 def generate_markdown_summary(report: VerificationReport) -> str:
-    """Generate human-readable Markdown summary of gate results."""
+
     lines: list[str] = [
         f"# Griductive Solver — Báo cáo nghiệm thu ({report.scope.upper()})",
         "",
@@ -75,28 +68,28 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    # Determine source root
+
     source_dir = Path(__file__).resolve().parent.parent
 
     runner = IntegrationRunner(source_dir=source_dir, require_real=args.require_real)
     report = runner.run_scope(args.scope)
 
-    # Output directory
+
     out_dir = Path(args.output)
     if not out_dir.is_absolute():
         out_dir = (source_dir / out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Write results.json
+
     results_path = out_dir / "results.json"
     results_path.write_text(json.dumps(asdict(report), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # Write summary.md
+
     summary_md = generate_markdown_summary(report)
     summary_path = out_dir / "summary.md"
     summary_path.write_text(summary_md, encoding="utf-8")
 
-    # Print to console
+
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     print(summary_md)

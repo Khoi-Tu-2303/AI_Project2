@@ -1,5 +1,3 @@
-"""GameEngine managing lifecycle, public state progression, and verdict transactions."""
-
 from __future__ import annotations
 
 import copy
@@ -39,7 +37,7 @@ from engine.public_port import PublicGamePort
 
 
 class GameEngine:
-    """Core game engine managing puzzle progression, state tokens, and verdicts."""
+
 
     def __init__(self, classifier: Classifier | None = None) -> None:
         self._classifier: Classifier | None = classifier
@@ -51,14 +49,11 @@ class GameEngine:
         self._is_evaluating: bool = False
 
     def set_classifier(self, classifier: Classifier) -> None:
-        """Inject or update the classifier used for deductive verification."""
+
         self._classifier = classifier
 
     def load(self, path_or_puzzle: str | Path | Puzzle) -> PublicState:
-        """Load and initialize a puzzle from path or Puzzle instance.
-        
-        If loading or validation fails, previous game state is untouched.
-        """
+
         if isinstance(path_or_puzzle, (str, Path)):
             new_puzzle = load_puzzle(path_or_puzzle)
         elif isinstance(path_or_puzzle, Puzzle):
@@ -67,7 +62,7 @@ class GameEngine:
         else:
             raise InvalidActionError(f"Unsupported puzzle input type: {type(path_or_puzzle).__name__}")
 
-        # Deep copy to ensure pristine puzzle cannot be mutated from outside
+
         self._pristine_puzzle = copy.deepcopy(new_puzzle)
         self._session_id = uuid.uuid4().hex
         self._revision = 0
@@ -80,7 +75,7 @@ class GameEngine:
         return self.get_public_state()
 
     def restart(self) -> PublicState:
-        """Restart the currently loaded game, generating a new session and clearing verdicts."""
+
         if self._pristine_puzzle is None:
             raise GameNotLoadedError("Cannot restart: no game loaded")
 
@@ -95,7 +90,7 @@ class GameEngine:
         return self.get_public_state()
 
     def get_public_state(self) -> PublicState:
-        """Return an independent, deep-copied snapshot of the current public state."""
+
         if self._pristine_puzzle is None or self._session_id is None:
             raise GameNotLoadedError("Cannot get public state: no game loaded")
 
@@ -104,7 +99,7 @@ class GameEngine:
         unsolved = tuple(c for c in cells_ordered if c not in self._known_statuses)
         token = StateToken(session_id=self._session_id, revision=self._revision)
 
-        # Build characters tuple
+
         chars = tuple(copy.deepcopy(self._pristine_puzzle.characters))
 
         return PublicState(
@@ -118,19 +113,19 @@ class GameEngine:
         )
 
     def is_complete(self) -> bool:
-        """Return True if all cards in the grid have been revealed."""
+
         if self._pristine_puzzle is None:
             raise GameNotLoadedError("Game not loaded")
         return len(self._known_statuses) == self._pristine_puzzle.n ** 2
 
     def num_revealed(self) -> int:
-        """Return the count of currently revealed cards."""
+
         if self._pristine_puzzle is None:
             raise GameNotLoadedError("Game not loaded")
         return len(self._known_statuses)
 
     def get_game_port(self) -> GamePort:
-        """Return the restricted GamePort facade."""
+
         return PublicGamePort(self)
 
     def submit_verdict(
@@ -141,11 +136,7 @@ class GameEngine:
         expected_token: StateToken | None = None,
         deadline: float | None = None,
     ) -> VerdictOutcome:
-        """Submit a single verdict for an unrevealed cell.
-        
-        Evaluates deduction via classifier, verifies reference solution if present,
-        and atomically reveals the card and its clue if proved.
-        """
+
         if self._pristine_puzzle is None or self._session_id is None:
             raise GameNotLoadedError("Cannot submit verdict: no game loaded")
 
@@ -173,10 +164,10 @@ class GameEngine:
         if self._classifier is None:
             raise ClassifierUnavailableError("No classifier registered with GameEngine")
 
-        # Snapshot generation
+
         snapshot = self.get_public_state()
 
-        # Execute classifier under reentrancy guard
+
         self._is_evaluating = True
         try:
             report = self._classifier(snapshot, deadline=deadline)
@@ -187,7 +178,7 @@ class GameEngine:
         finally:
             self._is_evaluating = False
 
-        # Validate report
+
         if not isinstance(report, ClassificationReport):
             raise ReasoningFailure(ReasoningStatus.ERROR, f"Invalid classifier report type: {type(report).__name__}")
 
@@ -200,7 +191,7 @@ class GameEngine:
         if report.status is not ReasoningStatus.READY:
             raise ReasoningFailure(report.status, report.message)
 
-        # Check coverage of unsolved cells
+
         for unres in snapshot.unsolved:
             if unres not in report.by_cell:
                 raise ReasoningFailure(
@@ -210,14 +201,14 @@ class GameEngine:
 
         target_class = report.by_cell[cell]
 
-        # Post-callback checks
+
         if self._session_id != cur_token.session_id or self._revision != cur_token.revision:
             raise StaleStateError("Engine state mutated during classifier execution")
 
         if deadline is not None and time.monotonic() > deadline:
             raise ReasoningFailure(ReasoningStatus.TIMEOUT, "Deadline exceeded before verdict commit")
 
-        # Deductive outcomes
+
         if target_class is Classification.UNKNOWN:
             return VerdictOutcome(
                 result=VerdictResult.NOT_PROVABLE,
@@ -240,8 +231,7 @@ class GameEngine:
                 new_clue=None,
             )
 
-        # Forced verdict agrees with submitted verdict!
-        # Check reference consistency if solution is known
+
         if self._pristine_puzzle.solution is not None:
             ref_status = self._pristine_puzzle.solution.get(cell)
             if ref_status is not None and ref_status != verdict:
@@ -249,7 +239,7 @@ class GameEngine:
                     f"Proved verdict for cell {cell} contradicts hidden reference solution"
                 )
 
-        # Atomic commit
+
         self._known_statuses[cell] = verdict
         new_clue = copy.deepcopy(self._pristine_puzzle.clues[cell])
         self._revealed_clues[cell] = new_clue
@@ -264,4 +254,3 @@ class GameEngine:
             after_token=after_token,
             new_clue=new_clue,
         )
-

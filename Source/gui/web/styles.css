@@ -1,8 +1,3 @@
-/* =========================================================================
-   HỒ SƠ LOGIC: GRIDUCTIVE — BẢNG ĐỊNH KIỂU GIAO DIỆN WEB (STYLES.CSS)
-   Phong cách: Editorial Archival Noir (Tối) & Paper Dossier (Sáng)
-   ========================================================================= */
-
 :root, [data-theme="noir"] {
   --font-serif: 'Lora', 'Be Vietnam Pro', Georgia, 'Times New Roman', serif;
   --font-display: 'Lora', 'Be Vietnam Pro', Georgia, serif;
@@ -123,7 +118,6 @@ html, body {
   text-rendering: optimizeLegibility;
 }
 
-/* Nền Động Khí Quyển Điện Ảnh & Lớp Phủ Hạt Phim Cổ Điển */
 .noir-background-photo {
   position: fixed;
   inset: 0;
@@ -176,7 +170,6 @@ html, body {
   mix-blend-mode: overlay;
 }
 
-/* Dải Băng Rôn Cảnh Sát Hiện Trường (Crime Scene Tape) */
 .crime-scene-tape {
   width: 100%;
   overflow: hidden;
@@ -207,14 +200,12 @@ html, body {
   text-shadow: 0 1px 3px rgba(0,0,0,0.85);
 }
 
-/* Biểu tượng SVG chuẩn hóa */
 .icon-svg {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
 }
 
-/* Quản lý chuyển màn hình */
 .screen {
   position: relative;
   z-index: 2;
@@ -232,10 +223,6 @@ html, body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* =========================================================================
-   THANH ĐIỀU HƯỚNG TRÊN CÙNG (SINGLE-LINE LUXURY TOP NAVBAR)
-   1 dòng ngang duy nhất — Đầy đủ thương hiệu và các nút điều khiển
-   ========================================================================= */
 .start-navbar {
   display: flex;
   flex-direction: row;
@@ -351,11 +338,6 @@ html, body {
   letter-spacing: 0.02em;
 }
 
-/* =========================================================================
-   MÀN HÌNH 1: KHỞI ĐỘNG ĐIỆN ẢNH (CINEMATIC NOIR BUREAU & EVIDENCE PINBOARD)
-   Cột Trái: Hiệu ứng bóng sương đêm lan tỏa tự nhiên — KHÔNG HỘP CHỮ NHẬT
-   Cột Phải: Bảng Ghim Manh Mối Hiện Trường 3D Chân Thực
-   ========================================================================= */
 .start-container {
   flex: 1;
   display: flex;
@@ -397,9 +379,6 @@ html, body {
   }
 }
 
-/* =========================================================================
-   ÁNH SÁNG TOÀN KHUNG HÌNH & CÁNH TRÁI AAA NOIR TITLE LOCKUP (0% KHUNG HỘP)
-   ========================================================================= */
 #screenStart::before {
   content: "";
   position: fixed;
@@ -444,7 +423,6 @@ html, body {
   -webkit-backdrop-filter: none !important;
 }
 
-/* Nhịp 1: Nhãn Phân Loại Mảnh (Archival Eyebrow) */
 .noir-eyebrow {
   display: inline-flex;
   align-items: center;
@@ -480,7 +458,6 @@ html, body {
   text-shadow: none;
 }
 
-/* Nhịp 2: Đại Tựa Đề Điêu Khắc & Câu Dẫn Cân Đối */
 .noir-masthead {
   display: flex;
   flex-direction: column;
@@ -534,7 +511,6 @@ html, body {
   color: #78350F;
 }
 
-/* Nhịp 3: Cụm Điều Hướng Điện Ảnh Tinh Gọn */
 .noir-menu-actions {
   display: flex;
   flex-direction: column;
@@ -543,7 +519,6 @@ html, body {
   max-width: 492px;
 }
 
-/* Nút Chính: Burnished Brass & Smoked Obsidian Command Plate */
 .btn-noir-primary {
   display: flex;
   align-items: center;
@@ -646,7 +621,6 @@ html, body {
   color: #FEF08A;
 }
 
-/* Hàng 2 Nút Phụ Nằm Gọn Trên 1 Dòng Ngang (Không Gãy Chữ) */
 .noir-secondary-row {
   display: grid;
   grid-template-columns: 1.38fr 1fr;
@@ -717,7 +691,6 @@ html, body {
   color: #0F172A;
 }
 
-/* Nhịp 4: Dòng Chữ Ký Cấp Bậc & Tiến Độ Ở Chân Cụm */
 .noir-rank-footer {
   display: flex;
   flex-wrap: wrap;
@@ -807,9 +780,6 @@ html, body {
   text-shadow: none;
 }
 
-/* =========================================================================
-   CÁNH PHẢI: BẢNG GHIM MANH MỐI HIỆN TRƯỜNG ĐIỆN ẢNH (NOIR EVIDENCE PINBOARD)
-   ========================================================================= */
 .bureau-pinboard-wing {
   width: 100%;
   display: flex;
@@ -849,7 +819,6 @@ html, body {
   box-shadow: 0 16px 40px rgba(40, 25, 10, 0.25);
 }
 
-/* 4 Nẹp Đồng Vát Góc Cổ Điển */
 .pinboard-bracket {
   position: absolute;
   width: 14px;
@@ -865,7 +834,6 @@ html, body {
 .pinboard-bracket.bottom-left { bottom: 9px; left: 9px; }
 .pinboard-bracket.bottom-right { bottom: 9px; right: 9px; }
 
-/* Băng Rôn Tiêu Đề Bảng Điều Tra Nổi Mạ Đồng */
 .pinboard-noir-header {
   position: absolute;
   top: 13px;
@@ -898,7 +866,6 @@ html, body {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
-/* Lớp Dây Chỉ Đỏ Căng Nối Đa Chiều Nổi 3D */
 .pinboard-yarn-layer {
   position: absolute;
   inset: 0;
@@ -939,7 +906,6 @@ html, body {
   filter: drop-shadow(0 1px 3px rgba(185, 28, 28, 0.6));
 }
 
-/* Đinh Ghim Đầu Tròn Mạ Đồng Đỏ 3D (Pushpin) */
 .pushpin-brass-red {
   position: absolute;
   top: -9px;
@@ -954,7 +920,6 @@ html, body {
   z-index: 8;
 }
 
-/* Băng Dính Vàng Cũ Dán Góc */
 .tape-strip-yellow {
   position: absolute;
   top: -7px;
@@ -969,7 +934,6 @@ html, body {
   z-index: 7;
 }
 
-/* Các Vật Phẩm Ghim Trên Bảng */
 .pinboard-item {
   position: absolute;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -980,7 +944,6 @@ html, body {
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75);
 }
 
-/* 1. Ảnh Polaroid Nghi Phạm A1 */
 .polaroid-card.p-suspect {
   top: 58px;
   left: 20px;
@@ -1043,7 +1006,6 @@ html, body {
   color: #DC2626;
 }
 
-/* 2. Mẩu Báo Cáo Hiện Trường Xé Mép */
 .evidence-clipping {
   top: 50px;
   right: 18px;
@@ -1108,7 +1070,6 @@ html, body {
   padding-top: 4px;
 }
 
-/* 3. Sa Bàn Mini Polaroid 3×3 */
 .polaroid-card.p-matrix {
   bottom: 24px;
   right: 32px;
@@ -1160,7 +1121,6 @@ html, body {
   50% { opacity: 1; transform: scale(1.1); }
 }
 
-/* 4. Huy Hiệu Niêm Phong Mạ Vàng Bấm Phá Án */
 .pinboard-seal-badge {
   position: absolute;
   bottom: 20px;
@@ -1196,9 +1156,6 @@ html, body {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
-/* =========================================================================
-   MÀN HÌNH 2: KHO HỒ SƠ VỤ ÁN (LEVEL / CASE SELECTION SCREEN)
-   ========================================================================= */
 .cases-wrapper {
   width: 100%;
   max-width: 1260px;
@@ -1384,9 +1341,6 @@ html, body {
   color: var(--gold-bright);
 }
 
-/* =========================================================================
-   MÀN HÌNH 3: MÀN HÌNH ĐIỀU TRA BÀN CỜ (ZOOM-SAFE & OVERFLOW-PROOF)
-   ========================================================================= */
 #screenGame.active {
   min-height: 100vh;
   height: auto;
@@ -1439,7 +1393,6 @@ html, body {
   white-space: nowrap;
 }
 
-/* Segmented Control Dock cho các nút điều khiển AI */
 .control-dock {
   display: inline-flex;
   flex-wrap: nowrap;
@@ -1457,7 +1410,6 @@ html, body {
   gap: 5px;
 }
 
-/* Popover Menu Công cụ & Cài đặt */
 .menu-popover-wrap {
   position: relative;
 }
@@ -1509,7 +1461,6 @@ html, body {
   flex-shrink: 0;
 }
 
-/* Nút bấm công cụ */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -1584,7 +1535,6 @@ html, body {
   }
 }
 
-/* Thanh Tiêu Điểm Lời Khai & Thông Báo */
 .spotlight-bar {
   width: 100%;
   max-width: 1160px;
@@ -1598,7 +1548,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 10px 14px;
-  /* Chiều cao cố định: bật/tắt "soi vùng" không làm UI bên dưới nhảy */
+
   height: 62px;
   box-sizing: border-box;
   overflow: hidden;
@@ -1717,9 +1667,6 @@ html, body {
   border-color: var(--gold-bright);
 }
 
-/* =========================================================================
-   SÂN KHẤU BÀN CỜ & BẢNG TRỰC QUAN HÓA LUỒNG CÔNG THỨC DPLL (SPLIT VIEW)
-   ========================================================================= */
 .board-stage {
   flex: 1;
   display: flex;
@@ -1774,16 +1721,12 @@ html, body {
 .board-shell[data-n="4"] .board-rows-wrap { gap: 10px; }
 .board-shell[data-n="5"] .board-rows-wrap { gap: 8px; }
 
-/* Nút bật/tắt bảng Luồng Công Thức */
 .btn-flow-toggle.active {
   border-color: var(--gold-bright);
   background: var(--gold-soft);
   color: var(--gold-bright);
 }
 
-/* =========================================================================
-   BẢNG TRỰC QUAN HÓA CÔNG THỨC & LUỒNG CHẠY DPLL (LIVE VISUALIZER)
-   ========================================================================= */
 .live-visualizer {
   width: 440px;
   min-width: 380px;
@@ -1866,7 +1809,6 @@ html, body {
   background: #FBBF24;
 }
 
-/* Thanh điều hướng bước tinh gọn (Clean Stepper Bar) */
 .lv-stepper-bar {
   display: flex;
   align-items: center;
@@ -1954,7 +1896,6 @@ html, body {
   border-color: rgba(244, 63, 94, 0.55);
 }
 
-/* Thân Thẻ Phá Án Trinh Thám */
 .lv-flow-body {
   padding: 12px;
   display: flex;
@@ -1962,7 +1903,6 @@ html, body {
   gap: 10px;
 }
 
-/* Thẻ Phán Quyết Nổi Bật (Hero Verdict Card) */
 .hero-verdict-card {
   border-radius: 12px;
   padding: 13px 15px;
@@ -2044,7 +1984,6 @@ html, body {
   justify-content: space-between;
 }
 
-/* Khung logic phản chứng trực quan (Storyboard 2 nhánh) */
 .refute-storyboard {
   display: flex;
   flex-direction: column;
@@ -2082,7 +2021,6 @@ html, body {
   color: var(--ink-secondary);
 }
 
-/* Thẻ Bằng chứng & Lời khai mới */
 .story-evidence-card, .story-unlocked-card {
   border-radius: 9px;
   padding: 9px 12px;
@@ -2110,7 +2048,6 @@ html, body {
   line-height: 1.4;
 }
 
-/* Accordion chi tiết kỹ thuật CNF & DPLL (Thu gọn mặc định) */
 .dpll-tech-accordion {
   border-radius: 9px;
   background: var(--bg-deep);
@@ -2236,7 +2173,6 @@ html, body {
   word-break: break-word;
 }
 
-/* Nhánh kiểm chứng phản chứng DPLL (UNSAT vs SAT) */
 .refutation-branches {
   display: flex;
   flex-direction: column;
@@ -2294,7 +2230,6 @@ html, body {
   color: var(--ink-muted);
 }
 
-/* Tầng kết luận suy diễn */
 .entailment-verdict-box {
   display: flex;
   align-items: center;
@@ -2328,7 +2263,6 @@ html, body {
   border: 1px solid var(--criminal);
 }
 
-/* Nhãn thứ tự bước trên thẻ nghi phạm đã mở */
 .step-order-badge {
   font-family: var(--font-mono);
   font-size: 9px;
@@ -2344,9 +2278,6 @@ html, body {
   border: 1px solid rgba(217, 119, 6, 0.35);
 }
 
-/* =========================================================================
-   THẺ NGHI PHẠM (CHƯA MỞ / ĐÃ MỞ HỒ SƠ)
-   ========================================================================= */
 .suspect-scene {
   position: relative;
   perspective: 1200px;
@@ -2415,9 +2346,6 @@ html, body {
   box-shadow: 0 0 0 2.5px var(--gold-bright), 0 0 20px rgba(245, 158, 11, 0.3);
 }
 
-/* (Style tô vàng ô bằng chứng .hint-support nằm ở cuối file để thắng các rule !important của thẻ) */
-
-/* Hiệu ứng khi bật nút hỗ trợ Soi vùng lời khai (không đè lên nút bấm) */
 .suspect-card.hl-card-ref {
   border-color: var(--hl-ref) !important;
   box-shadow: 0 0 0 2.5px var(--hl-ref), 0 0 16px rgba(245, 158, 11, 0.3);
@@ -2450,7 +2378,6 @@ html, body {
   40%, 60% { transform: translateX(6px); }
 }
 
-/* Đầu thẻ */
 .card-top {
   display: flex;
   align-items: center;
@@ -2472,7 +2399,7 @@ html, body {
 .board-shell[data-n="5"] .card-top {
   min-height: 19px;
 }
-/* Đầu thẻ luôn nằm trên một hàng để thêm/bớt nhãn không làm cao thẻ thay đổi */
+
 .card-top-left > *,
 .card-top > .stamp-badge {
   white-space: nowrap;
@@ -2497,8 +2424,6 @@ html, body {
   padding: 1.5px 5px;
 }
 
-/* Nhãn "Ô LIÊN QUAN / VẾ TRÁI / VẾ PHẢI / GIAO NHAU" dán đè lên mép trên-trái của thẻ (absolute),
-   không chiếm chỗ trong hàng đầu thẻ nên không làm đổi kích thước thẻ. */
 .hl-top-tag {
   position: absolute;
   top: -10px;
@@ -2578,7 +2503,7 @@ html, body {
   box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35), 0 3px 12px rgba(16, 185, 129, 0.35);
   transform: rotate(-6deg);
 }
-/* Chỉ đóng dấu khi thẻ vừa được mở; render lại (vd. Soi vùng) không làm tag nhảy */
+
 .anim-flip .stamp-badge.innocent {
   animation: stampSlamInnocent 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -2607,7 +2532,6 @@ html, body {
   padding: 1.5px 5px;
 }
 
-/* Chân dung & Danh tính */
 .identity-unsolved {
   display: flex;
   flex-direction: column;
@@ -2664,7 +2588,6 @@ html, body {
 .board-shell[data-n="5"] .char-name { font-size: 11.5px; }
 .board-shell[data-n="5"] .char-prof { font-size: 9.8px; }
 
-/* Khung lời khai trên thẻ đã mở (Vintage Typewriter Note) */
 .clue-bubble {
   position: relative;
   background: rgba(15, 23, 42, 0.05);
@@ -2693,7 +2616,6 @@ html, body {
   line-height: 1.28;
 }
 
-/* Nút phán quyết trên thẻ chưa mở */
 .verdict-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2749,7 +2671,6 @@ html, body {
   box-shadow: 0 4px 14px rgba(244, 63, 94, 0.4);
 }
 
-/* Nút hỗ trợ riêng "Soi vùng lời khai" trên thẻ đã mở */
 .btn-clue-helper {
   width: 100%;
   padding: 5px 8px;
@@ -2767,7 +2688,7 @@ html, body {
   gap: 5px;
   transition: all 0.14s ease;
   flex-shrink: 0;
-  /* Cố định kích thước: đổi nhãn "Soi vùng" / "Đang soi vùng" không làm thẻ cao thêm */
+
   box-sizing: border-box;
   height: 28px;
   white-space: nowrap;
@@ -2802,9 +2723,6 @@ html, body {
   font-size: 9px;
 }
 
-/* =========================================================================
-   NGĂN KÉO TRƯỢT PHÂN TÍCH AI (SLIDE-OVER AI & CNF DRAWER)
-   ========================================================================= */
 .drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -2947,9 +2865,6 @@ html, body {
 .trace-tag.CONTRADICTED { color: var(--criminal); }
 .trace-tag.INFO { color: var(--ink-muted); }
 
-/* =========================================================================
-   HỘP THOẠI (MODALS: LUẬT CHƠI & PHÁ ÁN THÀNH CÔNG)
-   ========================================================================= */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -3040,12 +2955,6 @@ html, body {
   margin-top: 4px;
 }
 
-/* =========================================================================
-   GÓI NÂNG CẤP: GHI CHÚ BÚT CHÌ, DÂY CHỈ ĐỎ SVG, PLAYBACK DOCK & KÉO THẢ JSON
-   ========================================================================= */
-
-/* 1. Ghi chú bút chì nháp (Pencil Scratchpad Tags) */
-/* Nhãn nháp dán đè lên mép trên thẻ (absolute) nên không làm thay đổi kích thước thẻ */
 .pencil-tag {
   position: absolute;
   top: -10px;
@@ -3082,7 +2991,6 @@ html, body {
   color: #E11D48;
 }
 
-/* 2. Lớp phủ Dây chỉ đỏ thám tử (Crime Board SVG Connecting Strings) */
 .board-shell {
   position: relative;
 }
@@ -3122,7 +3030,6 @@ html, body {
   to { stroke-dashoffset: -200; }
 }
 
-/* 3. Bộ điều khiển tua lại luồng suy diễn (Deduction Playback Controller) */
 .lv-playback-dock {
   padding: 8px 14px;
   background: var(--bg-surface);
@@ -3206,7 +3113,6 @@ html, body {
   color: var(--gold-bright);
 }
 
-/* 4. Lớp phủ Kéo Thả File JSON (Drag & Drop Dropzone Overlay) */
 .dropzone-overlay {
   position: fixed;
   inset: 0;
@@ -3249,7 +3155,6 @@ html, body {
   color: var(--ink-secondary);
 }
 
-/* 5. Cặp hồ sơ lưu trữ trinh thám (Manila Dossier Folders) */
 .dossier-card {
   position: relative;
 }
@@ -3270,17 +3175,12 @@ html, body {
   color: rgba(180, 83, 9, 0.07);
 }
 
-/* 6. Co giãn thông minh trên màn hình hẹp */
 @media (max-width: 768px) {
   .btn-hide-mobile {
     display: none;
   }
 }
 
-
-/* =========================================================================
-   THIẾT KẾ MỚI: MODAL LUẬT CHƠI & CƠ CHẾ SUY DIỄN SAT (MATH TYPOGRAPHY)
-   ========================================================================= */
 .modal-rules-card {
   max-width: 760px !important;
   width: 92% !important;
@@ -3506,7 +3406,6 @@ html, body {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Giao diện Hồ Sơ Giấy (luật chơi cổ điển): modal Luật chơi & SAT chuyển nền sáng */
 [data-theme="paper"] .modal-rules-card {
   background: linear-gradient(175deg, #FFFDF8 0%, #F6EFE1 100%) !important;
   border: 1px solid rgba(180, 83, 9, 0.38) !important;
@@ -3584,10 +3483,6 @@ html, body {
   border-color: rgba(180, 83, 9, 0.35);
 }
 
-
-/* =========================================================================
-   THIẾT KẾ MỚI: KHO LƯU TRỮ HỒ SƠ VỤ ÁN (VINTAGE ARCHIVAL VAULT & MANILA DOSSIERS)
-   ========================================================================= */
 .cases-wrapper {
   max-width: 1240px;
   margin: 0 auto;
@@ -3711,7 +3606,6 @@ html, body {
   gap: 28px;
 }
 
-/* THẺ CẶP HỒ SƠ MANILA 3D (MANILA DOSSIER FOLDER) */
 .dossier-card {
   position: relative !important;
   display: flex !important;
@@ -3728,7 +3622,6 @@ html, body {
   overflow: visible !important;
 }
 
-/* Gờ cặp hồ sơ (Manila Folder Tab) */
 .dossier-folder-tab {
   position: absolute;
   top: -15px;
@@ -3767,7 +3660,6 @@ html, body {
   letter-spacing: 0.05em;
 }
 
-/* Kẹp giấy kim loại đồng (Brass Paperclip) */
 .dossier-paperclip {
   position: absolute;
   top: -14px;
@@ -3777,7 +3669,6 @@ html, body {
   pointer-events: none;
 }
 
-/* Dấu mộc mực đỏ phong cách Vintage (Classified Rubber Stamp) */
 .dossier-stamp-classified {
   position: absolute;
   right: 18px;
@@ -3910,12 +3801,6 @@ html, body {
   box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
 }
 
-
-/* =========================================================================
-   EDITORIAL ARCHIVAL NOIR 2.0 — TACTILE BOARD, RULERS, 4-LAYER PIPELINE & DUAL-THEME
-   ========================================================================= */
-
-/* 1. Đồng bộ Icon SVG trên Tabs Kho Hồ Sơ & Huy Hiệu */
 .filter-tab {
   display: inline-flex;
   align-items: center;
@@ -3939,7 +3824,6 @@ html, body {
   color: var(--gold-bright);
 }
 
-/* 2. Thanh Tiến Độ Tích Hợp Trên Topbar & Pill CNF */
 .progress-pill {
   display: inline-flex;
   align-items: center;
@@ -3971,7 +3855,6 @@ html, body {
   transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 3. Khung Thước Tọa Độ Mạ Đồng Hàng (1..N) & Cột (A..E) */
 .board-matrix-layout {
   display: flex;
   flex-direction: column;
@@ -4069,14 +3952,12 @@ html, body {
   color: #0F172A;
 }
 
-/* Hiệu ứng soi nhanh cả Hàng/Cột khi rê chuột vào thước tọa độ */
 .suspect-card.axis-hover-glow {
   border-color: var(--gold-bright) !important;
   box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.65), 0 12px 28px rgba(0, 0, 0, 0.5) !important;
   transform: translateY(-2px);
 }
 
-/* 4. Chất Liệu Thẻ Nghi Phạm: Đá Đen Mugshot & Giấy Hồ Sơ Ngà Ấm (Zero Stark #FFFFFF) */
 .suspect-card.unsolved {
   background:
     radial-gradient(circle at 50% 34%, rgba(245, 158, 11, 0.06) 0%, transparent 65%),
@@ -4102,7 +3983,6 @@ html, body {
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 18px rgba(225, 29, 72, 0.24) !important;
 }
 
-/* Chân dung Mugshot Cameo sắc nét */
 .avatar-wrap {
   width: 48px !important;
   height: 48px !important;
@@ -4132,7 +4012,6 @@ html, body {
   display: block;
 }
 
-/* Hộp lời khai sắc nét chuẩn tiếng Việt */
 .clue-bubble {
   background: rgba(15, 23, 42, 0.055) !important;
   border: 1px solid rgba(15, 23, 42, 0.11) !important;
@@ -4146,14 +4025,12 @@ html, body {
   border-left-color: #E11D48 !important;
 }
 
-/* Nút phán quyết có độ nảy xúc giác */
 .btn-verdict:active,
 .btn:active,
 .btn-dossier-open:active {
   transform: translateY(1.5px) scale(0.985) !important;
 }
 
-/* 5. Dây Chỉ Đỏ Động & Xung Sáng Truyền Dẫn (Crime Strings Layer) */
 .crime-strings-layer {
   position: absolute;
   inset: 0;
@@ -4197,7 +4074,6 @@ html, body {
   to { stroke-dashoffset: 0; }
 }
 
-/* 6. Sơ Đồ 4 Tầng Suy Diễn DPLL (4-Stage Forensic Pipeline) */
 .pipeline-4layer {
   display: flex;
   flex-direction: column;
@@ -4308,7 +4184,6 @@ html, body {
   flex-shrink: 0;
 }
 
-/* 7. Biên Bản Khép Hồ Sơ Vụ Án (6 Chỉ Số Thực Nghiệm Mục 4.5) */
 .modal-victory-dossier {
   max-width: 640px !important;
   text-align: center;
@@ -4350,7 +4225,6 @@ html, body {
   flex-wrap: wrap;
 }
 
-/* 8. Tương thích hoàn hảo cho Giao diện Sáng (Paper Dossier Theme) trên Kho Hồ Sơ & Modal */
 [data-theme="paper"] .cases-title-block h1 {
   color: #0F172A;
   text-shadow: none;
@@ -4390,8 +4264,6 @@ html, body {
   box-shadow: 0 16px 38px rgba(30, 25, 15, 0.14);
 }
 
-
-/* 9. Tinh chỉnh Kẹp giấy căn giữa đỉnh thẻ (không đè lên nhãn tọa độ A1) & Topbar gọn ở màn 1150px */
 .suspect-card {
   overflow: visible !important;
 }
@@ -4444,9 +4316,6 @@ html, body {
   }
 }
 
-/* =========================================================================
-   10. FORENSIC DPLL CONSOLE (#liveVisualizer REDESIGN — KB0 & 4-STAGE PIPELINE)
-   ========================================================================= */
 .live-visualizer {
   background: linear-gradient(172deg, rgba(15, 20, 31, 0.96) 0%, rgba(9, 13, 21, 0.99) 100%);
   border: 1px solid rgba(245, 158, 11, 0.28);
@@ -4506,7 +4375,6 @@ html, body {
   color: #78350F;
 }
 
-/* Thanh Tiến Trình Chuỗi Phá Án (Full-Width Equalized Node Rail) */
 .lv-stepper-bar {
   display: flex;
   flex-direction: column;
@@ -4670,7 +4538,6 @@ html, body {
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.38);
 }
 
-/* Định dạng Ký hiệu Toán học & Mệnh đề chuẩn (Zero KBo Bug) */
 .live-visualizer sub {
   font-size: 0.74em;
   line-height: 0;
@@ -4734,7 +4601,6 @@ html, body {
   color: #065F46;
 }
 
-/* Giao diện KB0 Console (3 Khu vực sắc nét — Không hộp lồng rối mắt) */
 .lv-flow-body {
   padding: 13px 14px 15px;
   gap: 12px;
@@ -4859,7 +4725,6 @@ html, body {
   margin-top: 2px;
 }
 
-/* Hồ Sơ Nhân Chứng Khởi Điểm (Interactive Witness Card) */
 .console-witness-block {
   display: flex;
   flex-direction: column;
@@ -5072,7 +4937,6 @@ html, body {
   background: var(--border-subtle);
 }
 
-/* Ngăn thu gọn mệnh đề chuẩn CNF (Tseitin Accordion) */
 .cnf-collapse {
   border-radius: 6px;
   background: rgba(6, 9, 15, 0.36);
@@ -5127,7 +4991,6 @@ html, body {
   word-break: break-word;
 }
 
-/* Thanh Tác Vụ Suy Diễn Nhanh Ngay Chân Bảng (Console Action Dock) */
 .console-action-dock {
   display: flex;
   flex-direction: column;
@@ -5249,7 +5112,6 @@ html, body {
   color: #334155;
 }
 
-/* Trục dọc kết nối 4 Tầng Suy Diễn (4-Stage Pipeline Spine) */
 .pipeline-4layer {
   padding-left: 10px;
 }
@@ -5315,9 +5177,6 @@ html, body {
   color: #92400E;
 }
 
-/* =========================================================================
-   11. SỔ TAY SUY LUẬN TỰ NHIÊN & THOÁNG MẮT (CLEAN DETECTIVE NOTEBOOK)
-   ========================================================================= */
 .live-visualizer {
   width: 400px;
   min-width: 360px;
@@ -5430,7 +5289,6 @@ html, body {
   transition: width 0.3s ease;
 }
 
-/* Dải thẻ chọn nhanh các bước đã giải (ẩn hoàn toàn khi ở bước 0) */
 .lv-solved-pills {
   display: flex;
   align-items: center;
@@ -5481,7 +5339,6 @@ html, body {
   font-weight: 700;
 }
 
-/* Thân Sổ Tay Suy Luận: Không gian thoáng, không lồng nhiều hộp */
 .lv-flow-body {
   padding: 18px;
 }
@@ -5514,7 +5371,6 @@ html, body {
   font-weight: 600;
 }
 
-/* Thẻ nhân chứng & Thẻ kết luận thoáng mắt */
 .nb-witness-card,
 .nb-conclusion-card {
   padding: 15px 16px;
@@ -5660,7 +5516,6 @@ html, body {
   color: #B45309;
 }
 
-/* Khu vực căn cứ & manh mối mới phân cách bằng đường kẻ mảnh (không hộp lồng) */
 .nb-divider-section {
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -5723,7 +5578,6 @@ html, body {
   margin-top: 2px;
 }
 
-/* Ngăn công thức thu gọn nhẹ nhàng ở cuối sổ */
 .nb-math-drawer {
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -5808,9 +5662,6 @@ html, body {
   padding-top: 4px;
 }
 
-/* =========================================================================
-   12. HỘP THOẠI KHÉP HỒ SƠ CÂN ĐỐI & DỄ NHÌN (#modalVictory REDESIGN)
-   ========================================================================= */
 .modal-victory-clean {
   max-width: 480px !important;
   padding: 28px 28px 24px !important;
@@ -5883,7 +5734,6 @@ html, body {
   max-width: 390px;
 }
 
-/* Danh sách hung thủ bị vạch mặt */
 .vc-culprits-box {
   padding: 11px 14px;
   border-radius: 10px;
@@ -5939,7 +5789,6 @@ html, body {
   color: var(--ink-secondary);
 }
 
-/* 3 chỉ số chính tinh gọn trên 1 dải ngang */
 .vc-summary-strip {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -5981,7 +5830,6 @@ html, body {
   margin-top: 2px;
 }
 
-/* Chi tiết số liệu thuật toán thu gọn */
 .vc-tech-details {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding-top: 11px;
@@ -6043,7 +5891,6 @@ html, body {
   color: var(--ink-primary);
 }
 
-/* Cụm nút hành động cân đối */
 .vc-actions {
   display: flex;
   flex-direction: column;
@@ -6074,9 +5921,6 @@ html, body {
   font-size: 12.5px;
 }
 
-/* =========================================================================
-   13. MENU CHỌN NHANH HỒ SƠ VỤ ÁN TÙY CHỈNH (CUSTOM LUXURY CASE PICKER)
-   ========================================================================= */
 .case-picker-wrap {
   position: relative;
 }
@@ -6323,7 +6167,6 @@ html, body {
   background: rgba(15, 23, 42, 0.065);
 }
 
-/* Mục mở rộng các ca kiểm thử biên */
 .cp-extra-details {
   margin-top: 4px;
   padding-top: 6px;
@@ -6365,10 +6208,6 @@ html, body {
   margin-top: 4px;
 }
 
-/* =========================================================================
-   Ô BẰNG CHỨNG CỦA GỢI Ý / TỰ ĐỘNG PHÁ ÁN: tô vàng
-   Đặt cuối file với !important để thắng viền & đổ bóng của thẻ đã mở / chưa mở.
-   ========================================================================= */
 .suspect-card.hint-support,
 .suspect-card.revealed-innocent.hint-support,
 .suspect-card.revealed-criminal.hint-support,

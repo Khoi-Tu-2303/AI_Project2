@@ -1,5 +1,3 @@
-"""Shared type definitions and contracts for the Griductive Solver."""
-
 from __future__ import annotations
 
 import copy
@@ -14,7 +12,7 @@ V = TypeVar("V")
 
 
 class FrozenDict(Mapping[K, V]):
-    """Immutable mapping wrapper preventing in-place mutations while supporting deepcopy."""
+
 
     def __init__(self, data: Mapping[K, V] | None = None) -> None:
         self._data: dict[K, V] = dict(data) if data is not None else {}
@@ -52,7 +50,7 @@ class FrozenDict(Mapping[K, V]):
 
 
 def freeze_mapping(m: Mapping[K, V] | None) -> Mapping[K, V]:
-    """Create an immutable, defensive read-only mapping copy."""
+
     if isinstance(m, FrozenDict):
         return m
     return FrozenDict(m)
@@ -64,7 +62,7 @@ class Status(Enum):
 
 
 def status_to_bool(status: Status) -> bool:
-    """Explicit conversion from Status to bool: True for CRIMINAL, False for INNOCENT."""
+
     if status is Status.CRIMINAL:
         return True
     if status is Status.INNOCENT:
@@ -73,7 +71,7 @@ def status_to_bool(status: Status) -> bool:
 
 
 def bool_to_status(value: bool) -> Status:
-    """Explicit conversion from bool to Status: True -> CRIMINAL, False -> INNOCENT."""
+
     if value is True:
         return Status.CRIMINAL
     if value is False:
@@ -88,7 +86,7 @@ class Classification(Enum):
 
 
 class ReasoningStatus(Enum):
-    READY = "READY"  # KB consistent; classification completed
+    READY = "READY"
     INCONSISTENT = "INCONSISTENT"
     TIMEOUT = "TIMEOUT"
     ERROR = "ERROR"
@@ -245,7 +243,7 @@ class Hint:
 
 @dataclass(frozen=True)
 class KnowledgeBase:
-    """Detached CNF snapshot; primary variables are 1..n*n in row-major order."""
+
 
     n: int
     clauses: tuple[tuple[int, ...], ...]

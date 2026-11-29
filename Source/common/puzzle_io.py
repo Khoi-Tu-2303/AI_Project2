@@ -1,5 +1,3 @@
-"""Strict JSON serialization and deserialization for Puzzles and Clues."""
-
 from __future__ import annotations
 
 import json
@@ -25,7 +23,7 @@ from common.validation import validate_clue, validate_puzzle_structure
 
 
 def _json_no_duplicates_hook(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    """Strict dict constructor that rejects duplicate keys."""
+
     res: dict[str, Any] = {}
     for k, v in pairs:
         if k in res:
@@ -35,12 +33,12 @@ def _json_no_duplicates_hook(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def _strict_parse_constant(c: str) -> None:
-    """Reject NaN, Infinity, and -Infinity."""
+
     raise PuzzleError(f"Disallowed JSON constant: {c!r}")
 
 
 def region_from_dict(data: Mapping[str, Any], n: int) -> Region:
-    """Parse a Region from dictionary, rejecting unknown fields."""
+
     if not isinstance(data, Mapping):
         raise ClueError(f"Region must be an object, got {type(data).__name__}")
     allowed_keys = {"kind", "arg"}
@@ -77,13 +75,13 @@ def region_from_dict(data: Mapping[str, Any], n: int) -> Region:
 
 
 def region_to_dict(region: Region) -> dict[str, Any]:
-    """Serialize a Region to a dictionary."""
+
     arg = list(region.arg) if isinstance(region.arg, tuple) else region.arg
     return {"kind": region.kind.value, "arg": arg}
 
 
 def clue_from_dict(data: Mapping[str, Any], n: int) -> Clue:
-    """Parse a Clue from a dictionary strictly, rejecting unknown fields."""
+
     if not isinstance(data, Mapping):
         raise ClueError(f"Clue must be an object, got {type(data).__name__}")
 
@@ -102,7 +100,7 @@ def clue_from_dict(data: Mapping[str, Any], n: int) -> Clue:
     except ValueError:
         raise ClueError(f"Invalid ClueType: {type_str!r}")
 
-    # Determine allowed keys for this specific clue type
+
     base_allowed = {"id", "type"}
     if clue_type is ClueType.FACT:
         allowed = base_allowed | {"cells", "status"}
@@ -194,7 +192,7 @@ def clue_from_dict(data: Mapping[str, Any], n: int) -> Clue:
 
 
 def clue_to_dict(clue: Clue) -> dict[str, Any]:
-    """Serialize a Clue to a dictionary with only relevant fields."""
+
     d: dict[str, Any] = {"id": clue.id, "type": clue.type.value}
     if clue.type is ClueType.FACT:
         d["cells"] = list(clue.cells)
@@ -222,7 +220,7 @@ def clue_to_dict(clue: Clue) -> dict[str, Any]:
 
 
 def puzzle_from_dict(data: Mapping[str, Any]) -> Puzzle:
-    """Parse and validate a Puzzle from a dictionary strictly."""
+
     if not isinstance(data, Mapping):
         raise PuzzleError(f"Puzzle data must be an object, got {type(data).__name__}")
 
@@ -255,7 +253,7 @@ def puzzle_from_dict(data: Mapping[str, Any]) -> Puzzle:
     if isinstance(n, bool) or not isinstance(n, int) or n not in (3, 4, 5):
         raise PuzzleError(f"Puzzle 'n' must be 3, 4, or 5, got {n!r}")
 
-    # Characters
+
     raw_chars = data["characters"]
     if not isinstance(raw_chars, list):
         raise PuzzleError(f"'characters' must be a list, got {type(raw_chars).__name__}")
@@ -271,7 +269,7 @@ def puzzle_from_dict(data: Mapping[str, Any]) -> Puzzle:
             raise PuzzleError(f"Character {idx} fields must be strings")
         characters.append(Character(cell=c["cell"], name=c["name"], profession=c["profession"]))
 
-    # Clues
+
     raw_clues = data["clues"]
     if not isinstance(raw_clues, Mapping):
         raise PuzzleError(f"'clues' must be an object mapping cell to clue, got {type(raw_clues).__name__}")
@@ -283,7 +281,7 @@ def puzzle_from_dict(data: Mapping[str, Any]) -> Puzzle:
         clue_obj = clue_from_dict(raw_clue, n)
         clues[cell_key] = clue_obj
 
-    # Initial revealed
+
     raw_init = data["initial_revealed"]
     if not isinstance(raw_init, Mapping):
         raise PuzzleError(f"'initial_revealed' must be an object, got {type(raw_init).__name__}")
@@ -298,7 +296,7 @@ def puzzle_from_dict(data: Mapping[str, Any]) -> Puzzle:
         except ValueError:
             raise PuzzleError(f"Invalid Status in initial_revealed for {cell_key}: {raw_stat!r}")
 
-    # Solution
+
     solution: dict[Cell, Status] | None = None
     if "solution" in data and data["solution"] is not None:
         raw_sol = data["solution"]
@@ -329,7 +327,7 @@ def puzzle_from_dict(data: Mapping[str, Any]) -> Puzzle:
 
 
 def puzzle_to_dict(puzzle: Puzzle) -> dict[str, Any]:
-    """Serialize a Puzzle to a JSON-compatible dictionary."""
+
     validate_puzzle_structure(puzzle)
     d: dict[str, Any] = {
         "schema_version": puzzle.schema_version,
@@ -353,7 +351,7 @@ def puzzle_to_dict(puzzle: Puzzle) -> dict[str, Any]:
 
 
 def load_puzzle(path: str | Path) -> Puzzle:
-    """Load and strictly parse a Puzzle from a JSON file."""
+
     p = Path(path)
     if not p.is_file():
         raise PuzzleError(f"Puzzle file does not exist: {p}")
@@ -368,7 +366,7 @@ def load_puzzle(path: str | Path) -> Puzzle:
             parse_constant=_strict_parse_constant,
         )
         data, end_idx = decoder.raw_decode(content)
-        # Check for trailing non-whitespace content
+
         if content[end_idx:].strip():
             raise PuzzleError(f"Trailing content in JSON file: {p}")
     except json.JSONDecodeError as e:
@@ -378,7 +376,7 @@ def load_puzzle(path: str | Path) -> Puzzle:
 
 
 def save_puzzle(puzzle: Puzzle, path: str | Path) -> None:
-    """Save a Puzzle atomically to a JSON file via a temporary file."""
+
     target_path = Path(path).resolve()
     target_dir = target_path.parent
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -386,7 +384,7 @@ def save_puzzle(puzzle: Puzzle, path: str | Path) -> None:
     data = puzzle_to_dict(puzzle)
     serialized = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
-    # Write atomically
+
     temp_file = tempfile.NamedTemporaryFile(
         mode="w",
         encoding="utf-8",
@@ -404,4 +402,3 @@ def save_puzzle(puzzle: Puzzle, path: str | Path) -> None:
         if temp_path.exists():
             temp_path.unlink()
         raise PuzzleError(f"Failed to save puzzle atomically to {target_path}: {e}") from e
-

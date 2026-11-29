@@ -1,5 +1,3 @@
-"""Trình dịch lời khai logic mệnh đề sang Tiếng Việt tự nhiên & Công thức Toán học / CNF (Module E)."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -19,7 +17,7 @@ from logic.encoder import CNFEncoder
 
 
 def _char_label(cell: str, state: PublicState | None, *, compact: bool = False) -> str:
-    """Hiển thị tên nhân vật kèm tọa độ, ví dụ 'An (A1)'."""
+
     if state is None:
         return cell
     for ch in state.characters:
@@ -29,7 +27,7 @@ def _char_label(cell: str, state: PublicState | None, *, compact: bool = False) 
 
 
 def _join_vn_list(items: list[str] | tuple[str, ...]) -> str:
-    """Nối danh sách tự nhiên bằng dấu phẩy và chữ 'và' ở phần tử cuối (không dùng ngoặc nhọn)."""
+
     seq = [s for s in items if s]
     if not seq:
         return ""
@@ -41,14 +39,14 @@ def _join_vn_list(items: list[str] | tuple[str, ...]) -> str:
 
 
 def _explicit_items(cells: tuple[str, ...], state: PublicState | None, *, compact: bool = False) -> list[str]:
-    """Lấy danh sách tên nghi phạm (hoặc mã ô khi câu quá dài ở bàn 5x5)."""
+
     if compact and len(cells) > 3:
         return list(cells)
     return [_char_label(c, state, compact=True) for c in cells]
 
 
 def format_region(region: Region, state: PublicState | None = None, *, compact: bool = False) -> str:
-    """Mô tả vùng tham chiếu bằng Tiếng Việt tự nhiên (không dùng ký hiệu tập hợp {})."""
+
     if region.kind is RegionKind.ROW:
         return f"hàng {region.arg}"
     if region.kind is RegionKind.COL:
@@ -72,7 +70,7 @@ def format_region(region: Region, state: PublicState | None = None, *, compact: 
 
 
 def _region_locative(region: Region, state: PublicState | None, *, compact: bool = False) -> str:
-    """Cụm trạng ngữ vị trí tự nhiên dùng cho câu đếm / so sánh."""
+
     if region.kind is RegionKind.ROW:
         return f"ở hàng {region.arg}"
     if region.kind is RegionKind.COL:
@@ -100,7 +98,7 @@ def _cap_first(sentence: str) -> str:
 
 
 def format_clue(clue: Clue, state: PublicState | None = None, *, compact: bool = False) -> str:
-    """Chuyển đổi cấu trúc Clue sang câu lời khai Tiếng Việt tự nhiên, kết thúc bằng dấu chấm."""
+
     ctype = clue.type
 
     if ctype is ClueType.FACT:
@@ -199,7 +197,7 @@ def _format_literal(lit: int, encoder: CNFEncoder) -> str:
 
 
 def format_clue_formula(clue: Clue, n: int) -> dict[str, Any]:
-    """Biểu diễn lời khai dưới dạng công thức logic mệnh đề (Section 3.2) và mệnh đề CNF thực tế."""
+
     ctype = clue.type
     math_formula = ""
 

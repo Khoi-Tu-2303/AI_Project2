@@ -1,5 +1,3 @@
-"""Error and exception hierarchy for Griductive Solver."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -9,49 +7,45 @@ if TYPE_CHECKING:
 
 
 class GriductiveError(Exception):
-    """Base exception for all Griductive errors."""
+    pass
 
 
 class PuzzleError(GriductiveError):
-    """Raised when puzzle data or format is malformed or invalid."""
+    pass
 
 
 class ClueError(PuzzleError):
-    """Raised when a specific clue definition or parameter is invalid."""
+    pass
 
 
 class GameNotLoadedError(GriductiveError):
-    """Raised when an operation requires an active loaded game but none is loaded."""
+    pass
 
 
 class InvalidActionError(GriductiveError):
-    """Raised when a submitted action/verdict violates game rules."""
+    pass
 
 
 class AlreadyRevealedError(InvalidActionError):
-    """Raised when attempting to submit a verdict for an already revealed cell."""
+    pass
 
 
 class ClassifierUnavailableError(GriductiveError):
-    """Raised when an engine operation requires a classifier but none is set."""
+    pass
 
 
 class StaleStateError(GriductiveError):
-    """Raised when a state token does not match the engine's current session or revision."""
+    pass
 
 
 class ReferenceMismatchError(GriductiveError):
-    """Internal safety error raised when a proved verdict contradicts hidden reference solution.
-    
-    This is an internal error and MUST NOT expose the true label in user-facing contexts.
-    """
+    pass
 
 
 class ReasoningFailure(GriductiveError):
-    """Raised when classification fails due to INCONSISTENT, TIMEOUT, or ERROR."""
+
 
     def __init__(self, status: ReasoningStatus, message: str = "") -> None:
         self.status = status
         self.message = message
         super().__init__(f"Reasoning failure [{status.value}]: {message}" if message else f"Reasoning failure [{status.value}]")
-

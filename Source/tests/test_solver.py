@@ -1,5 +1,3 @@
-"""Module C unit tests: DPLLSolver and EntailmentChecker/Classifier vs independent oracles."""
-
 from __future__ import annotations
 
 import random
@@ -32,14 +30,12 @@ def _satisfies(model, clauses) -> bool:
     return all(any(model[abs(l)] == (l > 0) for l in c) for c in clauses)
 
 
-# --------------------------------------------------------------------- DPLL
-
 def test_trivial_cases() -> None:
-    assert solve_cnf([], 0).is_sat and solve_cnf([], 3).is_sat      # [] is True
-    assert solve_cnf([[]], 2).is_unsat                              # [[]] is False
+    assert solve_cnf([], 0).is_sat and solve_cnf([], 3).is_sat
+    assert solve_cnf([[]], 2).is_unsat
     assert solve_cnf([[1], [-1]], 1).is_unsat
-    assert solve_cnf([[1, -1]], 1).is_sat                           # tautology
-    r = solve_cnf([[1], [-2]], 3)                                   # model is complete
+    assert solve_cnf([[1, -1]], 1).is_sat
+    r = solve_cnf([[1], [-2]], 3)
     assert r.is_sat and set(r.model) == {1, 2, 3} and r.model[1] and not r.model[2]
 
 
@@ -50,7 +46,7 @@ def test_invalid_input_rejected() -> None:
     with pytest.raises(ValueError):
         DPLLSolver([[1]], 2).solve([5])
     with pytest.raises(ValueError):
-        DPLLSolver([[1]], 2).solve([True])  # bool is not a literal
+        DPLLSolver([[1]], 2).solve([True])
 
 
 def test_random_cnf_matches_bruteforce() -> None:
@@ -69,9 +65,9 @@ def test_random_cnf_matches_bruteforce() -> None:
 
 
 def test_solver_is_reusable_across_assumptions() -> None:
-    # (A or B) and (-A or B): B forced, A free (PDF example); vars A=1, B=2
+
     solver = DPLLSolver([[1, 2], [-1, 2]], 2)
-    for _ in range(3):  # repeated queries must not leak state
+    for _ in range(3):
         assert solver.solve([-2]).is_unsat
         assert solver.solve([2]).is_sat
         assert solver.solve([1]).is_sat and solver.solve([-1]).is_sat
@@ -90,8 +86,8 @@ def test_decision_vars_order_does_not_change_answers() -> None:
 
 
 def test_stats_include_backtracks_and_runtime() -> None:
-    """Spec 4.3 item 6: decisions, propagations, backtracks and runtime are recorded."""
-    # Pigeonhole 7 -> 6 is UNSAT, so the search must explore and backtrack.
+
+
     holes, pigeons = 6, 7
     var = lambda p, h: p * holes + h + 1
     clauses = [[var(p, h) for h in range(holes)] for p in range(pigeons)]
@@ -100,27 +96,27 @@ def test_stats_include_backtracks_and_runtime() -> None:
     result = solve_cnf(clauses, pigeons * holes)
     stats = result.stats
     assert result.is_unsat and stats.decisions > 0 and stats.propagations > 0
-    assert stats.backtracks == 2 * stats.decisions  # UNSAT: each explored variable failed on both values
-    assert stats.backtracks >= stats.conflicts      # every conflict undoes its branch
+    assert stats.backtracks == 2 * stats.decisions
+    assert stats.backtracks >= stats.conflicts
     assert stats.runtime_seconds > 0
 
-    # Easy SAT instance: one guess (x1 = False), x2 is forced, nothing is ever undone.
+
     easy = solve_cnf([[1, 2]], 2).stats
     assert (easy.decisions, easy.conflicts, easy.backtracks) == (1, 0, 0)
     assert easy.runtime_seconds >= 0
 
 
 def test_deep_recursion_is_safe() -> None:
-    """No clauses: every one of the 3000 variables is a decision, so recursion goes 3000 deep."""
+
     import sys
     before = sys.getrecursionlimit()
     result = solve_cnf([], 3000)
     assert result.is_sat and len(result.model) == 3000 and result.stats.decisions == 3000
-    assert sys.getrecursionlimit() == before  # the limit is restored afterwards
+    assert sys.getrecursionlimit() == before
 
 
 def test_deadline_gives_timeout_not_unsat() -> None:
-    # Pigeonhole 10->9: far too hard for plain DPLL to finish within the deadline.
+
     holes, pigeons = 9, 10
     var = lambda p, h: p * holes + h + 1
     clauses = [[var(p, h) for h in range(holes)] for p in range(pigeons)]
@@ -129,25 +125,23 @@ def test_deadline_gives_timeout_not_unsat() -> None:
     solver = DPLLSolver(clauses, pigeons * holes)
     assert solver.solve(deadline=time.monotonic() - 1).status is SatStatus.TIMEOUT
     assert solver.solve(deadline=time.monotonic() + 0.05).status is SatStatus.TIMEOUT
-    # solver state is restored after a timeout; an easy query still works afterwards
+
     assert solver.solve([var(0, 0), var(1, 0)]).is_unsat
 
-
-# --------------------------------------------------------------- entailment
 
 def _kb(clauses, n=3, aux=0) -> KnowledgeBase:
     return KnowledgeBase(n, tuple(tuple(c) for c in clauses), n * n, aux)
 
 
 def test_entails_and_classify_cell() -> None:
-    kb = _kb([[1, 2], [-1, 2]])  # A1 or B1 / not A1 or B1 -> B1 is criminal, A1 unknown
+    kb = _kb([[1, 2], [-1, 2]])
     checker = EntailmentChecker(kb)
     assert checker.entails(2) and not checker.entails(-2)
     assert not checker.entails(1) and not checker.entails(-1)
     assert checker.classify_cell("B1") is Classification.CRIMINAL
     assert checker.classify_cell("A1") is Classification.UNKNOWN
     with pytest.raises(ValueError):
-        checker.entails(10)  # not a primary literal
+        checker.entails(10)
 
 
 def test_inconsistent_kb() -> None:
@@ -186,9 +180,9 @@ def test_solve_stats_add_up() -> None:
 def test_checker_accumulates_stats_over_queries() -> None:
     clauses = [[1, 2], [-1, 2]]
     checker = EntailmentChecker(_kb(clauses))
-    assert checker.stats == EntailmentStats()  # nothing asked yet
+    assert checker.stats == EntailmentStats()
 
-    one = DPLLSolver(clauses, 9, decision_vars=range(1, 10)).solve([-2]).stats  # cost of entails(2)
+    one = DPLLSolver(clauses, 9, decision_vars=range(1, 10)).solve([-2]).stats
     checker.entails(2)
     checker.entails(2)
     after_two = checker.stats
@@ -200,7 +194,7 @@ def test_checker_accumulates_stats_over_queries() -> None:
     assert got.runtime_seconds > 0
 
     checker.entails(2)
-    assert after_two.sat_calls == 2 and checker.stats.sat_calls == 3  # earlier snapshot is unchanged
+    assert after_two.sat_calls == 2 and checker.stats.sat_calls == 3
 
 
 def test_stats_count_even_when_a_query_times_out() -> None:
@@ -219,7 +213,7 @@ def test_classifier_exposes_last_stats() -> None:
     ok = classifier.last_stats
     assert ok.sat_calls >= 2 and ok.solver.propagations > 0 and ok.solver.runtime_seconds > 0
 
-    classifier(state, deadline=time.monotonic() - 1)  # TIMEOUT report still records its stats
+    classifier(state, deadline=time.monotonic() - 1)
     assert classifier.last_stats.sat_calls == 1
 
     clash = (Clue("a", ClueType.FACT, cells=("B1",), status=Status.CRIMINAL),
@@ -235,12 +229,12 @@ def test_query_log_matches_stats() -> None:
     checker.classify_cells(all_cells(3))
     log = checker.query_log
     assert len(log) == checker.stats.sat_calls == checker.queries
-    assert log[0].assumptions == ()  # first query: is the KB itself satisfiable?
+    assert log[0].assumptions == ()
     assert all(r.status in (SatStatus.SAT, SatStatus.UNSAT) for r in log)
     total = SolveStats()
     for record in log:
         total = total + record.stats
-    assert total == checker.stats.solver  # the log and the totals describe the same calls
+    assert total == checker.stats.solver
 
 
 def test_classifier_exposes_kb_and_queries() -> None:
@@ -248,36 +242,36 @@ def test_classifier_exposes_kb_and_queries() -> None:
     assert classifier.last_kb is None and classifier.last_queries is None
     classifier(GameEngine(classifier).load(CHAIN))
     kb = classifier.last_kb
-    # chain start: clue of A1 gives [2] and the known status of A1 gives [-1]
+
     assert (kb.num_primary, kb.num_aux, kb.num_clauses) == (9, 0, 2)
     assert len(classifier.last_queries) == classifier.last_stats.sat_calls
 
 
 def _chain_kb(drop=()):
-    """KB from the clues of the 3x3 chain puzzle (all of them, minus the dropped cells)."""
+
     puzzle = load_puzzle(CHAIN)
     clues = [clue for cell, clue in puzzle.clues.items() if cell not in drop]
     return puzzle, clues, CNFEncoder(3).build_kb(clues, {})
 
 
 def test_uniqueness_unique_ambiguous_and_contradictory() -> None:
-    # all nine clues: exactly the stored solution
+
     puzzle, _, kb = _chain_kb()
     report = EntailmentChecker(kb).check_uniqueness()
     assert report.status is Uniqueness.UNIQUE and len(report.solutions) == 1
     assert dict(report.solutions[0]) == dict(puzzle.solution)
 
-    # the clue of C3 is the only one that fixes A1: without it there are two solutions
+
     _, clues, kb = _chain_kb(drop=("C3",))
     report = EntailmentChecker(kb).check_uniqueness()
     assert report.status is Uniqueness.MULTIPLE and len(report.solutions) == 2
     first, second = report.solutions
     assert dict(first) != dict(second)
-    for solution in report.solutions:  # both are real solutions of the remaining clues
+    for solution in report.solutions:
         assignment = {cell: status_to_bool(status) for cell, status in solution.items()}
         assert all(evaluate_clue_semantic(clue, assignment, 3) for clue in clues)
 
-    # contradictory clues: no solution at all
+
     clash = [Clue("a", ClueType.FACT, cells=("B1",), status=Status.CRIMINAL),
              Clue("b", ClueType.FACT, cells=("B1",), status=Status.INNOCENT)]
     report = EntailmentChecker(CNFEncoder(3).build_kb(clash, {})).check_uniqueness()
@@ -301,12 +295,12 @@ def test_uniqueness_matches_oracle_on_random_3x3_clue_sets() -> None:
                 continue
         state = PublicState("rnd", StateToken("s", trial), n, (), {},
                             {f"k{i}": c for i, c in enumerate(clues)}, cells)
-        models = find_satisfying_models(state)  # brute force; at least the hidden solution
+        models = find_satisfying_models(state)
         want = Uniqueness.UNIQUE if len(models) == 1 else Uniqueness.MULTIPLE
         got = EntailmentChecker(CNFEncoder(n).build_kb(clues, {})).check_uniqueness()
         assert got.status is want, (trial, len(models), clues)
         seen.add(got.status)
-    assert seen == {Uniqueness.UNIQUE, Uniqueness.MULTIPLE}  # the test exercises both outcomes
+    assert seen == {Uniqueness.UNIQUE, Uniqueness.MULTIPLE}
 
 
 def test_timeout_raises_reasoning_failure() -> None:
@@ -315,8 +309,6 @@ def test_timeout_raises_reasoning_failure() -> None:
         checker.classify_cells(["A1"], deadline=time.monotonic() - 1)
     assert exc.value.status is ReasoningStatus.TIMEOUT
 
-
-# ------------------------------------------------ classifier vs brute-force oracle
 
 def _random_clue(rng: random.Random, idx: int, n: int) -> Clue:
     cells = all_cells(n)
@@ -379,15 +371,15 @@ def test_classifier_reports_inconsistent_and_timeout() -> None:
                         cells)
     report = EntailmentClassifier()(state)
     assert report.status is ReasoningStatus.INCONSISTENT and report.token == state.token
-    # A root-level contradiction is a valid proof even past the deadline; an expired
-    # deadline on a consistent KB must give TIMEOUT, never a classification.
+
+
     consistent = GameEngine(EntailmentClassifier()).load(CHAIN)
     late = EntailmentClassifier()(consistent, deadline=time.monotonic() - 1)
     assert late.status is ReasoningStatus.TIMEOUT and not late.by_cell and late.token == consistent.token
 
 
 def test_chain_puzzle_end_to_end_with_real_classifier() -> None:
-    """Engine + CNFEncoder + DPLL: the 3x3 chain unlocks one cell per step, in row-major order."""
+
     engine = GameEngine(EntailmentClassifier())
     engine.load(CHAIN)
     expected = [("B1", Status.CRIMINAL), ("C1", Status.INNOCENT), ("A2", Status.CRIMINAL),
@@ -397,7 +389,7 @@ def test_chain_puzzle_end_to_end_with_real_classifier() -> None:
         state = engine.get_public_state()
         report = EntailmentClassifier()(state)
         forced = [c for c in state.unsolved if report.by_cell[c] is not Classification.UNKNOWN]
-        assert forced == [cell]  # exactly the next link of the chain is forced
+        assert forced == [cell]
         wrong = Status.INNOCENT if verdict is Status.CRIMINAL else Status.CRIMINAL
         assert engine.submit_verdict(cell, wrong).result is VerdictResult.CONTRADICTED
         assert engine.submit_verdict(cell, verdict).result is VerdictResult.ACCEPTED
@@ -407,6 +399,6 @@ def test_chain_puzzle_end_to_end_with_real_classifier() -> None:
 def test_not_provable_when_nothing_is_forced() -> None:
     engine = GameEngine(EntailmentClassifier())
     state = engine.load(CHAIN)
-    # Only A1's clue is public, so C3 is not provable yet.
+
     assert engine.submit_verdict("C3", Status.INNOCENT).result is VerdictResult.NOT_PROVABLE
     assert engine.get_public_state().token == state.token

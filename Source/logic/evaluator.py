@@ -1,5 +1,3 @@
-"""Direct clue semantics, independent of the CNF encoder and SAT solver."""
-
 from typing import Mapping
 
 from common.errors import ClueError
@@ -14,7 +12,7 @@ class SemanticEvaluator:
         self.n = VarMap(n).n
 
     def evaluate(self, clue: Clue, assignment: Mapping[Cell, bool]) -> bool:
-        """Require a complete, strictly Boolean assignment of this board."""
+
         validate_clue(clue, self.n)
         if set(assignment) != set(all_cells(self.n)):
             raise ClueError("Assignment must contain exactly all board cells")

@@ -1,5 +1,3 @@
-"""Common package for Griductive Solver."""
-
 from common.errors import (
     AlreadyRevealedError,
     ClassifierUnavailableError,
@@ -69,4 +67,3 @@ __all__ = [
     "bool_to_status",
     "status_to_bool",
 ]
-

@@ -1,5 +1,3 @@
-"""Bộ điều khiển GUIController kết nối GameEngine, PublicState và Bộ suy diễn SAT (Module E)."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -31,8 +29,8 @@ from logic.varmap import VarMap
 
 try:
     from agent.logic_agent import LogicAgent
-except ImportError:  # pragma: no cover
-    LogicAgent = None  # type: ignore[assignment,misc]
+except ImportError:
+    LogicAgent = None
 
 
 CASE_METADATA_VN: dict[str, dict[str, Any]] = {
@@ -177,7 +175,7 @@ class ManifestPuzzleItem:
 
 
 class GUIController:
-    """Bộ điều khiển trung tâm cho cả Web UI và Desktop UI."""
+
 
     def __init__(
         self,
@@ -230,7 +228,7 @@ class GUIController:
 
     @property
     def hint_support_cells(self) -> tuple[Cell, ...]:
-        """Cells (clue owners, known cells, clue regions) the active hint was deduced from."""
+
         return self._hint_support if self._active_hint is not None else ()
 
     @property
@@ -558,13 +556,7 @@ class GUIController:
 
     @staticmethod
     def _compute_hint_support(state: PublicState, hint: Hint) -> tuple[Cell, ...]:
-        """Cells of a minimal evidence subset that already entails the hinted verdict.
 
-        Evidence items are the revealed clues and the known statuses. Items are dropped
-        greedily while the remaining KB still entails the verdict, so what is left is
-        what the deduction really needs. Returns the cells holding the kept evidence
-        (owners of the kept clues plus kept known cells; the hinted cell is excluded).
-        """
         n = state.n
         clues = dict(state.revealed_clues)
         known = dict(state.known_statuses)
@@ -585,7 +577,7 @@ class GUIController:
                 if entailed(clues, trial_known):
                     known = trial_known
         except Exception:
-            # Highlighting is cosmetic: fall back to every revealed clue's region.
+
             clues = dict(state.revealed_clues)
             known = {}
 

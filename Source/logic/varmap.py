@@ -1,5 +1,3 @@
-"""Deterministic primary variables and a separate auxiliary namespace."""
-
 from common.errors import ClueError
 from common.regions import cell_to_index, index_to_cell
 from common.types import Cell

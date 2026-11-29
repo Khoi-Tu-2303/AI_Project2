@@ -1,18 +1,3 @@
-"""Kịch bản thực nghiệm và đo lường số liệu hệ thống Griductive Solver (Mục 4.5 Đề bài).
-
-Đo lường 6 chỉ số cốt lõi trên toàn bộ tập màn chơi 3x3, 4x4, 5x5:
-1. Số biến mệnh đề chính (Primary) và biến phụ (Auxiliary).
-2. Số mệnh đề CNF (Clauses).
-3. Số lượt gọi bộ giải SAT (SAT calls).
-4. Thống kê DPLL: Decisions, Propagations, Backtracks.
-5. Số bước suy luận lật bài (Deduction Steps).
-6. Thời gian thực thi (Runtime in ms).
-
-Xuất dữ liệu:
-- Source/experiments/benchmark_results.json
-- Source/experiments/benchmark_table.md
-"""
-
 from __future__ import annotations
 
 import json
@@ -21,7 +6,7 @@ import sys
 import time
 from typing import Any
 
-# Ensure Source directory in sys.path
+
 SOURCE_DIR = Path(__file__).resolve().parent.parent
 if str(SOURCE_DIR) not in sys.path:
     sys.path.insert(0, str(SOURCE_DIR))
@@ -39,19 +24,19 @@ def run_single_experiment(case_id: str, puzzle_path: Path, kind: str) -> dict[st
     puzzle = load_puzzle(puzzle_path)
     n = puzzle.n
 
-    # 1. Uniqueness check on complete clue set (Section 4.4)
+
     t_uniq_start = time.perf_counter()
     u_rep = check_uniqueness(tuple(puzzle.clues.values()), n)
     t_uniq_dur = (time.perf_counter() - t_uniq_start) * 1000.0
 
-    # 2. Complete Clue Set CNF size
+
     encoder_full = CNFEncoder(n)
     kb_full = encoder_full.build_kb(tuple(puzzle.clues.values()), {})
     full_clauses = len(kb_full.clauses)
     full_aux = kb_full.num_aux
     full_primary = kb_full.num_primary
 
-    # 3. Deduction Loop with LogicAgent
+
     classifier = EntailmentClassifier()
     engine = GameEngine(classifier=classifier)
     engine.load(puzzle_path)
@@ -146,18 +131,18 @@ def main() -> None:
         results.append(res)
         print(f" [Xong] Status: {res['status']}, Steps: {res['steps_count']}, Runtime: {res['total_runtime_ms']} ms")
 
-    # Write JSON output
+
     out_json = SOURCE_DIR / "experiments" / "benchmark_results.json"
     out_json.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"\n[INFO] Đã ghi kết quả JSON vào: {out_json}")
 
-    # Write Markdown output
+
     md_content = generate_markdown_report(results)
     out_md = SOURCE_DIR / "experiments" / "benchmark_table.md"
     out_md.write_text(md_content + "\n", encoding="utf-8")
     print(f"[INFO] Đã ghi bảng Markdown vào: {out_md}")
 
-    # Also copy to report directory for easy access
+
     report_md = SOURCE_DIR.parent / "report" / "experiments-data.md"
     report_md.write_text(md_content + "\n", encoding="utf-8")
     print(f"[INFO] Đã cập nhật vào thư mục báo cáo: {report_md}")

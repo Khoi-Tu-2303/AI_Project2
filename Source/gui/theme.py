@@ -1,5 +1,3 @@
-"""Hệ thống bảng màu và hàm tính toán bố cục bàn cờ cân đối (Module E)."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -8,7 +6,7 @@ import tkinter as tk
 
 @dataclass(frozen=True)
 class ThemePalette:
-    """Bảng màu ngữ nghĩa cho chế độ Đêm Trinh Thám (Dark) và Hồ Sơ Cổ Điển (Light)."""
+
 
     id: str
     name: str
@@ -115,7 +113,7 @@ THEMES: dict[str, ThemePalette] = {
 
 @dataclass(frozen=True)
 class BoardLayoutMetrics:
-    """Thông số hình học lưới N x N đảm bảo lề trái/phải cân bằng tuyệt đối."""
+
 
     n: int
     canvas_width: int
@@ -136,7 +134,7 @@ class BoardLayoutMetrics:
 
 
 def compute_board_metrics(n: int, canvas_w: int, canvas_h: int) -> BoardLayoutMetrics:
-    """Tính toán kích thước thẻ N x N cân đối cho 3x3, 4x4, 5x5."""
+
     w = max(canvas_w, 420)
     h = max(canvas_h, 420)
 

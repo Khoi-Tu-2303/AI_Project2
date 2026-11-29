@@ -1,5 +1,3 @@
-"""Offline uniqueness checking for complete clue sets (Module D)."""
-
 from __future__ import annotations
 
 from typing import Sequence
@@ -15,10 +13,7 @@ def check_uniqueness(
     *,
     deadline: float | None = None,
 ) -> UniquenessReport:
-    """Determine whether a complete set of clues admits zero, one, or multiple solutions.
 
-    Operates completely offline without any hidden solution or game engine instance.
-    """
     encoder = CNFEncoder(n)
     kb = encoder.build_kb(clues, {})
     checker = EntailmentChecker(kb)

@@ -1,5 +1,3 @@
-"""Điểm khởi chạy chính cho ứng dụng Hồ Sơ Logic: Griductive (Mặc định mở Giao diện Web Tiếng Việt)."""
-
 from __future__ import annotations
 
 import argparse

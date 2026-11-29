@@ -1,5 +1,3 @@
-"""Kiểm thử nghiệm thu cho Module E (GUI Tiếng Việt, Controller & Bộ Màn chơi)."""
-
 from __future__ import annotations
 
 from dataclasses import replace
@@ -36,7 +34,7 @@ EXAMPLES_DIR = PUZZLES_DIR / "examples"
 
 
 def test_e01_controller_load_restart() -> None:
-    """E-01: GUIController tải và làm mới màn chơi qua PublicState mà không làm lộ solution."""
+
     ctrl = GUIController()
     state0 = ctrl.load_puzzle(EXAMPLES_DIR / "3x3_classic.json")
     assert isinstance(state0, PublicState)
@@ -59,7 +57,7 @@ def test_e01_controller_load_restart() -> None:
 
 
 def test_e02_clue_highlighting_and_overlap() -> None:
-    """E-02: Chọn lời khai trả về đúng vùng ô tham chiếu và phân tách Trái/Phải/Giao nhau của COMPARE."""
+
     ctrl = GUIController()
     ctrl.load_puzzle(EXAMPLES_DIR / "3x3_classic.json")
 
@@ -81,7 +79,7 @@ def test_e02_clue_highlighting_and_overlap() -> None:
 
 
 def test_e03_manual_verdict_outcomes() -> None:
-    """E-03: Phân biệt rõ NOT_PROVABLE, CONTRADICTED và ACCEPTED mà không đổi trạng thái khi bị từ chối."""
+
     ctrl = GUIController()
     state0 = ctrl.load_puzzle(EXAMPLES_DIR / "3x3_classic.json")
 
@@ -100,7 +98,7 @@ def test_e03_manual_verdict_outcomes() -> None:
 
 
 def test_e04_hint_and_autosolve_isolation() -> None:
-    """E-04: Gợi ý & Tự động phá án kết nối thực sự qua LogicAgent + GamePort (không lộ solution)."""
+
     from agent.logic_agent import LogicAgent
 
     raw_puzzle = load_puzzle(EXAMPLES_DIR / "3x3_classic.json")
@@ -131,7 +129,7 @@ def test_e04_hint_and_autosolve_isolation() -> None:
 
 
 def test_e05_clue_formatter_and_layout_metrics() -> None:
-    """E-05: Trình dịch lời khai Tiếng Việt hỗ trợ đủ 8 mẫu ClueType và bố cục bàn cờ cân đối."""
+
     ctrl = GUIController()
     state = ctrl.load_puzzle(EXAMPLES_DIR / "3x3_classic.json")
 
@@ -169,7 +167,7 @@ def test_e05_clue_formatter_and_layout_metrics() -> None:
 
 
 def test_e06_puzzle_suite_and_manifest_verification() -> None:
-    """E-06: Toàn bộ 9 màn chơi trong puzzles/index.json khớp tính duy nhất nghiệm và thứ tự suy diễn."""
+
     manifest = load_manifest(PUZZLES_DIR / "index.json")
     cases = manifest["cases"]
     assert len(cases) >= 8
@@ -207,7 +205,7 @@ def test_e06_puzzle_suite_and_manifest_verification() -> None:
 
 
 def test_e07_web_gui_vietnamese_screens_and_api() -> None:
-    """E-07: Giao diện Web Tiếng Việt có đủ 3 màn hình (Bắt đầu, Kho Hồ Sơ, Bàn cờ 3D) và các endpoint API."""
+
     from gui.web_server import INDEX_HTML
 
     assert 'id="screenStart"' in INDEX_HTML
