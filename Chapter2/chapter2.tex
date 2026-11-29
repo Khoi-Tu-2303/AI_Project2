@@ -4,28 +4,28 @@
 \section{Luật chơi và các loại gợi ý}
 \label{sec:luat-choi-cac-loai-goi-y}
 
-Bàn cờ của trò chơi Griductive~\cite{cluesbysam_game,csc14003_project2} được thiết lập dưới dạng một lưới vuông hai chiều kích thước $N \times N$, trong đó tham số kích thước $N$ thường nhận các giá trị $3$, $4$ hoặc $5$. Tọa độ của mỗi ô cờ được xác định bởi ký hiệu cột viết hoa ghép với chỉ số hàng số nguyên. Cụ thể, các cột được gắn chữ cái liên tục từ trái sang phải bắt đầu từ \texttt{A}, còn các hàng được đánh số từ trên xuống dưới bắt đầu từ \texttt{1}. Ví dụ, vị trí \texttt{C2} đại diện cho ô cờ nằm tại giao điểm của cột \texttt{C} và hàng \texttt{2}. Mỗi ô trên bàn cờ do đúng một nhân vật nắm giữ với hai thông tin mô tả là họ tên và chức danh nghề nghiệp. Nhằm bảo đảm tính tất định và thuận tiện cho việc hiển thị, danh sách toàn bộ các nhân vật trên bàn cờ luôn được sắp xếp theo thứ tự bảng chữ cái dựa trên tên hiển thị.
+Bàn cờ của trò chơi Griductive~\cite{cluesbysam_game,csc14003_project2} được thiết lập dưới dạng lưới vuông hai chiều kích thước $N \times N$, trong đó tham số $N$ nhận một trong các giá trị $3$, $4$ hoặc $5$. Tọa độ mỗi ô cờ gồm ký hiệu cột viết hoa ghép với chỉ số hàng số nguyên. Các cột được gắn chữ cái liên tục từ trái sang phải bắt đầu từ \texttt{A}, còn các hàng được đánh số từ trên xuống dưới bắt đầu từ \texttt{1}, chẳng hạn vị trí \texttt{C2} chỉ ô nằm tại giao điểm của cột \texttt{C} và hàng \texttt{2}. Mỗi ô do đúng một nhân vật nắm giữ với hai thông tin mô tả là họ tên và chức danh nghề nghiệp. Để bảo đảm tính tất định khi hiển thị và kiểm thử, danh sách toàn bộ nhân vật luôn được sắp xếp theo thứ tự bảng chữ cái dựa trên tên hiển thị.
 
-Tại mỗi bước của trò chơi, mỗi nhân vật mang một trạng thái bản thể bí mật là \textbf{Tội phạm} (\texttt{CRIMINAL}) hoặc \textbf{Vô tội} (\texttt{INNOCENT}). Đi kèm với mỗi nhân vật là một phát biểu gợi ý duy nhất mang cấu trúc logic chặt chẽ và luôn phản ánh sự thật tuyệt đối khi đã được công bố. Trò chơi khởi đầu với một số lượng nhỏ các thẻ bài được lật mở sẵn (thông thường chỉ từ đúng 1 ô khởi đầu trên các hồ sơ chuẩn), hình thành nên trạng thái ban đầu của cơ sở tri thức công khai $KB_0$. Toàn bộ các thẻ bài còn lại được đặt úp và chỉ được phép lật mở khi người chơi hoặc tác tử logic chứng minh được thân phận của nhân vật sở hữu thẻ đó bằng suy luận hình thức~\cite{russell2020aima}.
+Tại mỗi ván chơi, mỗi nhân vật mang một thân phận bí mật là Tội phạm với giá trị \texttt{CRIMINAL} hoặc Vô tội với giá trị \texttt{INNOCENT}. Đi kèm với mỗi nhân vật là một phát biểu gợi ý duy nhất mang cấu trúc logic chặt chẽ và luôn đúng khi được công bố. Trò chơi khởi đầu với một số ít thẻ bài được lật mở sẵn, thông thường chỉ gồm đúng một ô khởi đầu trên các hồ sơ chuẩn, hình thành nên trạng thái ban đầu của cơ sở tri thức công khai $KB_0$. Toàn bộ các thẻ còn lại đều úp và chỉ được phép lật mở khi người chơi hoặc tác tử logic chứng minh được thân phận của nhân vật sở hữu thẻ đó bằng suy luận hình thức~\cite{russell2020aima}.
 
 Các gợi ý trong trò chơi tham chiếu đến bốn loại vùng hình học xác định trên lưới bàn cờ:
 \begin{itemize}
-    \item \textbf{Vùng hàng (\texttt{ROW}):} Tập hợp toàn bộ các ô cờ có cùng chỉ số hàng.
-    \item \textbf{Vùng cột (\texttt{COL}):} Tập hợp toàn bộ các ô cờ có cùng chữ cái đại diện cho cột.
-    \item \textbf{Vùng lân cận (\texttt{NEIGHBORS}):} Tập hợp các ô cờ tiếp xúc trực tiếp với ô trung tâm theo phương ngang, phương dọc hoặc đường chéo (lân cận 8 hướng Moore), không bao gồm chính ô trung tâm đó. Do giới hạn của biên bàn cờ, một ô nằm hoàn toàn bên trong có đủ 8 ô lân cận, các ô nằm ở cạnh biên có 5 ô lân cận và các ô nằm tại góc bàn cờ có 3 ô lân cận.
-    \item \textbf{Vùng chỉ định tường minh (\texttt{CUSTOM}):} Một danh sách hữu hạn các ô cờ cụ thể được liệt kê trực tiếp trong nội dung của gợi ý.
+    \item Vùng hàng ký hiệu \texttt{ROW}: Tập hợp toàn bộ các ô cờ có cùng chỉ số hàng.
+    \item Vùng cột ký hiệu \texttt{COL}: Tập hợp toàn bộ các ô cờ có cùng chữ cái đại diện cho cột.
+    \item Vùng lân cận ký hiệu \texttt{NEIGHBORS}: Tập hợp các ô cờ tiếp xúc trực tiếp với ô trung tâm theo phương ngang, phương dọc hoặc đường chéo theo mô hình lân cận tám hướng Moore, không bao gồm chính ô trung tâm đó. Do giới hạn của biên bàn cờ, một ô nằm bên trong có đủ 8 ô lân cận, các ô nằm ở cạnh biên có 5 ô lân cận và các ô ở góc bàn cờ chỉ có 3 ô lân cận.
+    \item Vùng chỉ định tường minh ký hiệu \texttt{EXPLICIT}: Danh sách hữu hạn các ô cờ cụ thể được liệt kê trực tiếp trong nội dung gợi ý.
 \end{itemize}
 
-Hệ thống hỗ trợ đầy đủ tám mẫu gợi ý có cấu trúc, bao gồm sáu mẫu cơ bản phục vụ suy luận cốt lõi và hai mẫu mở rộng nâng cao nhằm gia tăng tính biểu đạt của bài toán:
+Hệ thống hỗ trợ đầy đủ tám mẫu gợi ý có cấu trúc, gồm sáu mẫu cơ bản phục vụ suy luận cốt lõi và hai mẫu mở rộng nhằm tăng khả năng biểu đạt của bài toán:
 \begin{enumerate}
-    \item \textbf{Gợi ý sự thật đơn lẻ (\texttt{FACT}):} Khẳng định trực tiếp thân phận của một nhân vật cụ thể là Tội phạm hoặc Vô tội.
-    \item \textbf{Gợi ý đồng nhất trạng thái (\texttt{SAME}):} Xác nhận hai nhân vật được chỉ định có cùng thân phận với nhau.
-    \item \textbf{Gợi ý khác biệt trạng thái (\texttt{DIFFERENT}):} Xác nhận hai nhân vật được chỉ định có thân phận đối lập nhau.
-    \item \textbf{Gợi ý đếm chính xác số lượng (\texttt{EXACTLY}):} Xác định có đúng một số nguyên $k$ tội phạm nằm trong một vùng tham chiếu nhất định.
-    \item \textbf{Gợi ý đếm số lượng tối thiểu (\texttt{AT\_LEAST}):} Xác định có ít nhất một số nguyên $k$ tội phạm nằm trong vùng tham chiếu.
-    \item \textbf{Gợi ý đếm số lượng tối đa (\texttt{AT\_MOST}):} Xác định có nhiều nhất một số nguyên $k$ tội phạm nằm trong vùng tham chiếu.
-    \item \textbf{Ràng buộc tính chẵn lẻ (\texttt{PARITY}):} Khẳng định tổng số lượng tội phạm trong một vùng tham chiếu là một số chẵn (\texttt{EVEN}) hoặc một số lẻ (\texttt{ODD}).
-    \item \textbf{Ràng buộc so sánh tương quan giữa hai vùng (\texttt{COMPARE}):} Thiết lập mối quan hệ định lượng thuộc tập năm phép toán $\{=, <, \le, >, \ge\}$ giữa số lượng tội phạm của hai vùng tham chiếu riêng biệt (cho phép hai vùng giao nhau một phần hoặc trùng nhau).
+    \item Gợi ý sự thật đơn lẻ \texttt{FACT}: Khẳng định trực tiếp thân phận của một nhân vật cụ thể là Tội phạm hoặc Vô tội.
+    \item Gợi ý đồng nhất trạng thái \texttt{SAME}: Xác nhận hai nhân vật được chỉ định có cùng thân phận với nhau.
+    \item Gợi ý khác biệt trạng thái \texttt{DIFFERENT}: Xác nhận hai nhân vật được chỉ định có thân phận đối lập nhau.
+    \item Gợi ý đếm chính xác số lượng \texttt{EXACTLY}: Xác định có đúng một số nguyên $k$ tội phạm nằm trong một vùng tham chiếu nhất định.
+    \item Gợi ý đếm số lượng tối thiểu \texttt{AT\_LEAST}: Xác định có ít nhất một số nguyên $k$ tội phạm nằm trong vùng tham chiếu.
+    \item Gợi ý đếm số lượng tối đa \texttt{AT\_MOST}: Xác định có nhiều nhất một số nguyên $k$ tội phạm nằm trong vùng tham chiếu.
+    \item Ràng buộc tính chẵn lẻ \texttt{PARITY}: Khẳng định tổng số lượng tội phạm trong một vùng tham chiếu là số chẵn mang giá trị \texttt{EVEN} hoặc số lẻ mang giá trị \texttt{ODD}.
+    \item Ràng buộc so sánh tương quan giữa hai vùng \texttt{COMPARE}: Thiết lập mối quan hệ định lượng thuộc tập năm phép toán $\{=, <, \le, >, \ge\}$ giữa số lượng tội phạm của hai vùng tham chiếu riêng biệt, cho phép hai vùng giao nhau một phần hoặc trùng nhau hoàn toàn.
 \end{enumerate}
 
 \section{Định dạng câu đố và kiến trúc mã nguồn}
@@ -34,7 +34,7 @@ Hệ thống hỗ trợ đầy đủ tám mẫu gợi ý có cấu trúc, bao g�
 \subsection{Định dạng câu đố}
 \label{subsec:dinh-dang-cau-do}
 
-Các màn chơi câu đố được lưu trữ độc lập dưới dạng các tệp văn bản định dạng JSON theo quy chuẩn cấu trúc phiên bản 2 (\textit{JSON Schema v2}). Cùng một tệp dữ liệu được sử dụng thống nhất cho môi trường chơi của người dùng, tác tử giải tự động và các kịch bản kiểm thử đo lường. Cấu trúc chi tiết của các trường dữ liệu trong tệp câu đố được trình bày tại Bảng~\ref{tab:truong-cau-do}.
+Các màn chơi câu đố được lưu trữ độc lập dưới dạng các tệp văn bản JSON theo quy chuẩn cấu trúc phiên bản 2. Cùng một tệp dữ liệu được dùng thống nhất cho môi trường chơi của người dùng, tác tử giải tự động và các kịch bản kiểm thử đo lường. Cấu trúc chi tiết của các trường dữ liệu trong tệp câu đố được trình bày tại Bảng~\ref{tab:truong-cau-do}.
 
 \begin{table}[H]
 \centering
@@ -64,37 +64,37 @@ Các màn chơi câu đố được lưu trữ độc lập dưới dạng các 
 \end{tabularx}
 \end{table}
 
-Trước khi một màn chơi được nạp vào bộ nhớ, bộ phân tích dữ liệu (\texttt{common/puzzle\_io.py} và \texttt{common/validation.py}) tiến hành kiểm tra tính hợp lệ toàn diện: xác thực đúng số lượng $n^2$ nhân vật và gợi ý, kiểm tra các tọa độ ô nằm trong phạm vi bàn cờ, bảo đảm trật tự từ điển của tên nhân vật, kiểm tra tính tương thích giữa trạng thái khởi tạo và lời giải ẩn, đồng thời xác thực cấu trúc nội tại của từng mẫu gợi ý theo đúng miền giá trị cho phép.
+Trước khi một màn chơi được nạp vào bộ nhớ, hai mô-đun phân tích dữ liệu là \path{common/puzzle_io.py} và \path{common/validation.py} tiến hành kiểm tra tính hợp lệ toàn diện. Quá trình này xác thực đúng số lượng $n^2$ nhân vật và gợi ý, kiểm tra tọa độ các ô nằm trong phạm vi bàn cờ, bảo đảm trật tự từ điển của tên nhân vật, kiểm tra tính tương thích giữa trạng thái khởi tạo với lời giải ẩn và xác thực cấu trúc nội tại của từng mẫu gợi ý theo đúng miền giá trị cho phép.
 
 \subsection{Kiến trúc mã nguồn}
 \label{subsec:kien-truc-ma-nguon}
 
-Mã nguồn của hệ thống được tổ chức phân tầng rõ ràng trong thư mục \texttt{Source/} theo nguyên lý mô-đun hóa, phân tách rạch ròi giữa cấu trúc dữ liệu nền tảng, lõi xử lý luật chơi, bộ mã hóa logic, bộ giải tìm kiếm, tác tử suy diễn và giao diện người dùng~\cite{python3_stdlib}. Cấu trúc thư mục thực tế của dự án như sau:
+Mã nguồn của hệ thống được tổ chức phân tầng trong thư mục \texttt{Source/} theo hướng mô-đun hóa, phân tách rõ ràng giữa cấu trúc dữ liệu nền tảng, lõi xử lý luật chơi, bộ mã hóa logic, bộ giải tìm kiếm, tác tử suy diễn và giao diện người dùng~\cite{python3_stdlib}. Cấu trúc thư mục của dự án được bố trí như sau:
 
 \begin{center}
 \small
 \renewcommand{\arraystretch}{1.22}
 \begin{tabularx}{\textwidth}{@{}l X@{}}
 \texttt{Source/} & \\
-\texttt{+-- main.py} & Điểm khởi chạy chính của ứng dụng (mặc định mở Web UI Tiếng Việt, hỗ trợ \texttt{--desktop}). \\
-\texttt{+-- requirements.txt} & Danh mục phụ thuộc lúc chạy (trống -- chỉ dùng thư viện chuẩn Python 3.11+). \\
-\texttt{+-- README.md} & Tài liệu hướng dẫn cài đặt, chạy ứng dụng và kiểm thử nghiệm thu. \\
-\texttt{+-- common/} & Kiểu bất biến (\texttt{types.py}, \texttt{FrozenDict}), giao thức (\texttt{protocols.py}), vùng hình học (\texttt{regions.py}), đọc/kiểm định JSON (\texttt{puzzle\_io.py}, \texttt{validation.py}). \\
-\texttt{+-- engine/} & Lõi quản lý phiên chơi (\texttt{game\_engine.py}) và cổng bảo vệ chỉ đọc (\texttt{public\_port.py}). \\
-\texttt{+-- logic/} & Ánh xạ biến (\texttt{varmap.py}), bộ mã hóa CNF (\texttt{encoder.py}), đánh giá ngữ nghĩa (\texttt{evaluator.py}), bộ giải (\texttt{dpll.py}) và phân loại hệ quả (\texttt{entailment.py}). \\
-\texttt{+-- agent/} & Tác tử suy luận không đoán mò (\texttt{logic\_agent.py}) và kiểm tra tính duy nhất (\texttt{uniqueness.py}). \\
-\texttt{+-- gui/} & Bộ điều khiển (\texttt{controller.py}), dịch lời khai Tiếng Việt (\texttt{clue\_formatter.py}), máy chủ Web (\texttt{web\_server.py}, \texttt{web/}) và Tkinter (\texttt{app.py}). \\
-\texttt{+-- puzzles/} & Danh mục \texttt{index.json} và 10 hồ sơ vụ án chuẩn trong \texttt{examples/*.json}. \\
-\texttt{+-- experiments/} & Kịch bản đo đạc tự động 6 chỉ số thực nghiệm (\texttt{run\_experiments.py}) và dữ liệu kết quả. \\
-\texttt{+-- tests/} & Bộ 12 tệp kiểm thử tự động \texttt{pytest} và bộ đối chứng chân trị độc lập (\texttt{oracles.py}). \\
-\texttt{+-- tools/} & Công cụ chạy nghiệm thu 7 cổng chất lượng tích hợp (\texttt{verify\_project.py}). \\
+\texttt{+-- main.py} & Điểm khởi chạy chính, mặc định mở Web UI Tiếng Việt và hỗ trợ tùy chọn \texttt{--desktop}. \\
+\texttt{+-- requirements.txt} & Danh mục thư viện phụ thuộc lúc chạy, để trống do chỉ sử dụng thư viện chuẩn Python 3.11 trở lên. \\
+\texttt{+-- README.md} & Tài liệu hướng dẫn cài đặt, khởi chạy ứng dụng và kiểm thử nghiệm thu. \\
+\texttt{+-- common/} & Kiểu dữ liệu bất biến, giao thức cấu trúc, phân giải vùng hình học, đọc và kiểm định JSON. \\
+\texttt{+-- engine/} & Lõi quản lý phiên chơi \texttt{game\_engine.py} và cổng bảo vệ chỉ đọc \texttt{public\_port.py}. \\
+\texttt{+-- logic/} & Ánh xạ biến, bộ mã hóa CNF, đánh giá ngữ nghĩa, bộ giải DPLL và phân loại hệ quả logic. \\
+\texttt{+-- agent/} & Tác tử suy luận không đoán mò \texttt{logic\_agent.py} và kiểm tra tính duy nhất \texttt{uniqueness.py}. \\
+\texttt{+-- gui/} & Bộ điều khiển trung tâm, bộ dịch lời khai Tiếng Việt, máy chủ Web và giao diện Tkinter. \\
+\texttt{+-- puzzles/} & Danh mục \texttt{index.json} và 10 hồ sơ vụ án chuẩn trong thư mục \texttt{examples/}. \\
+\texttt{+-- experiments/} & Kịch bản đo đạc tự động 6 chỉ số thực nghiệm và dữ liệu kết quả. \\
+\texttt{+-- tests/} & Bộ 12 tệp kiểm thử tự động \texttt{pytest} cùng bộ đối chứng chân trị độc lập \texttt{oracles.py}. \\
+\texttt{+-- tools/} & Công cụ chạy nghiệm thu 7 cổng chất lượng tích hợp \texttt{verify\_project.py}. \\
 \end{tabularx}
 \end{center}
 
-Điểm mấu chốt trong kiến trúc hệ thống là sự phân định tuyệt đối giữa hai vai trò thông qua giao thức kiểu cấu trúc~\cite{pep544_protocols}:
+Điểm mấu chốt trong kiến trúc hệ thống là sự phân định rạch ròi giữa hai vai trò thông qua giao thức kiểu cấu trúc~\cite{pep544_protocols}:
 \begin{itemize}
-    \item \textbf{Lõi xử lý trò chơi (\texttt{GameEngine}):} Nắm giữ toàn bộ dữ liệu của câu đố, bao gồm lời giải chân trị ẩn (\texttt{solution}) và nội dung của các gợi ý chưa được lật mở. \texttt{GameEngine} chịu trách nhiệm tiếp nhận phán quyết của người chơi hoặc tác tử kèm thẻ phiên bản \texttt{StateToken}, xác thực tính hợp lệ thông qua hệ quả logic trên cơ sở tri thức hiện hành và cập nhật trạng thái lật thẻ khi phán quyết được chứng minh.
-    \item \textbf{Cổng giao tiếp công khai (\texttt{GamePort} / \texttt{PublicState}):} Đóng vai trò lớp vỏ bọc bảo vệ thông tin ẩn. Tác tử logic hay giao diện hiển thị hoàn toàn không được tiếp cận trực tiếp với \texttt{GameEngine} mà chỉ tương tác thông qua hai phương thức của \texttt{GamePort} là \texttt{get\_public\_state()} và \texttt{submit\_verdict()}. Toàn bộ các ánh xạ bên trong \texttt{PublicState} đều được đóng gói bằng cấu trúc chỉ đọc bất biến (\texttt{FrozenDict}) nhằm loại bỏ triệt để nguy cơ sửa đổi tại chỗ hoặc rò rỉ thông tin ẩn.
+    \item Lõi xử lý trò chơi do lớp \texttt{GameEngine} đảm nhiệm: Nắm giữ toàn bộ dữ liệu câu đố, bao gồm lời giải chân trị ẩn \texttt{solution} và nội dung các gợi ý chưa lật mở. Lớp này tiếp nhận phán quyết từ người chơi hoặc tác tử kèm thẻ phiên bản \texttt{StateToken}, xác thực tính hợp lệ qua hệ quả logic trên cơ sở tri thức hiện hành và cập nhật trạng thái lật thẻ khi phán quyết được chứng minh.
+    \item Cổng giao tiếp công khai \texttt{GamePort} và đối tượng trạng thái \texttt{PublicState}: Đóng vai trò lớp vỏ bọc bảo vệ thông tin ẩn. Tác tử logic và giao diện hiển thị hoàn toàn không được tiếp cận trực tiếp với \texttt{GameEngine}, mà chỉ tương tác qua hai phương thức công khai là \texttt{get\_public\_state} để đọc ảnh chụp hiện hành và \texttt{submit\_verdict} để gửi phán quyết. Mọi ánh xạ bên trong \texttt{PublicState} đều đóng gói bằng cấu trúc chỉ đọc bất biến \texttt{FrozenDict} nhằm loại bỏ nguy cơ sửa đổi tại chỗ hoặc làm rò rỉ dữ liệu ẩn.
 \end{itemize}
 
 \section{Giao diện đồ họa}
