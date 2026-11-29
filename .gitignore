@@ -16,3 +16,10 @@ __pycache__/
 *.fls
 *.fdb_latexmk
 
+# Local LaTeX preview files and compiler cache
+/tmp/
+/output/
+/fonts/
+*.xdv
+*.synctex
+

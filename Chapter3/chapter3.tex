@@ -4,47 +4,52 @@
 \section{Biểu diễn biến mệnh đề và cơ sở tri thức}
 \label{sec:bien-menh-de-kb}
 
-Để áp dụng các kỹ thuật suy luận hình thức vào việc giải quyết trò chơi Griductive, toàn bộ trạng thái của bàn cờ và nội dung các gợi ý được chuyển đổi sang ngôn ngữ của logic mệnh đề. 
+Trạng thái bàn cờ và các gợi ý được biểu diễn bằng logic mệnh đề để phục vụ quá trình suy luận trong trò chơi Griductive.
 
-Xét một bàn cờ kích thước $n \times n$ với $n$ nhận giá trị thuộc tập 3, 4 hoặc 5. Tọa độ của mỗi ô cờ được chuẩn hóa thành cặp chỉ số gồm chỉ số hàng $r$ và chỉ số cột $c$, trong đó cả hai chỉ số đều nhận giá trị nguyên từ 0 đến $n - 1$. Với mỗi vị trí ô cờ $i$ tương ứng với tọa độ $(r, c)$, ta định nghĩa đúng một biến mệnh đề Boole cơ sở ký hiệu là $C_i$. Giá trị chân lý của biến này phản ánh thân phận bí mật của nhân vật tại ô cờ tương ứng:
+Xét bàn cờ kích thước $n\times n$, với $n\in\{3,4,5\}$. Mỗi ô được xác định bởi tọa độ $(r,c)$, trong đó $r,c\in\{0,\ldots,n-1\}$. Với mỗi ô $i$, một biến mệnh đề $C_i$ được sử dụng. Biến $C_i$ nhận giá trị đúng khi nhân vật là Tội phạm và nhận giá trị sai khi nhân vật là Vô tội.
+
+Chỉ số của ô được xác định theo thứ tự hàng bằng ánh xạ
 \[
-C_i = 
-\begin{cases}
-\text{True}, & \text{nếu nhân vật tại ô } i \text{ là Tội phạm}, \\
-\text{False}, & \text{nếu nhân vật tại ô } i \text{ là Vô tội}.
-\end{cases}
+\iota(r,c)=rn+c+1\in I,\qquad I=\{1,\ldots,n^2\}.
 \]
 
-Nhằm bảo đảm tính nhất quán trong toàn bộ quá trình mã hóa và giải toán, ánh xạ từ tọa độ ô cờ sang tập các biến số nguyên dương được thiết lập theo thứ tự ưu tiên hàng trước như sau:
+Ánh xạ $\iota$ là song ánh giữa tập tọa độ bàn cờ và $I$. Các biến phụ được đánh số từ $n^2+1$, tách biệt với các biến thân phận.
+
+Một phép gán đầy đủ được ký hiệu là $\alpha:\{C_i\mid i\in I\}\to\{0,1\}$, trong đó 1 biểu diễn giá trị đúng và 0 biểu diễn giá trị sai. Giá trị của literal $\ell$ theo phép gán $\alpha$ được ký hiệu là $\nu_\alpha(\ell)$:
 \[
-\text{var}(r, c) = r \cdot n + c + 1 \in \{1, 2, \dots, n^2\}
+\nu_\alpha(C_i)=\alpha(C_i),\qquad
+\nu_\alpha(\neg C_i)=1-\alpha(C_i).
+\]
+Với vùng $R\subseteq I$, số Tội phạm theo phép gán $\alpha$ được ký hiệu là
+\[
+N_\alpha(R)=\sum_{i\in R}\alpha(C_i).
+\]
+Các phép đếm được thực hiện trên giá trị 0 hoặc 1 của biến, không thực hiện trực tiếp trên công thức logic.
+
+Tại bước suy luận $t$, tập gợi ý đã công bố được ký hiệu là $G_t$ và tập ô đã biết thân phận được ký hiệu là $I_t\subseteq I$. Với $i\in I_t$, mệnh đề đơn vị $\ell_{t,i}$ được chọn là $C_i$ nếu nhân vật là Tội phạm, hoặc $\neg C_i$ nếu nhân vật là Vô tội. Nếu công thức CNF của gợi ý $g$ được ký hiệu là $F_g$, cơ sở tri thức được xác định bởi
+\[
+KB_t=\left(\bigwedge_{g\in G_t}F_g\right)
+\land\left(\bigwedge_{i\in I_t}\ell_{t,i}\right).
 \]
 
-Hàm ánh xạ trên thiết lập một quan hệ song ánh tất định giữa $n^2$ ô cờ và tập các số nguyên từ 1 đến $n^2$. Đối với các mệnh đề đếm số lượng phức tạp đòi hỏi sử dụng thêm các biến phụ nhằm giảm thiểu số lượng mệnh đề tuyển, các biến phụ này luôn được cấp phát bắt đầu từ chỉ số $n^2 + 1$ trở đi và được phân lập rạch ròi khỏi tập các biến mệnh đề cơ sở.
+Chỉ các gợi ý đã công bố và thân phận đã biết được đưa vào $KB_t$. Thân phận ẩn, gợi ý chưa công bố và các giả định khác không được sử dụng.
 
-Tại mỗi bước suy luận $t$ trong tiến trình trò chơi, cơ sở tri thức công khai ký hiệu là $KB_t$ đại diện cho toàn bộ thông tin hợp thức mà người chơi hoặc tác tử logic được phép tiếp cận. Cơ sở tri thức này được kiến tạo từ hai nguồn dữ kiện chính: tập hợp các mệnh đề chuẩn hội chuyển đổi từ các gợi ý đã được lật mở và tập hợp các mệnh đề đơn vị khẳng định thân phận của các nhân vật đã được chứng minh:
+Tính thỏa được của $KB_t$ được kiểm tra trước khi thân phận của một ô được suy ra. Nếu $KB_t$ không thỏa được, trạng thái mâu thuẫn được thông báo. Nếu $KB_t$ thỏa được, thân phận tại ô $i$ chưa lật được xác định bằng phản chứng:
 \[
-KB_t = \left( \bigwedge_{c \in \text{RevealedClues}_t} \text{CNF}(c) \right) \land \left( \bigwedge_{i \in \text{KnownStatuses}_t} \text{UnitClause}(i, \text{Status}(i)) \right)
-\]
-
-Cơ sở tri thức $KB_t$ phải tuân thủ nghiêm ngặt nguyên tắc bảo toàn thông tin: tuyệt đối không chứa thân phận ẩn của các ô cờ đang úp, không chứa nội dung của các gợi ý chưa được lật, và không chứa bất kỳ giả định bổ sung nào ngoài những dữ kiện đã công bố.
-
-Tiến trình lật thẻ bài được điều phối thông qua giao thức suy luận dựa trên nguyên lý hệ quả logic. Trước tiên, hệ thống kiểm tra tính thỏa được của cơ sở tri thức công khai $KB_t$. Nếu $KB_t$ rơi vào trạng thái không thỏa được, điều đó đồng nghĩa với việc xuất hiện mâu thuẫn trong tập dữ kiện và hệ thống sẽ thông báo trạng thái mâu thuẫn. Khi $KB_t$ thỏa được, với mỗi ô cờ $i$ chưa lật, việc xác định thân phận của nhân vật được thực hiện thông qua phương pháp phản chứng:
-\[
-KB_t \models C_i \iff KB_t \land \neg C_i \text{ không thỏa được}
+KB_t\models C_i\iff KB_t\land\neg C_i\models\bot.
 \]
 \[
-KB_t \models \neg C_i \iff KB_t \land C_i \text{ không thỏa được}
+KB_t\models\neg C_i\iff KB_t\land C_i\models\bot.
 \]
 
-Dựa trên kết quả kiểm tra tính thỏa được của hai công thức trên, trạng thái suy luận của ô cờ $i$ được phân loại cụ thể như sau:
+Ở đây, $\bot$ là hằng sai và $F\models\bot$ biểu thị công thức $F$ không thỏa được. Trạng thái suy luận của ô $i$ được phân loại như sau:
 \begin{itemize}
-    \item Nếu $KB_t \land \neg C_i$ không thỏa được, nhân vật tại $i$ bắt buộc phải là Tội phạm.
-    \item Nếu $KB_t \land C_i$ không thỏa được, nhân vật tại $i$ bắt buộc phải là Vô tội.
-    \item Nếu cả hai công thức $KB_t \land \neg C_i$ và $KB_t \land C_i$ đều thỏa được, thông tin hiện tại chưa đủ để đưa ra kết luận và trạng thái của ô cờ được xác định là Chưa xác định.
+    \item Tội phạm được kết luận nếu $KB_t\models C_i$.
+    \item Vô tội được kết luận nếu $KB_t\models\neg C_i$.
+    \item Chưa xác định được ghi nhận nếu cả $KB_t\land C_i$ và $KB_t\land\neg C_i$ đều thỏa được.
 \end{itemize}
 
-Khi người chơi hoặc tác tử gửi một phán quyết về thân phận của ô cờ $i$, hệ thống sẽ phản hồi theo một trong ba trường hợp: Chấp nhận phán quyết khi và chỉ khi thân phận đó đã được chứng minh bắt buộc từ cơ sở tri thức hiện tại, khi đó thẻ bài được lật mở và gợi ý mới được bổ sung vào $KB_{t+1}$; Từ chối với lý do chưa thể chứng minh khi ô cờ mang trạng thái chưa xác định; và Từ chối với lý do mâu thuẫn khi ô cờ bị suy diễn bắt buộc mang thân phận ngược lại với phán quyết. Trong hai trường hợp từ chối, trạng thái bàn cờ hoàn toàn không thay đổi và thẻ bài vẫn giữ nguyên trạng thái úp nhằm ngăn chặn hành vi đoán mò.
+Phán quyết của người chơi hoặc tác tử chỉ được chấp nhận khi thân phận được đề xuất đã được suy ra từ $KB_t$. Khi đó, ô được lật và gợi ý mới được bổ sung vào $KB_{t+1}$. Phán quyết bị từ chối nếu chưa đủ dữ kiện hoặc nếu thân phận ngược lại đã được suy ra. Trong hai trường hợp này, trạng thái bàn cờ được giữ nguyên.
 
 \section{Ngữ nghĩa các mẫu gợi ý}
 \label{sec:ngu-nghia-goi-y}
@@ -52,207 +57,230 @@ Khi người chơi hoặc tác tử gửi một phán quyết về thân phận 
 \subsection{Các mẫu gợi ý cơ bản}
 \label{subsec:goi-y-co-ban}
 
-Hệ thống hỗ trợ sáu mẫu gợi ý cốt lõi, phản ánh các mối quan hệ logic cơ bản giữa các nhân vật và các vùng hình học trên lưới:
+Sáu mẫu gợi ý cơ bản đã được hỗ trợ. Ngữ nghĩa của từng mẫu được xác định như sau:
 
 \begin{enumerate}
-    \item Gợi ý sự thật đơn lẻ: Xác nhận trực tiếp thân phận của đúng một ô cờ $i$. Biểu thức logic tương ứng là mệnh đề đơn vị $C_i$ nếu nhân vật là Tội phạm, hoặc phủ định $\neg C_i$ nếu nhân vật là Vô tội.
-    \item Gợi ý đồng nhất trạng thái: Xác nhận hai nhân vật tại ô $i$ và ô $j$ có cùng thân phận với nhau, nghĩa là cả hai cùng là Tội phạm hoặc cùng là Vô tội. Mối quan hệ này tương ứng với phép tương đương logic:
+    \item Gợi ý thân phận một ô: Thân phận tại ô $i$ được xác nhận bằng $C_i$ nếu là Tội phạm, hoặc $\neg C_i$ nếu là Vô tội.
+    \item Gợi ý cùng thân phận: Hai nhân vật tại ô $i$ và $j$ được xác nhận có cùng thân phận. Quan hệ này được biểu diễn bằng
     \[
     C_i \leftrightarrow C_j
     \]
-    \item Gợi ý khác biệt trạng thái: Xác nhận hai nhân vật tại ô $i$ và ô $j$ có thân phận đối lập nhau, nghĩa là một người là Tội phạm và người còn lại là Vô tội. Mối quan hệ này tương ứng với phép tuyển loại trừ:
+    \item Gợi ý khác thân phận: Hai nhân vật tại ô $i$ và $j$ được xác nhận có thân phận khác nhau. Quan hệ này được biểu diễn bằng
     \[
     C_i \oplus C_j
     \]
-    \item Gợi ý đếm chính xác số lượng: Khẳng định trong vùng tham chiếu $R$, tổng số lượng tội phạm đúng bằng một số nguyên $k$, với điều kiện $k$ nằm trong đoạn từ 0 đến kích thước của vùng $R$. Biểu thức toán học tương ứng là:
+    \item Gợi ý đếm chính xác: Số Tội phạm trong vùng $R$ được yêu cầu bằng số nguyên $k$, với $0\le k\le |R|$:
     \[
-    \sum_{i \in R} C_i = k
+    N_\alpha(R)=k.
     \]
-    \item Gợi ý đếm số lượng tối thiểu: Khẳng định trong vùng tham chiếu $R$, số lượng tội phạm đạt ít nhất là $k$, tương ứng với bất đẳng thức:
+    \item Gợi ý đếm tối thiểu: Số Tội phạm trong vùng $R$ được yêu cầu ít nhất bằng $k$:
     \[
-    \sum_{i \in R} C_i \ge k
+    N_\alpha(R)\ge k.
     \]
-    \item Gợi ý đếm số lượng tối đa: Khẳng định trong vùng tham chiếu $R$, số lượng tội phạm không vượt quá $k$, tương ứng với bất đẳng thức:
+    \item Gợi ý đếm tối đa: Số Tội phạm trong vùng $R$ được yêu cầu không vượt quá $k$:
     \[
-    \sum_{i \in R} C_i \le k
+    N_\alpha(R)\le k.
     \]
 \end{enumerate}
 
 \subsection{Các mẫu gợi ý mở rộng}
 \label{subsec:goi-y-mo-rong}
 
-Bên cạnh sáu mẫu cốt lõi, đồ án hiện thực thêm hai mẫu gợi ý mở rộng nhằm tăng cường khả năng biểu diễn các ràng buộc phức tạp hơn trong thực tế:
+Hai mẫu gợi ý mở rộng đã được hỗ trợ:
 
 \begin{enumerate}
-    \item Ràng buộc tính chẵn lẻ: Xác định tính chất chẵn lẻ của tổng số tội phạm có mặt trong một vùng tham chiếu $R$. Biểu thức toán học được mô tả thông qua phép toán đồng dư theo mô-đun 2:
+    \item Ràng buộc chẵn lẻ: Tính chẵn lẻ của số Tội phạm trong vùng $R$ được xác định bởi tham số $\varepsilon\in\{0,1\}$:
     \[
-    \left(\sum_{i \in R} C_i\right) \bmod 2 = 
-    \begin{cases}
-    0, & \text{nếu tính chất là Chẵn}, \\
-    1, & \text{nếu tính chất là Lẻ}.
-    \end{cases}
+    N_\alpha(R)\equiv\varepsilon\pmod 2.
     \]
-    \item Ràng buộc so sánh tương đối giữa hai vùng: Thiết lập mối quan hệ định lượng giữa số lượng tội phạm trong vùng bên trái $L$ và vùng bên phải $R$ thông qua một trong năm toán tử so sánh thuộc tập $\{=, <, \le, >, \ge\}$:
+    Giá trị $\varepsilon=0$ được dùng cho gợi ý chẵn và $\varepsilon=1$ được dùng cho gợi ý lẻ.
+    \item Ràng buộc so sánh hai vùng: Số Tội phạm trong hai vùng $L$ và $R$ được so sánh theo quan hệ $\bowtie\in\{=,<,\le,>,\ge\}$:
     \[
-    \sum_{i \in L} C_i \quad \text{op} \quad \sum_{j \in R} C_j
+    N_\alpha(L)\bowtie N_\alpha(R).
     \]
-    Trong trường hợp hai vùng tham chiếu có các ô cờ giao nhau ($L \cap R \ne \emptyset$), các ô thuộc phần giao này được tính độc lập ở cả hai vế theo đúng định nghĩa số học, bảo đảm tính tự nhiên và chính xác của phát biểu logic mà không yêu cầu người tạo câu đố phải khử trùng lặp thủ công.
+    Khi $L\cap R\ne\emptyset$, các ô thuộc phần giao được tính trong cả hai vùng. Ngữ nghĩa của phép so sánh được giữ nguyên khi hai vùng giao nhau.
 \end{enumerate}
 
 \section{Mã hóa sang dạng chuẩn hội (CNF)}
 \label{sec:ma-hoa-cnf}
 
-Bộ mã hóa \texttt{CNFEncoder} nhận gợi ý có cấu trúc, kiểm tra tính hợp lệ rồi chuyển tự động sang CNF~\cite{russell2020aima,hcmus_logic_slides}; không phân tích ngôn ngữ tự nhiên và không viết sẵn công thức riêng cho từng câu đố. Một literal được lưu bằng số nguyên khác 0 có dấu, mệnh đề tuyển là danh sách literal, còn CNF là danh sách các mệnh đề tuyển. Chẳng hạn, \texttt{[[1, 2], [-1]]} biểu diễn $(C_1\lor C_2)\land\neg C_1$. Danh sách CNF rỗng biểu diễn hằng đúng; CNF chứa một mệnh đề rỗng biểu diễn hằng sai.
+Các gợi ý có cấu trúc được chuyển tự động thành công thức dạng chuẩn hội (CNF) để phục vụ suy luận logic~\cite{russell2020aima,hcmus_logic_slides}. Cả tám mẫu ở Mục~\ref{sec:ngu-nghia-goi-y} đã được mã hóa. Trước khi mã hóa, các tham số được kiểm tra theo loại gợi ý, phạm vi ô và kích thước vùng.
 
-Khi sử dụng biến phụ theo phép biến đổi Tseitin~\cite{tseitin1983complexity}, tiêu chí đúng là bảo toàn nghiệm sau khi chiếu về các biến chính. Gọi $F_c(\mathbf C,\mathbf Z)$ là CNF của gợi ý $c$, với $\mathbf C$ là biến thân phận và $\mathbf Z$ là biến phụ. Với mọi phép gán đầy đủ $\alpha$ trên bàn cờ, yêu cầu là:
+Một literal là một biến mệnh đề hoặc phủ định của biến đó. Mệnh đề tuyển được tạo bởi phép tuyển các literal; CNF được tạo bởi phép hội các mệnh đề tuyển. Dạng tổng quát được viết là
 \[
-\operatorname{Semantic}(c,\alpha)=\text{True}
-\iff \exists\beta:\ F_c(\alpha,\beta)=\text{True}.
+F=\bigwedge_{j=1}^{q}D_j,\qquad D_j=\bigvee_{\ell\in\Lambda_j}\ell,
 \]
-Do đó, biến phụ chỉ biểu diễn kết quả tính trung gian; chúng không bổ sung giả định về thân phận nhân vật.
+trong đó $\Lambda_j$ là tập literal của mệnh đề $D_j$. Phép hội rỗng được quy ước bằng $\top$ và phép tuyển rỗng được quy ước bằng $\bot$. Do đó, công thức không có mệnh đề là hằng đúng; công thức chứa mệnh đề rỗng là hằng sai.
 
-\subsection{Dẫn xuất toán học cho gợi ý nhị phân}
+Biến phụ được sử dụng theo phép biến đổi Tseitin~\cite{tseitin1983complexity}. Gọi $\varphi_g(\mathbf C)$ là công thức ngữ nghĩa của gợi ý $g$ và $F_g(\mathbf C,\mathbf Z)$ là CNF tương ứng. Các biến thân phận và biến phụ lần lượt được ký hiệu bởi $\mathbf C$ và $\mathbf Z$. Yêu cầu bảo toàn nghiệm được viết là
+\[
+\varphi_g(\mathbf C)\equiv\exists\mathbf Z\,F_g(\mathbf C,\mathbf Z).
+\]
+Tương đương, với mỗi phép gán $\alpha$ trên các biến thân phận:
+\[
+\alpha\models\varphi_g\iff\exists\beta:\ (\alpha\cup\beta)\models F_g,
+\]
+trong đó $\beta$ là phép gán trên các biến phụ. Các biến phụ chỉ được dùng để biểu diễn kết quả trung gian, không được dùng để bổ sung giả định về thân phận.
+
+\subsection{Mã hóa gợi ý một ô và hai ô}
 \label{subsec:dan-xuat-nhi-phan}
 
-Với gợi ý \texttt{FACT}, thân phận Tội phạm của ô $i$ được mã hóa bằng mệnh đề đơn vị $(C_i)$, còn thân phận Vô tội bằng $(\neg C_i)$. Phép mã hóa cần một mệnh đề và không có biến phụ.
+Với gợi ý \texttt{FACT}, thân phận Tội phạm được mã hóa bằng mệnh đề đơn vị $C_i$; thân phận Vô tội được mã hóa bằng $\neg C_i$. Một mệnh đề được sử dụng và không cần biến phụ.
 
-Đặt $a=C_i$, $b=C_j$. Gợi ý \texttt{SAME} được dẫn xuất từ phép tương đương:
+Với hai ô $i$ và $j$, đặt $a=C_i$ và $b=C_j$. Gợi ý \texttt{SAME} được mã hóa bằng hai mệnh đề:
+\begin{align*}
+(a\leftrightarrow b)&\equiv\bigl((a\rightarrow b)\land(b\rightarrow a)\bigr)\\
+&\equiv\bigl((\neg a\lor b)\land(a\lor\neg b)\bigr).
+\end{align*}
+Hai phép gán có $(\alpha(a),\alpha(b))=(1,0)$ hoặc $(\alpha(a),\alpha(b))=(0,1)$ bị loại. Chỉ hai phép gán có cùng giá trị được giữ lại. Gợi ý \texttt{DIFFERENT} được mã hóa bằng phép tuyển loại trừ:
 \[
-a\leftrightarrow b
-\equiv(a\rightarrow b)\land(b\rightarrow a)
-\equiv(\neg a\lor b)\land(a\lor\neg b).
+(a\oplus b)\equiv\bigl((a\lor b)\land(\neg a\lor\neg b)\bigr).
 \]
-Hai mệnh đề lần lượt loại các phép gán $(a,b)=(1,0)$ và $(0,1)$, chỉ giữ lại hai trạng thái bằng nhau. Ngược lại, gợi ý \texttt{DIFFERENT} dùng phép tuyển loại trừ:
-\[
-a\oplus b\equiv(a\lor b)\land(\neg a\lor\neg b).
-\]
-Mệnh đề đầu cấm hai ô cùng Vô tội, mệnh đề sau cấm hai ô cùng Tội phạm. Trên bảng $3\times3$, \texttt{SAME(A1,B1)} cho \texttt{[[-1,2],[1,-2]]}, còn \texttt{DIFFERENT(A1,B1)} cho \texttt{[[1,2],[-1,-2]]}. Cả hai đều cần đúng hai mệnh đề, không có biến phụ.
+Trường hợp cả hai ô Vô tội bị loại bởi mệnh đề thứ nhất; trường hợp cả hai ô Tội phạm bị loại bởi mệnh đề thứ hai. Hai mẫu \texttt{SAME} và \texttt{DIFFERENT} đều được mã hóa bằng hai mệnh đề và không cần biến phụ.
 
-\subsection{Dẫn xuất toán học cho gợi ý đếm số lượng}
+\subsection{Mã hóa gợi ý đếm số lượng}
 \label{subsec:dan-xuat-dem-so-luong}
 
-Với vùng gồm $m$ ô, gọi $x_1,\ldots,x_m$ là các biến tương ứng, được hiểu là 0 hoặc 1 khi tính tổng. Ba gợi ý \texttt{AT\_LEAST}, \texttt{AT\_MOST}, \texttt{EXACTLY} lần lượt đặt ràng buộc $\sum x_i\ge k$, $\sum x_i\le k$, $\sum x_i=k$. Đầu vào hợp lệ yêu cầu $k$ nguyên, không phải Boolean, và $0\le k\le m$.
+Với vùng gồm $m$ ô, các biến tương ứng được ký hiệu là $x_1,\ldots,x_m$. Ba mẫu đếm được xác định bởi tham số nguyên $k$, với $0\le k\le m$.
 
-Thay vì liệt kê các tổ hợp ô dễ gây bùng nổ tổ hợp, bộ mã hóa xây mạch đếm ngưỡng tuần tự (\textit{Sequential Counter})~\cite{sinz2005towards,warners1998compact} bằng quy hoạch động. Đặt $S(i,j)$ là phát biểu ``trong $i$ literal đầu có ít nhất $j$ literal đúng''. Ta có:
+Ràng buộc đếm được mã hóa bằng mạch đếm ngưỡng tuần tự (\textit{Sequential Counter}) theo quy hoạch động~\cite{sinz2005towards,warners1998compact}. Ký hiệu $S_{i,j}$ được dùng cho công thức ngưỡng trên các biến đầu vào, không phải biến phụ. Ngữ nghĩa được xác định bởi
 \[
-S(i,0)=\text{True},\qquad S(0,j)=\text{False}\quad(j>0),
+\alpha\models S_{i,j}\iff\sum_{h=1}^{i}\nu_\alpha(x_h)\ge j.
 \]
-\[
-S(i,j)\leftrightarrow S(i-1,j)\lor\bigl(x_i\land S(i-1,j-1)\bigr).
-\]
-Truy hồi chia thành hai khả năng: tiền tố đã có đủ $j$ literal đúng, hoặc literal mới đúng và tiền tố có ít nhất $j-1$ literal đúng.
-
-Các cổng trung gian được mã hóa theo kiểu Tseitin bằng tương đương hai chiều. Cụ thể:
+Các điều kiện biên và công thức truy hồi được xác định như sau:
 \begin{align*}
-z\leftrightarrow(a\land b)&\equiv
+S_{i,0}&\equiv\top &&(0\le i\le m),\\
+S_{0,j}&\equiv\bot &&(j>0),\\
+S_{i,j}&\equiv\bot &&(j>i).
+\end{align*}
+Với $1\le j\le i\le m$, công thức truy hồi được viết là
+\[
+S_{i,j}\equiv S_{i-1,j}\lor(x_i\land S_{i-1,j-1}).
+\]
+Điều kiện ngưỡng được thỏa khi đã có ít nhất $j$ literal đúng trong $i-1$ vị trí đầu, hoặc khi $x_i$ đúng và đã có ít nhất $j-1$ literal đúng trong các vị trí trước.
+
+Khi chuyển sang CNF, mỗi cổng chưa được rút gọn được biểu diễn bởi một biến phụ mới $z$. Quan hệ giữa biến phụ và các literal đầu vào $a,b$ được mã hóa bằng tương đương hai chiều:
+\begin{align*}
+\bigl(z\leftrightarrow(a\land b)\bigr)&\equiv
 (\neg z\lor a)\land(\neg z\lor b)\land(z\lor\neg a\lor\neg b),\\
-z\leftrightarrow(a\lor b)&\equiv
+\bigl(z\leftrightarrow(a\lor b)\bigr)&\equiv
 (z\lor\neg a)\land(z\lor\neg b)\land(\neg z\lor a\lor b).
 \end{align*}
-Vì vậy, khi đầu vào đã cố định thì giá trị biến phụ cũng được xác định. Sau khi dựng mạch, bộ mã hóa ép đầu ra bằng mệnh đề đơn vị:
-\[
-\begin{array}{ll}
-\texttt{AT\_LEAST}(R,k): & S(m,k),\\
-\texttt{AT\_MOST}(R,k): & \neg S(m,k+1),\\
-\texttt{EXACTLY}(R,k): & S(m,k)\land\neg S(m,k+1).
-\end{array}
-\]
-Nội bộ mạch quy ước ngưỡng không dương là hằng đúng, ngưỡng vượt $m$ là hằng sai. Nhờ đó, \texttt{AT\_LEAST}(0) và \texttt{AT\_MOST}($m$) không áp đặt thêm điều kiện; \texttt{EXACTLY}(0) và \texttt{EXACTLY}($m$) lần lượt buộc mọi ô Vô tội và mọi ô Tội phạm.
+Ba ràng buộc đếm được biểu diễn trên các biến đầu vào bởi
+\begin{align*}
+\left(\sum_{h=1}^{m}\nu_\alpha(x_h)\ge k\right)&\iff\alpha\models S_{m,k},\\
+\left(\sum_{h=1}^{m}\nu_\alpha(x_h)\le k\right)&\iff\alpha\models\neg S_{m,k+1},\\
+\left(\sum_{h=1}^{m}\nu_\alpha(x_h)=k\right)&\iff\alpha\models\bigl(S_{m,k}\land\neg S_{m,k+1}\bigr).
+\end{align*}
+Trong CNF, mệnh đề đơn vị được thêm trên literal đại diện cho mỗi điều kiện đầu ra; các trường hợp hằng được rút gọn. Phép gán $\alpha$ chỉ được dùng để đánh giá công thức ngưỡng; các biến phụ được đánh giá bằng phép gán mở rộng $\alpha\cup\beta$ thỏa các mệnh đề định nghĩa cổng. Với $k=0$, yêu cầu đếm tối thiểu luôn đúng và yêu cầu đếm chính xác buộc mọi ô Vô tội. Với $k=m$, yêu cầu đếm tối đa luôn đúng và yêu cầu đếm chính xác buộc mọi ô Tội phạm.
 
-Ví dụ, ``đúng một Tội phạm trong A1, B1'' có dạng trực tiếp $(a\lor b)\land(\neg a\lor\neg b)$. Với cách dựng mạch hiện tại trên bảng $3\times3$, hai ngưỡng được xây riêng:
-\[
-u_{10}\leftrightarrow(a\lor b),\quad
-u_{11}\leftrightarrow(a\lor b),\quad
-u_{12}\leftrightarrow(b\land a),\quad
-u_{10}\land\neg u_{12}.
-\]
-Ba cổng sinh chín mệnh đề, cộng hai mệnh đề ép đầu ra thành 11 mệnh đề và ba biến phụ. Tuy lớn hơn dạng trực tiếp, công thức vẫn chỉ chấp nhận $(a,b)=(1,0)$ hoặc $(0,1)$ sau khi chiếu nghiệm.
+Ví dụ, đặt $a=C_{\mathrm{A1}}$ và $b=C_{\mathrm{B1}}$. Gợi ý ``đúng một Tội phạm trong A1, B1'' được mã hóa qua hai ngưỡng:
+\begin{align*}
+S_{2,1}&\equiv a\lor b,\\
+S_{2,2}&\equiv a\land b.
+\end{align*}
+Điều kiện đầu ra là $S_{2,1}\land\neg S_{2,2}$. Sau khi các biến phụ được loại bằng phép lượng hóa tồn tại, công thức tương đương $(a\lor b)\land(\neg a\lor\neg b)$. Chỉ các phép gán có $(\alpha(a),\alpha(b))\in\{(1,0),(0,1)\}$ được chấp nhận. Với vùng nhỏ, nhiều mệnh đề hơn có thể được tạo so với công thức trực tiếp; cùng một cách dựng được áp dụng cho các vùng lớn và các ngưỡng khác nhau.
 
-Một mạch ngưỡng $q$, với $1\le q\le m$, cần $O(mq)$ cổng, mệnh đề và thời gian dựng; lưu hai hàng quy hoạch động cần $O(q)$ bộ nhớ ngoài phần đầu ra. Hai mạch của \texttt{EXACTLY} chưa chia sẻ cổng, có chặn trên $O(m^2)$. Tính đúng của bộ đếm được chứng minh quy nạp theo $i$: điều kiện cơ sở đúng với tiền tố rỗng, còn truy hồi bảo toàn nghĩa ``ít nhất $j$'' ở mỗi bước.
+Với ngưỡng $q$ thỏa $1\le q\le m$, số cổng, số mệnh đề và thời gian dựng được chặn bởi $O(mq)$. Hai hàng quy hoạch động được lưu với bộ nhớ $O(q)$, chưa tính công thức đầu ra. Với \texttt{EXACTLY}, hai mạch ngưỡng được dựng riêng và chưa được chia sẻ cổng. Chi phí được chặn bởi $O(m(k+1))$, với chặn trên $O(m^2)$. Tính đúng của bộ đếm được chứng minh bằng quy nạp theo $i$, dựa trên các điều kiện biên và công thức truy hồi.
 
 \subsection{Mã hóa các gợi ý mở rộng và quản lý biến phụ}
 \label{subsec:ma-hoa-mo-rong-bien-phu}
 
-\paragraph{Ràng buộc chẵn/lẻ.}
-Gợi ý \texttt{PARITY} được mã hóa bằng chuỗi XOR $p=x_1\oplus\cdots\oplus x_m$. Mỗi cổng $z\leftrightarrow(a\oplus b)$ tương đương:
+\paragraph{Ràng buộc chẵn lẻ.}
+Gợi ý \texttt{PARITY} được mã hóa bằng một chuỗi cổng XOR. Đầu ra $p$ được xác định bởi
+\[
+p\leftrightarrow\bigoplus_{h=1}^{m}x_h.
+\]
+Mỗi cổng XOR hai đầu vào được mã hóa bằng bốn mệnh đề:
 \[
 \begin{aligned}
-&(a\lor b\lor\neg z)\land(\neg a\lor\neg b\lor\neg z)\\
+\bigl(z\leftrightarrow(a\oplus b)\bigr)\equiv{}&
+(a\lor b\lor\neg z)\land(\neg a\lor\neg b\lor\neg z)\\
 &\land(a\lor\neg b\lor z)\land(\neg a\lor b\lor z).
 \end{aligned}
 \]
-Mệnh đề cuối ép $p$ đúng nếu số Tội phạm lẻ, hoặc ép $p$ sai nếu số Tội phạm chẵn. Với vùng hợp lệ không rỗng gồm $m$ ô, cần $m-1$ biến phụ và $4(m-1)+1$ mệnh đề. Ví dụ, gợi ý lẻ trên hàng A1, B1, C1 dùng hai cổng XOR và một mệnh đề ép đầu ra, tổng cộng hai biến phụ và chín mệnh đề; số Tội phạm được phép là 1 hoặc 3.
+Với gợi ý lẻ, mệnh đề đơn vị $p$ được thêm vào công thức; với gợi ý chẵn, mệnh đề $\neg p$ được thêm vào. Với $m\ge1$, chuỗi được dựng bằng $m-1$ cổng XOR, tương ứng $m-1$ biến phụ và $4(m-1)+1$ mệnh đề. Khi $m=1$, literal đầu vào được dùng trực tiếp làm đầu ra và không cần biến phụ.
+
+Ví dụ, với gợi ý lẻ trên ba ô A1, B1, C1, hai cổng XOR và một mệnh đề đơn vị được sử dụng. Tổng cộng hai biến phụ và chín mệnh đề được tạo. Các phép gán có một hoặc ba Tội phạm được chấp nhận.
 
 \paragraph{So sánh hai vùng.}
-Để mã hóa \texttt{COMPARE}, đặt $A=L\setminus R$, $B=R\setminus L$, $t=|B|$. Các ô giao nhau đóng góp bằng nhau ở hai vế nên triệt tiêu trong hiệu:
+Với gợi ý \texttt{COMPARE}, đặt $A=L\setminus R$, $B=R\setminus L$ và $t=|B|$. Phần giao được triệt tiêu trong hiệu số Tội phạm của hai vùng:
+\begin{align*}
+N_\alpha(L)-N_\alpha(R)
+&=\sum_{i\in A}\alpha(C_i)-\sum_{j\in B}\alpha(C_j)\\
+&=\sum_{i\in A}\nu_\alpha(C_i)+\sum_{j\in B}\nu_\alpha(\neg C_j)-t.
+\end{align*}
+Đặt
 \[
-\operatorname{count}(L)-\operatorname{count}(R)
-=\sum_{i\in A}C_i+\sum_{j\in B}(1-C_j)-t.
+T_\alpha=\sum_{i\in A}\nu_\alpha(C_i)+\sum_{j\in B}\nu_\alpha(\neg C_j).
 \]
-Đặt $T=\sum_{i\in A}C_i+\sum_{j\in B}\neg C_j$, trong đó mỗi literal được tính theo giá trị chân trị 0 hoặc 1. Ràng buộc gốc trở thành $T\operatorname{op}t$, cho phép tái sử dụng bộ đếm trên literal có dấu:
+Các phép so sánh được chuyển thành ràng buộc đếm nguyên:
+\begin{align*}
+N_\alpha(L)=N_\alpha(R)&\iff T_\alpha=t,\\
+N_\alpha(L)<N_\alpha(R)&\iff T_\alpha\le t-1,\\
+N_\alpha(L)\le N_\alpha(R)&\iff T_\alpha\le t,\\
+N_\alpha(L)>N_\alpha(R)&\iff T_\alpha\ge t+1,\\
+N_\alpha(L)\ge N_\alpha(R)&\iff T_\alpha\ge t.
+\end{align*}
+Sau phép biến đổi, mạch đếm ngưỡng được áp dụng cho tập literal
 \[
-\begin{array}{c|ccccc}
-\operatorname{op} & = & < & \le & > & \ge\\ \hline
-\text{Điều kiện} & T=t & T\le t-1 & T\le t & T\ge t+1 & T\ge t
-\end{array}
+\{C_i\mid i\in A\}\cup\{\neg C_j\mid j\in B\}.
 \]
-Phạm vi triển khai của \texttt{CompareOp} hiện gồm năm phép trên; phép khác nhau ($\ne$) chưa được hỗ trợ trực tiếp. Khi $L=R$, hiệu luôn bằng 0: các phép $=,\le,\ge$ trở thành hằng đúng, còn $<,>$ trở thành hằng sai.
+Cả năm quan hệ so sánh đã được hỗ trợ; quan hệ $\ne$ chưa được mã hóa trực tiếp. Khi $L=R$, hiệu được xác định bằng 0. Các quan hệ $=,\le,\ge$ được mã hóa thành $\top$; các quan hệ $<,>$ được mã hóa thành $\bot$.
 
 Ví dụ, ``hàng 1 nhiều Tội phạm hơn cột B'' trên bảng $3\times3$ được chuyển thành:
 \[
-C_{A1}+C_{C1}+\neg C_{B2}+\neg C_{B3}\ge3.
+\alpha(C_{\mathrm{A1}})+\alpha(C_{\mathrm{C1}})
++\bigl(1-\alpha(C_{\mathrm{B2}})\bigr)
++\bigl(1-\alpha(C_{\mathrm{B3}})\bigr)\ge3.
 \]
-Ô B1 được triệt tiêu ở cả hai vế. Bộ mã hóa dựng ngưỡng 3 trên danh sách literal \texttt{[1,3,-5,-8]}, sinh 11 biến phụ và 34 mệnh đề khi mã hóa riêng gợi ý này. Cách biến đổi giữ nguyên ngữ nghĩa đếm hai vùng, kể cả khi chúng giao nhau.
+Ô B1 được triệt tiêu ở hai vế. Điều kiện còn lại được mã hóa bằng ngưỡng 3 trên bốn literal $C_{\mathrm{A1}}$, $C_{\mathrm{C1}}$, $\neg C_{\mathrm{B2}}$ và $\neg C_{\mathrm{B3}}$. Ngữ nghĩa của phép so sánh được giữ nguyên; số đầu vào của mạch được giảm khi hai vùng có phần giao.
 
-\paragraph{Quản lý biến và dựng cơ sở tri thức.}
-Lớp \texttt{VarMap} thực hiện ánh xạ thuận/ngược theo quy ước ở Mục~\ref{sec:bien-menh-de-kb}. Các biến phụ được cấp tăng dần từ $n^2+1$, không trùng giữa các gợi ý trong cùng lượt dựng. Hàm \texttt{build\_kb()} kiểm tra gợi ý, từ chối ID trùng, chuẩn bị các mệnh đề đơn vị theo thứ tự biến chính, đặt lại bộ cấp biến phụ một lần rồi ghép CNF của toàn bộ gợi ý với các mệnh đề đơn vị. Với cùng thứ tự gợi ý và trạng thái đã biết, kết quả dựng lại là xác định. Không ghép CNF cũ với CNF mới sau khi đặt lại bộ cấp biến phụ vì có thể trùng ID.
+\paragraph{Quản lý biến và xây dựng cơ sở tri thức.}
+Các biến thân phận được đánh số theo ánh xạ ở Mục~\ref{sec:bien-menh-de-kb}. Mỗi gợi ý được cấp một tập biến phụ riêng, với các chỉ số tăng dần từ $n^2+1$. Nhờ đó, các mạch được kết hợp mà không bị trùng biến phụ.
 
-Trước khi cấp biến cho cổng AND/OR, bộ mã hóa rút gọn hằng, đầu vào trùng và đầu vào đối nhau. Khi ghi mệnh đề, literal trùng được gộp và mệnh đề hằng đúng bị bỏ. Kết quả \texttt{KnowledgeBase} lưu các mệnh đề bằng tuple lồng nhau cùng số biến chính, biến phụ và số mệnh đề; ảnh chụp cũ không đổi khi encoder được dùng lại. Ngay cả KB rỗng vẫn ghi nhận đủ $n^2$ biến chính.
+Trước khi cơ sở tri thức được dựng, tính hợp lệ và định danh của các gợi ý được kiểm tra. Các gợi ý trùng định danh bị từ chối. CNF của từng gợi ý được kết hợp với các mệnh đề đơn vị của thân phận đã biết. Với cùng thứ tự gợi ý và cùng trạng thái đã biết, cùng một kết quả được tạo. Mỗi lần dựng lại, chỉ số biến phụ được quản lý thống nhất cho toàn bộ các gợi ý.
 
-Đầu vào dựng KB chỉ lấy từ gợi ý đã lộ và trạng thái đã biết trong \texttt{PublicState}; bộ mã hóa không nhận lời giải ẩn hay trực tiếp truy cập \texttt{GameEngine}. Ví dụ, trạng thái khởi tạo của câu đố chuỗi chỉ biết A1 Vô tội và gợi ý công khai xác nhận B1 Tội phạm, nên KB là \texttt{((2,),(-1,))}. Tầng gọi chịu trách nhiệm bảo đảm nguồn dữ liệu công khai; bộ mã hóa chỉ kiểm tra cấu trúc gợi ý, không tự xác định gợi ý đã lộ hay chưa.
+Các cổng hội và tuyển được rút gọn khi đầu vào là hằng, bị trùng hoặc gồm hai literal đối nhau. Trong mỗi mệnh đề, literal trùng được gộp và mệnh đề luôn đúng được loại bỏ. Kết quả được lưu dưới dạng bất biến, kèm số biến chính, số biến phụ và số mệnh đề. Kết quả của một lần mã hóa không bị thay đổi bởi các lần mã hóa tiếp theo. Khi chưa có ràng buộc, đủ $n^2$ biến thân phận vẫn được ghi nhận.
 
-Do mỗi mạch dùng vùng biến phụ riêng và các cổng được định nghĩa hai chiều, một phép gán thỏa mọi gợi ý luôn mở rộng được thành mô hình của KB; ngược lại, mọi mô hình KB khi chiếu về biến chính đều thỏa các gợi ý và trạng thái đã biết. Bước dựng KB chưa kiểm tra tính nhất quán: việc phát hiện UNSAT và suy diễn hệ quả logic được thực hiện ở Chương~\ref{chap:cac-thuat-toan}. Bảng~\ref{tab:cnf-complexity} tổng hợp chi phí biến phụ và mệnh đề CNF sinh ra theo từng mẫu gợi ý trên vùng kích thước $m = |R|$.
+Chỉ gợi ý đã công bố và thân phận đã biết được dùng làm đầu vào. Ví dụ, nếu A1 được xác nhận Vô tội và B1 được xác nhận Tội phạm thì cơ sở tri thức tương ứng là
+\[
+KB=\neg C_{\mathrm{A1}}\land C_{\mathrm{B1}}.
+\]
+Việc chọn dữ kiện công khai được thực hiện khi trạng thái trò chơi được quản lý. Các gợi ý được cung cấp sau đó được kiểm tra và chuyển đổi bởi bộ mã hóa.
+
+Do các tập biến phụ không giao nhau và các cổng được định nghĩa bằng tương đương hai chiều, tính bảo toàn nghiệm được giữ khi các gợi ý được kết hợp. Tính thỏa được của cơ sở tri thức được kiểm tra ở bước giải SAT, như trình bày ở Chương~\ref{chap:cac-thuat-toan}. Chi phí biểu diễn của từng mẫu được tổng hợp trong Bảng~\ref{tab:cnf-complexity}.
 
 \begin{table}[H]
 \centering
 \small
 \renewcommand{\arraystretch}{1.28}
-\caption{Tổng hợp chi phí biến phụ và số mệnh đề CNF theo từng mẫu gợi ý trong \texttt{CNFEncoder}.}
+\caption{Chi phí biến phụ và số mệnh đề của các mẫu gợi ý.}
 \label{tab:cnf-complexity}
 \begin{tabularx}{\textwidth}{|l|c|c|X|}
 \hline
 \rowcolor{gray!15}
-\textbf{Mẫu gợi ý} & \textbf{Biến phụ} & \textbf{Số mệnh đề CNF} & \textbf{Ghi chú cơ chế mã hóa} \\ \hline
-\texttt{FACT}$(i, s)$ & $0$ & $1$ & Mệnh đề đơn vị $(C_i)$ hoặc $(\neg C_i)$. \\ \hline
-\texttt{SAME}$(i, j)$ & $0$ & $2$ & Tương đương logic $(\neg C_i \lor C_j) \land (C_i \lor \neg C_j)$. \\ \hline
-\texttt{DIFFERENT}$(i, j)$ & $0$ & $2$ & Tuyển loại trừ $(C_i \lor C_j) \land (\neg C_i \lor \neg C_j)$. \\ \hline
-\texttt{AT\_LEAST}$(R, k)$ & $O(m \cdot k)$ & $O(m \cdot k)$ & Mạch ngưỡng quy hoạch động $S(m, k)$ với cổng Tseitin ($0 < k \le m$). \\ \hline
-\texttt{AT\_MOST}$(R, k)$ & $O(m \cdot (k+1))$ & $O(m \cdot (k+1))$ & Mạch phủ định ngưỡng $\neg S(m, k+1)$ ($0 \le k < m$). \\ \hline
-\texttt{EXACTLY}$(R, k)$ & $O(m \cdot k)$ & $O(m \cdot k)$ & Kết hợp hai mạch $S(m, k) \land \neg S(m, k+1)$, chặn trên $O(m^2)$. \\ \hline
-\texttt{PARITY}$(R, p)$ & $m - 1$ & $4(m - 1) + 1$ & Chuỗi $m - 1$ cổng XOR hai đầu vào nối tiếp và 1 mệnh đề ép chẵn/lẻ. \\ \hline
-\texttt{COMPARE}$(L, R, \text{op})$ & $O(d \cdot t)$ & $O(d \cdot t)$ & Triệt tiêu $L \cap R$, quy về đếm ngưỡng trên $d = |L \triangle R|$ literal có dấu. \\ \hline
+\textbf{Mẫu gợi ý} & \textbf{Biến phụ} & \textbf{Số mệnh đề} & \textbf{Cách mã hóa} \\ \hline
+\texttt{FACT} & $0$ & $1$ & Một mệnh đề đơn vị. \\ \hline
+\texttt{SAME} & $0$ & $2$ & Tương đương logic. \\ \hline
+\texttt{DIFFERENT} & $0$ & $2$ & Tuyển loại trừ. \\ \hline
+\texttt{AT\_LEAST} & $O(mk)$ & $O(mk)$ & Ngưỡng $S_{m,k}$, với $1\le k\le m$. \\ \hline
+\texttt{AT\_MOST} & $O(m(k+1))$ & $O(m(k+1))$ & Phủ định ngưỡng $S_{m,k+1}$, với $0\le k<m$. \\ \hline
+\texttt{EXACTLY} & $O(m(k+1))$ & $O(m(k+1))$ & Hai ngưỡng $S_{m,k}$ và $S_{m,k+1}$; chặn trên $O(m^2)$. \\ \hline
+\texttt{PARITY} & $m-1$ & $4(m-1)+1$ & Chuỗi XOR và một mệnh đề đơn vị. \\ \hline
+\texttt{COMPARE} & $O(d^2)$ & $O(d^2)$ & Mạch đếm sau khi phần giao được triệt tiêu. \\ \hline
 \end{tabularx}
 \end{table}
+Trong bảng, $m=|R|$ đối với gợi ý trên một vùng và $d=|L\triangle R|$ đối với gợi ý so sánh. Chi phí của \texttt{COMPARE} là chặn trên; các trường hợp hằng được rút gọn trước khi mạch được dựng.
 
 \section{Đánh giá ngữ nghĩa trực tiếp}
 \label{sec:danh-gia-ngu-nghia-truc-tiep}
 
-Lớp \texttt{SemanticEvaluator} đánh giá gợi ý trực tiếp trên một phép gán đầy đủ cho đúng $n^2$ ô. Mỗi giá trị phải có kiểu Boolean; phép gán thiếu/thừa ô hoặc dùng số nguyên, enum thân phận thay Boolean bị từ chối. Phương thức \texttt{evaluate(clue, assignment)} không gọi bộ mã hóa hay bộ giải SAT:
+Một gợi ý được đánh giá trực tiếp trên phép gán đầy đủ $\alpha$ cho $n^2$ biến thân phận. Các phép gán thiếu ô, thừa ô hoặc có giá trị không hợp lệ bị từ chối. Kết quả được xác định theo ngữ nghĩa của từng mẫu, độc lập với bộ mã hóa CNF và bộ giải SAT:
 \begin{itemize}
-    \item \texttt{FACT}, \texttt{SAME}, \texttt{DIFFERENT}: so sánh trực tiếp các giá trị Boolean.
-    \item \texttt{EXACTLY}, \texttt{AT\_LEAST}, \texttt{AT\_MOST}: đếm số giá trị đúng trong vùng rồi so sánh với $k$.
-    \item \texttt{PARITY}: lấy tổng theo mô-đun 2; \texttt{COMPARE}: đếm riêng từng vùng rồi áp dụng một trong năm phép so sánh đã nêu.
+    \item Với \texttt{FACT}, \texttt{SAME} và \texttt{DIFFERENT}, giá trị chân lý của các biến được kiểm tra trực tiếp.
+    \item Với \texttt{EXACTLY}, \texttt{AT\_LEAST} và \texttt{AT\_MOST}, số Tội phạm trong vùng được đếm rồi so sánh với $k$.
+    \item Với \texttt{PARITY}, tính chẵn lẻ của số Tội phạm được kiểm tra.
+    \item Với \texttt{COMPARE}, số Tội phạm được đếm riêng trong từng vùng rồi được so sánh theo quan hệ đã cho.
 \end{itemize}
-Chẳng hạn, A1 và C1 là Tội phạm, B1 là Vô tội thì gợi ý ``đúng hai Tội phạm trên hàng 1'' đúng, còn gợi ý ``số Tội phạm trên hàng 1 là lẻ'' sai. Với hai vùng giao nhau, evaluator đếm trực tiếp từng vùng, trong khi encoder triệt tiêu giao bằng đại số; hai cách tính phải cho cùng kết quả. Tính độc lập ở đây nằm ở cách đánh giá ngữ nghĩa so với cách dựng CNF; hai thành phần vẫn dùng chung kiểu dữ liệu, kiểm định và tiện ích phân giải vùng.
-
-\paragraph{Phương pháp kiểm chứng.}
-Bộ kiểm thử \texttt{test\_encoder\_acceptance.py} đối chiếu ba hướng: oracle ngữ nghĩa trực tiếp, vét cạn mô hình CNF ở ca nhỏ rồi chiếu về biến chính, và lan truyền đơn vị khi cố định toàn bộ biến chính ở mạch lớn. Cách thứ ba dựa trên các cổng tương đương không chu trình: đầu vào cố định sẽ xác định lần lượt đầu ra. Nếu còn mệnh đề chưa quyết định mà không còn mệnh đề đơn vị, kiểm thử báo lỗi; đây không phải bộ giải SAT tổng quát.
-
-Mười một nhóm B01--B11 bao phủ ánh xạ biến, tám mẫu gợi ý, các ngưỡng đếm biên, vùng giao/trùng/rời, phép chiếu nghiệm, tính độc lập của ảnh chụp KB, chống trùng biến phụ, từ chối dữ liệu sai và ranh giới thông tin công khai. Trên bảng $3\times3$, các gợi ý được chọn được kiểm tra đủ $2^9=512$ phép gán; trên mỗi kích thước $4\times4$ và $5\times5$, kiểm tra hai phép gán biên và 20 phép gán giả ngẫu nhiên với seed 2026. Phạm vi này không đồng nghĩa vét cạn mọi gợi ý hoặc mọi phép gán của bảng lớn.
-
-Theo kết quả nghiệm thu ngày 05/11/2026 được ghi trong tài liệu phần B, cổng G-B đạt 11/11 nhóm kiểm tra. Đây là kết quả riêng của mô-đun mã hóa, không thay thế đánh giá bộ giải và tác tử ở Chương~\ref{chap:thuc-nghiem-danh-gia}. Có thể chạy lại bằng lệnh sau từ thư mục \texttt{Source} của mã nguồn:
-\begin{verbatim}
-python -m pytest tests/test_encoder_acceptance.py -v
-\end{verbatim}
-
-Các giới hạn chính là hai ngưỡng của \texttt{EXACTLY} chưa chia sẻ cổng, chưa có bộ nhớ đệm gợi ý hay lựa chọn mã hóa theo kích thước vùng. Kiểm thử ở bảng lớn chỉ lấy mẫu; lỗi chung trong tiện ích vùng cần được kiểm tra bổ sung ở tầng nền tảng. Số biến và mệnh đề phản ánh chi phí biểu diễn, không trực tiếp chứng minh thời gian giải SAT hoặc hiệu năng giải toàn bộ câu đố.
+Ví dụ, khi A1 và C1 là Tội phạm, B1 là Vô tội, gợi ý ``đúng hai Tội phạm trên hàng 1'' được đánh giá là đúng; gợi ý ``số Tội phạm trên hàng 1 là lẻ'' được đánh giá là sai. Với hai vùng giao nhau, số Tội phạm được đếm riêng trong từng vùng khi ngữ nghĩa được đánh giá. Trong CNF, phần giao được triệt tiêu bằng phép biến đổi đại số. Kết quả của hai cách tính được yêu cầu trùng nhau. Các quy ước về ô và vùng được dùng thống nhất trong cả hai cách.

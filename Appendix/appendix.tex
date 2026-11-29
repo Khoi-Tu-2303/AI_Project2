@@ -1,82 +1,78 @@
-\chapter{Phụ lục: Sử dụng Trí tuệ Nhân tạo và Kiểm chứng}
+\chapter{Phụ lục: Sử dụng AI trong thiết kế giao diện}
 \label{chap:phu-luc}
 
-Thực hiện đúng yêu cầu minh bạch học thuật tại Mục 4.6 của đề bài~\cite{csc14003_project2}, phụ lục này ghi nhận trung thực mục đích sử dụng các công cụ Trí tuệ nhân tạo tạo sinh (\textit{Generative AI / Large Language Models}), nhật ký các câu lệnh (\textit{prompts}) tiêu biểu đã sử dụng trong quá trình phát triển hệ thống \textbf{Griductive Solver}, cùng quy trình kiểm chứng độc lập của các thành viên trong nhóm.
+Theo yêu cầu trình bày việc sử dụng AI trong đồ án~\cite{csc14003_project2}, phụ lục này mô tả phạm vi hỗ trợ thiết kế giao diện và cách kiểm tra kết quả. Các yêu cầu gửi cho công cụ AI được tổng hợp theo từng hạng mục giao diện, thay vì trình bày dưới dạng bản ghi hội thoại.
 
-\section{Mục đích và nguyên tắc sử dụng công cụ AI}
+\section{Mục đích sử dụng công cụ AI}
 \label{sec:muc-dich-su-dung-ai}
 
-Trong quá trình thực hiện đồ án, nhóm sử dụng trợ lý lập trình AI (Gemini / Antigravity) với vai trò công cụ hỗ trợ kỹ thuật phần mềm dưới sự giám sát trực tiếp của các thành viên, tập trung vào bốn phạm vi cụ thể:
+Trợ lý AI (Gemini / Antigravity) được sử dụng để hỗ trợ thiết kế giao diện Web của \textbf{Griductive Solver}. Nội dung hỗ trợ được giới hạn trong các hạng mục sau:
 \begin{enumerate}
-    \item \textbf{Tham khảo mẫu thiết kế kiến trúc phân tách quyền hạn:} Hỗ trợ phác thảo giao diện kiểu cấu trúc (\texttt{typing.Protocol}~\cite{pep544_protocols}), lớp bất biến \texttt{FrozenDict} và mô hình cô lập thông tin giữa \texttt{GameEngine} với \texttt{GamePort}/\texttt{PublicState}.
-    \item \textbf{Xây dựng khung kiểm thử tự động và Oracle đối chứng:} Hỗ trợ sinh mã khung (\textit{boilerplate}) cho bộ kiểm thử đơn vị \texttt{pytest}~\cite{pytest_docs} và thuật toán vét cạn bảng chân trị $2^{n^2}$ trên lưới nhỏ trong \texttt{Source/tests/oracles.py} để đối chiếu chéo với bộ mã hóa và bộ giải của nhóm.
-    \item \textbf{Thiết kế dữ liệu cốt truyện và diễn dịch Tiếng Việt tự nhiên:} Hỗ trợ gợi ý tên nhân vật, bối cảnh trinh thám cho 10 hồ sơ vụ án JSON và hoàn thiện văn phong Tiếng Việt tự nhiên trong mô-đun \texttt{Source/gui/clue\_formatter.py}.
-    \item \textbf{Tinh chỉnh giao diện Web và bố cục trình bày LaTeX:} Hỗ trợ viết quy tắc định kiểu CSS chủ đề trinh thám (\textit{Noir}), dựng hình đại diện vector SVG theo nhóm nghề nghiệp và định dạng bảng biểu, sơ đồ TikZ/\texttt{pgfplots} trong báo cáo.
+    \item \textbf{Bố cục màn hình:} Sắp xếp màn hình bắt đầu, danh sách hồ sơ vụ án và màn hình bàn cờ; xác định vị trí các nút điều khiển và khu vực thông tin.
+    \item \textbf{Thành phần hiển thị:} Thiết kế thẻ nhân vật, hình đại diện SVG, bảng lời khai, Sổ tay suy luận và hộp thoại tổng kết.
+    \item \textbf{Màu sắc và định dạng:} Xây dựng bảng màu theo chủ đề trinh thám, điều chỉnh kiểu chữ, khoảng cách và trạng thái tương tác của các thành phần.
+    \item \textbf{Nội dung giao diện:} Chỉnh nhãn nút, tiêu đề, hướng dẫn và thông báo bằng tiếng Việt để cách trình bày được thống nhất.
 \end{enumerate}
 
-Nhóm tuân thủ nghiêm ngặt ranh giới học thuật của môn học: toàn bộ các thuật toán cốt lõi gồm bộ mã hóa chuẩn hội \texttt{CNFEncoder}, thủ tục giải \texttt{DPLLSolver}, bộ phân loại hệ quả logic \texttt{EntailmentClassifier}, kiểm tra tính duy nhất \texttt{check\_uniqueness} và tác tử \texttt{LogicAgent} đều được cài đặt thuần túy trên thư viện chuẩn Python~\cite{python3_stdlib}, tuyệt đối không sử dụng bất kỳ thư viện giải SAT hay lập trình ràng buộc bên ngoài nào (như PySAT, Z3, MiniSat hay OR-Tools).
+Các đề xuất được xem xét và điều chỉnh bởi thành viên phụ trách giao diện trước khi được sử dụng trong sản phẩm.
 
-\section{Nhật ký các Prompt tiêu biểu trong đồ án}
+\section{Các yêu cầu hỗ trợ thiết kế giao diện}
 \label{sec:nhat-ky-prompt}
 
-\subsection*{Prompt 1: Thiết kế hợp đồng bất biến và ranh giới bảo mật thông tin (Phần A)}
-
+\subsection*{Yêu cầu 1: Thiết kế bố cục các màn hình}
 \begin{quote}
 \small
 \setlength{\emergencystretch}{2em}
-Đóng vai trò kiến trúc sư phần mềm Python cho dự án \textbf{Griductive Solver} (chỉ dùng thư viện chuẩn Python 3.10+). Hãy thiết kế gói \texttt{Source/common/} và \texttt{Source/engine/} đáp ứng nghiêm ngặt nguyên tắc chống rò rỉ thông tin ẩn:
+Thiết kế giao diện Web tiếng Việt cho Griductive Solver theo chủ đề hồ sơ trinh thám. Bố cục cần gồm ba màn hình: bắt đầu, danh sách hồ sơ vụ án và bàn cờ điều tra.
 \begin{enumerate}
-    \item Định nghĩa các kiểu dữ liệu bất biến (\texttt{frozen=True}) cho \texttt{Character}, \texttt{Region}, \texttt{Clue} (hỗ trợ 6 mẫu cơ bản \texttt{FACT}, \texttt{SAME}, \texttt{DIFFERENT}, \texttt{EXACTLY}, \texttt{AT\_LEAST}, \texttt{AT\_MOST} và 2 mẫu mở rộng \texttt{PARITY}, \texttt{COMPARE}), \texttt{PublicState} và \texttt{StateToken}.
-    \item Mọi ánh xạ bên trong \texttt{PublicState} phải được bọc bằng cấu trúc chỉ đọc \texttt{FrozenDict} hỗ trợ \texttt{deepcopy} nhưng chặn mọi thao tác ghi đè tại chỗ.
-    \item Tách biệt hoàn toàn \texttt{GameEngine} (nắm giữ \texttt{solution} ẩn và tập \texttt{clues} chưa mở) với lớp vỏ bọc \texttt{GamePort}: đối tượng nhận \texttt{GamePort} chỉ đọc được \texttt{get\_public\_state()} và gửi phán quyết qua \texttt{submit\_verdict(cell, verdict, expected\_token)}, tự động từ chối bằng \texttt{StaleStateError} nếu mã phiên bản không khớp.
+    \item Ở màn hình bắt đầu, bố trí tên trò chơi, phần giới thiệu ngắn và nút mở danh sách hồ sơ.
+    \item Ở màn hình danh sách hồ sơ, trình bày tên vụ án, mô tả và kích thước bàn cờ. Bố trí bộ lọc theo kích thước và nút chọn hồ sơ.
+    \item Ở màn hình điều tra, đặt bàn cờ ở bên trái, Sổ tay suy luận ở bên phải và các nút điều khiển ở vị trí dễ quan sát. Thống nhất cách điều hướng giữa các màn hình.
 \end{enumerate}
 \end{quote}
 
-\subsection*{Prompt 2: Xây dựng Oracle chân trị độc lập và kiểm thử chéo bộ mã hóa CNF (Phần B)}
-
+\subsection*{Yêu cầu 2: Thiết kế thẻ nhân vật và vùng hiển thị lời khai}
 \begin{quote}
 \small
 \setlength{\emergencystretch}{2em}
-Viết bộ kiểm thử nghiệm thu độc lập \texttt{tests/test\_encoder\_acceptance.py} cho lớp \texttt{CNFEncoder} và \texttt{SemanticEvaluator} trên bàn cờ $3 \times 3$, $4 \times 4$ và $5 \times 5$:
+Thiết kế các thành phần của bàn cờ để thông tin nhân vật và lời khai được đọc rõ trên các kích thước lưới khác nhau.
 \begin{enumerate}
-    \item Trên lưới $3 \times 3$, duyệt vét cạn toàn bộ $2^9 = 512$ phép gán chân trị của 9 biến cơ sở; với mỗi phép gán $\alpha$, đối chiếu giá trị chân lý của \texttt{SemanticEvaluator.evaluate(clue, $\alpha$)} với tính thỏa được của công thức CNF khi cố định các mệnh đề đơn vị tương ứng với $\alpha$.
-    \item Kiểm tra kỹ các trường hợp biên của mạch đếm ngưỡng Sequential Counter ($k = 0$, $k = 1$, $k = |R|$), chuỗi cổng XOR của \texttt{PARITY} và phép so sánh \texttt{COMPARE} khi hai vùng $L, R$ rời nhau, giao nhau một phần ($L \cap R \ne \emptyset$) hoặc trùng khít ($L = R$).
-    \item Xác nhận biến phụ luôn được cấp phát từ $n^2 + 1$ trở đi, không bao giờ đụng độ biến cơ sở và không làm thay đổi tập nghiệm khi chiếu về $n^2$ biến chính.
+    \item Mỗi thẻ cần có tọa độ ô, tên nhân vật, hình đại diện SVG và nhãn trạng thái. Phân biệt thẻ chưa mở, thẻ đã mở và thẻ đang được chọn bằng cả màu sắc và dấu hiệu hiển thị.
+    \item Bố trí phần lời khai với kiểu chữ và khoảng cách dễ đọc. Các nút chọn phán quyết cần có nhãn rõ ràng và trạng thái tương tác thống nhất.
+    \item Khi một lời khai được chọn, làm nổi bật các ô thuộc vùng tham chiếu. Với hai vùng giao nhau, dùng dấu hiệu riêng cho từng vùng và phần giao.
 \end{enumerate}
 \end{quote}
 
-\subsection*{Prompt 3: Thiết kế bộ hồ sơ câu đố chuẩn kích hoạt quay lui DPLL và các ca âm tính}
-
+\subsection*{Yêu cầu 3: Trình bày Sổ tay suy luận và thông báo}
 \begin{quote}
 \small
 \setlength{\emergencystretch}{2em}
-Hỗ trợ kiểm định bộ 10 câu đố chuẩn định dạng JSON Schema v2 trong \texttt{Source/puzzles/examples/} để đánh giá toàn diện bộ giải DPLL và tác tử không đoán mò:
+Điều chỉnh cách trình bày Sổ tay suy luận dựa trên dữ liệu kết quả đã được cung cấp cho giao diện.
 \begin{enumerate}
-    \item Sáu hồ sơ chính thức (2 màn $3 \times 3$, 2 màn $4 \times 4$, 2 màn thử tải $5 \times 5$): mỗi màn chỉ mở sẵn đúng \textbf{1 ô khởi đầu duy nhất}, không sử dụng gợi ý \texttt{FACT} đơn lẻ dư thừa, có đúng một nghiệm duy nhất (\texttt{UNIQUE}) và giải được trọn vẹn 100\% bằng suy diễn tất định nhưng bắt buộc phải chứa các cấu trúc ràng buộc chéo khiến bộ giải DPLL phải thực hiện rẽ nhánh và quay lui thực sự (\texttt{backtracks > 0}).
-    \item Ba hồ sơ kiểm thử biên âm tính trên lưới $3 \times 3$: một màn nghiệm duy nhất nhưng đứt chuỗi suy luận giữa chừng để kiểm tra trạng thái dừng an toàn \texttt{STUCK}; một màn có từ hai nghiệm hợp lệ trở lên để kiểm tra \texttt{MULTIPLE}; và một màn chứa các lời khai mâu thuẫn trực tiếp ở $KB_0$ để kiểm tra \texttt{INCONSISTENT}.
+    \item Tại mỗi bước, trình bày nhân vật được xác nhận, kết luận và phần giải thích ngắn. Đặt thông tin chi tiết trong ngăn có thể mở rộng để bố cục chính không bị dài.
+    \item Bố trí danh sách các bước cùng nút lùi, tiến và phát lại. Thể hiện rõ bước đang được xem và cho phép chọn lời khai để làm nổi bật vùng liên quan trên bàn cờ.
+    \item Thống nhất cách hiển thị thông báo thành công, cảnh báo và lỗi. Mỗi thông báo cần nêu rõ kết quả thao tác bằng tiếng Việt ngắn gọn.
 \end{enumerate}
 \end{quote}
 
-\subsection*{Prompt 4: Tinh chỉnh giao diện Web Trinh thám Tiếng Việt và Sổ tay suy luận}
-
+\subsection*{Yêu cầu 4: Hoàn thiện màu sắc và hộp thoại tổng kết}
 \begin{quote}
 \small
 \setlength{\emergencystretch}{2em}
-Tinh chỉnh giao diện Web trong \texttt{Source/gui/web/} và bộ định dạng \texttt{Source/gui/clue\_formatter.py} sao cho tự nhiên, dễ quan sát nhưng giữ nguyên kiến trúc chỉ đọc \texttt{PublicState}:
+Hoàn thiện định dạng giao diện theo hai chủ đề Đêm Trinh Thám và Hồ Sơ Cổ Điển.
 \begin{enumerate}
-    \item Chuyển toàn bộ câu lời khai sang văn phong Tiếng Việt tự nhiên (loại bỏ ký hiệu ngoặc nhọn tập hợp thô cứng), hiển thị kèm biểu thức toán học và bản xem trước mệnh đề CNF khi người học mở ngăn chi tiết.
-    \item Thiết kế bảng \textbf{Sổ tay suy luận} ở nửa bên phải màn hình: giải thích ngắn gọn bằng lời lý do phản chứng tại từng bước đi, liệt kê các lời khai tiền đề có thể bấm để soi vùng trên bàn cờ, và đặt phần công thức phản chứng cùng bộ đếm DPLL trong ngăn thu gọn gọn gàng.
-    \item Thiết kế lại hộp thoại \textbf{Khép hồ sơ vụ án} hiển thị danh sách thủ phạm bị vạch mặt, 3 chỉ số tóm tắt chính và ngăn thông số kỹ thuật CNF/DPLL chi tiết.
+    \item Thống nhất bảng màu, kiểu chữ, đường viền, khoảng cách và cách hiển thị nút khi được chọn, di chuột hoặc vô hiệu hóa. Bảo đảm nội dung có độ tương phản rõ ở cả hai chủ đề.
+    \item Thiết kế hộp thoại tổng kết với danh sách nhân vật được xác nhận là Tội phạm, số ô đã xác minh, số bước và thời gian. Đặt thống kê chi tiết trong ngăn mở rộng.
+    \item Điều chỉnh bố cục khi cửa sổ thay đổi kích thước, tránh chữ bị cắt, thành phần chồng lên nhau hoặc nút điều khiển bị che khuất.
 \end{enumerate}
 \end{quote}
 
-\section{Quy trình kiểm chứng độc lập của con người}
+\section{Kiểm tra và hoàn thiện giao diện}
 \label{sec:quy-trinh-kiem-chung}
 
-Mọi thành phần mã nguồn, dữ liệu câu đố và tài liệu có sự hỗ trợ của công cụ AI đều trải qua quy trình thẩm định ba bước bắt buộc bởi các thành viên phụ trách trước khi hợp nhất vào nhánh chính:
-
+Các đề xuất của công cụ AI được kiểm tra bởi thành viên phụ trách trước khi được đưa vào giao diện. Việc kiểm tra được thực hiện theo ba nội dung:
 \begin{enumerate}
-    \item \textbf{Rà soát toán học và ranh giới kiến trúc (\textit{Code \& Proof Inspection}):} Kiểm tra từng phép biến đổi tương đương Tseitin trong \texttt{encoder.py}, điều kiện dừng và hoàn tác ngăn xếp \texttt{trail} trong \texttt{dpll.py}, cũng như xác minh tĩnh rằng gói \texttt{logic/} và \texttt{agent/} hoàn toàn không nhập (\texttt{import}) hay truy cập trường ẩn của \texttt{GameEngine}.
-    \item \textbf{Đối chứng chéo bằng Oracle độc lập và kiểm thử đơn vị (\textit{Cross-Oracle Testing}):} Thực thi toàn bộ các tệp kiểm thử tự động bằng \texttt{pytest} đối chiếu kết quả của \texttt{CNFEncoder}, \texttt{DPLLSolver}, \texttt{EntailmentClassifier} và \texttt{LogicAgent} với bộ đánh giá chân trị vét cạn độc lập \texttt{tests/oracles.py} cũng như thử nghiệm tiêm lỗi nhân tạo (\textit{fault injection}) để bảo đảm bộ kiểm thử phát hiện tức thời mọi hành vi đoán mò hoặc lộ dữ liệu ẩn.
-    \item \textbf{Nghiệm thu tích hợp tự động 7 cổng (\textit{Automated 7-Gate Verification}):} Chạy kịch bản kiểm định toàn cục \texttt{python Source/tools/verify\_project.py} kiểm tra đồng thời 7 cổng chất lượng (\texttt{G-A}, \texttt{G-B}, \texttt{G-C}, \texttt{G-D}, \texttt{G-P}, \texttt{G-E}, \texttt{G-I}). Hệ thống đạt tuyệt đối \textbf{7/7 cổng (46/46 hạng mục kiểm tra)} trước khi trích xuất số liệu thực nghiệm đưa vào Chương~\ref{chap:thuc-nghiem-danh-gia}.
+    \item \textbf{Kiểm tra hiển thị:} Rà soát bố cục, màu sắc, kiểu chữ, dấu tiếng Việt và khoảng cách trên các màn hình. Kiểm tra thẻ nhân vật, bảng lời khai và hộp thoại ở các kích thước bàn cờ.
+    \item \textbf{Kiểm tra thao tác:} Kiểm tra việc chuyển màn hình, chọn hồ sơ, chọn thẻ, mở phần chi tiết, xem lại các bước và chuyển chủ đề. Nhãn và trạng thái nút được đối chiếu với thao tác tương ứng.
+    \item \textbf{Kiểm tra nội dung:} Đối chiếu thông tin được hiển thị với dữ liệu được cung cấp cho giao diện; chỉnh các thông báo, tiêu đề và hướng dẫn để cách diễn đạt được thống nhất.
 \end{enumerate}
